@@ -253,7 +253,7 @@ def test_resume_overrides_preserve_state_progress_and_validation(snapshot, tmp_p
     cfg["training"].update(max_steps=3, seed=999, validation_seed=999, validation_batch_size=9)
     overrides = dict(learning_rate=3e-5, weight_decay=.002, gradient_clip_norm=.2,
                      batch_size=2, accumulate_steps=3, use_amp=True, ema_decay=.98, world_dropout=.2,
-                     loss_weight_p=1.25, loss_weight_z=.75)
+                     loss_weight_p=1.25, loss_weight_z=.75, timing_output_dropout=.1)
     observed = {}
     original_step = torch.optim.AdamW.step
     def optimizer_step(optimizer, *args, **kwargs):
@@ -267,6 +267,7 @@ def test_resume_overrides_preserve_state_progress_and_validation(snapshot, tmp_p
     def update_ema(ema, model, decay):
         observed["decay"] = decay
         assert model.denoiser.world_dropout == ema.denoiser.world_dropout == .2
+        assert model.denoiser.timing_output_dropout.p == ema.denoiser.timing_output_dropout.p == .1
         for key, value in ema.state_dict().items():
             torch.testing.assert_close(value, saved["ema_model_state_dict"][key], atol=0, rtol=0)
         original_ema(ema, model, decay)
@@ -297,7 +298,8 @@ def test_resume_overrides_preserve_state_progress_and_validation(snapshot, tmp_p
     assert current["step"] == 3 and current["microbatches_seen"] == 7 and current["samples_seen"] == 10
     assert all(int(state["step"]) == 3 for state in current["optimizer_state_dict"]["state"].values())
     report = json.loads((target.parent / "resume.json").read_text())
-    assert report["source_step"] == 2 and len(report["changes"]) == 10
+    assert report["source_step"] == 2 and len(report["changes"]) == 11
+    assert report["changes"]["model.timing_output_dropout"] == dict(old=0., new=.1)
     assert report["effective_batch_size"] == {"old": 2, "new": 6}
     assert report["scaler_action"] == "disabled"  # CPU, even though AMP was requested
     assert report["sha256"] and report == current["resume_history"][-1]
@@ -311,6 +313,7 @@ def test_resume_overrides_preserve_state_progress_and_validation(snapshot, tmp_p
     assert repeated["training_config"]["loss_weight_p"] == 1.25
     assert repeated["training_config"]["loss_weight_z"] == .75
     assert repeated["model_config"]["world_dropout"] == .2
+    assert repeated["model_config"]["timing_output_dropout"] == .1
     assert len(repeated["resume_history"]) == 2
     direct = train_jointdual(cfg, snapshot, tmp_path / "direct", resume=source, resume_overrides=overrides)
     uninterrupted = torch.load(direct, weights_only=False)
@@ -328,15 +331,20 @@ def test_resume_recipe_priority_and_output_protection(snapshot, tmp_path):
                              batch_size=9, accumulate_steps=3, use_amp=True, ema_decay=.2, seed=999,
                              loss_weight_p=2., loss_weight_z=.25)
     stale["model"]["world_dropout"] = .7
+    stale["model"]["timing_output_dropout"] = .1
     result = train_jointdual(stale, snapshot, tmp_path / "stale", resume=source)
     current = torch.load(result, weights_only=False)
     for key in ("learning_rate", "weight_decay", "gradient_clip_norm", "batch_size", "accumulate_steps", "use_amp", "ema_decay", "seed", "loss_weight_p", "loss_weight_z"):
         assert current["training_config"][key] == saved["training_config"].get(key, 1.)
     assert current["model_config"]["world_dropout"] == saved["model_config"]["world_dropout"]
     assert not current["resume_history"][-1]["changes"]
+    assert current["model_config"]["timing_output_dropout"] == 0.
     cfg["training"]["max_steps"] = 3
     with pytest.raises(ValueError, match="new output-dir"):
         train_jointdual(cfg, snapshot, source.parent, resume=source, resume_overrides={"learning_rate": 3e-5})
+    with pytest.raises(ValueError, match="new output-dir"):
+        train_jointdual(cfg, snapshot, source.parent, resume=source,
+                        resume_overrides={"timing_output_dropout": .05})
     with pytest.raises(ValueError, match="older checkpoint"):
         train_jointdual(cfg, snapshot, source.parent, resume=source.parent / "step-00000001.pt")
     with pytest.raises(FileExistsError, match="not empty"):
@@ -383,6 +391,47 @@ def test_both_loss_weights_zero_rejected():
         _validate_recipe(opts)
 
 
+@pytest.mark.parametrize("variant", ["jd_kin", "jd_world"])
+@pytest.mark.parametrize("representation", ["c", "tau_r"])
+def test_timing_dropout_warm_start_and_resume(snapshot, tmp_path, variant, representation):
+    from mpd.joint_training.trainer import load_joint_checkpoint
+    cfg = config(variant, representation, tensorboard=False, max_steps=1)
+    source = train_jointdual(cfg, snapshot, tmp_path / "source")
+    old = torch.load(source, weights_only=False)
+    assert "timing_output_dropout" not in old["model_config"]
+    assert load_joint_checkpoint(source)[0].denoiser.timing_output_dropout.p == 0.
+    cfg["model"]["timing_output_dropout"] = .05
+    cfg["training"]["learning_rate"] = 0.
+    warm = train_jointdual(cfg, snapshot, tmp_path / "warm", warm_start=source)
+    warmed = torch.load(warm, weights_only=False)
+    assert not warmed["warm_start"]["fresh_parameter_keys"]
+    for key, value in warmed["model_state_dict"].items():
+        torch.testing.assert_close(value, old["ema_model_state_dict"][key], atol=0, rtol=0)
+    cfg["training"]["max_steps"] = 2
+    resumed = train_jointdual(cfg, snapshot, tmp_path / "resumed", resume=source,
+                             resume_overrides={"timing_output_dropout": .1})
+    model, saved = load_joint_checkpoint(resumed)
+    assert model.denoiser.timing_output_dropout.p == .1
+    assert not model.denoiser.timing_output_dropout.training
+    assert saved["model_config"]["timing_output_dropout"] == .1
+
+
+@pytest.mark.parametrize("warm_start", [False, True])
+def test_cli_timing_dropout_new_training(tmp_path, monkeypatch, warm_start):
+    from scripts.train import train_jointdual as cli
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(config(variant="jd_kin")))
+    calls = []
+    monkeypatch.setattr(cli, "train_jointdual", lambda *args, **kwargs: calls.append((args, kwargs)))
+    argv = ["--config", str(path), "--snapshot", "snapshot.json", "--output-dir", "new",
+            "--timing-output-dropout", "0.1"]
+    if warm_start:
+        argv += ["--warm-start", "old.pt"]
+    cli.main(argv)
+    assert calls[0][0][0]["model"]["timing_output_dropout"] == .1
+    assert calls[0][1]["resume_overrides"] is None
+
+
 @pytest.mark.parametrize("amp_flag,expected", [(None, None), ("--amp", True), ("--no-amp", False)])
 def test_cli_explicit_resume_flags(tmp_path, monkeypatch, amp_flag, expected):
     from scripts.train import train_jointdual as cli
@@ -393,13 +442,13 @@ def test_cli_explicit_resume_flags(tmp_path, monkeypatch, amp_flag, expected):
     argv = ["--config", str(path), "--snapshot", "snapshot.json", "--output-dir", "new", "--resume", "old.pt",
             "--learning-rate", "0.00003", "--weight-decay", "0.002", "--gradient-clip-norm", "0.2",
             "--batch-size", "32", "--accumulate-steps", "8", "--ema-decay", "0.98", "--world-dropout", "0.2",
-            "--loss-weight-p", "1.25", "--loss-weight-z", "0.75"]
+            "--loss-weight-p", "1.25", "--loss-weight-z", "0.75", "--timing-output-dropout", "0.05"]
     if amp_flag: argv.append(amp_flag)
     cli.main(argv)
     overrides = calls[0][1]["resume_overrides"]
     assert overrides == dict(learning_rate=3e-5, weight_decay=.002, gradient_clip_norm=.2, batch_size=32,
                             accumulate_steps=8, ema_decay=.98, world_dropout=.2,
-                            loss_weight_p=1.25, loss_weight_z=.75,
+                            loss_weight_p=1.25, loss_weight_z=.75, timing_output_dropout=.05,
                             **({"use_amp": expected} if expected is not None else {}))
     assert calls[0][0][0]["training"]["batch_size"] == 1  # YAML values are not mistaken for explicit overrides
 

@@ -1247,3 +1247,27 @@ python -m scripts.train.train_jointdual \
 ```
 
 本次权重功能的五组JointDual回归为 **62项通过、3项跳过**；新增验证了两分支梯度缩放、实际加权训练与未加权验证、历史checkpoint缺省权重、resume配方继承和CLI覆盖。未启动正式权重训练。
+
+### 时间输出特征 dropout（2026-11-09）
+
+新增 `model.timing_output_dropout`，默认 `0.0`，合法范围 `[0,1)`；四种 KIN/WORLD × c/tau_r 均支持。CLI 使用 `--timing-output-dropout 0.05`，也可取 `0`、`0.1` 做对照。这与整条环境条件置 NULL 的 `world_dropout` 独立。
+
+仅对空间解码之后的 `concat(joint, hz)` 特征副本施加非原地 dropout；`timing_head` 和 `timing_residual` 使用同一份 masked hz，避免 residual 绕过正则化。空间前向使用原始特征，时间梯度仍可更新共享模块。`eval()` 下关闭 dropout；不改变控制点、codec、数据缓存、推理流程或时间 head 宽度。
+
+- 新训练/热启动：CLI 显式覆盖 YAML，未传参数时采用 YAML。改变此 dropout 可 strict warm-start，完整加载权重并按原逻辑重置训练状态。
+- resume：默认继承 checkpoint 的概率，旧 checkpoint 缺失时按 `0` 处理；只有显式 CLI/Python override 才改变，YAML 不会静默覆盖。改变概率需使用新输出目录，变化写入 `resume.json`、checkpoint/config 和 TensorBoard 的 run/config。
+- 参数形状和 state_dict keys 不变；保留 model、EMA、optimizer 和 RNG 的恢复机制。非零 dropout 会消耗训练 RNG，因此不同概率实验不能仅凭相同 seed 声称逐步使用了相同训练噪声；固定噪声 EMA 验证仍可比较。
+
+例：从 main WORLD tau_r 61k 开启独立对照，累计至111k。控制组用另一个目录并传 `--timing-output-dropout 0`，其余设置一致；这里不同时更改空间/时间权重。
+
+```bash
+python -m scripts.train.train_jointdual \
+  --config scripts/train/cfgs/jdworld_tau_r.yaml \
+  --snapshot data_trajectories_spacetime/jointdual-main-snapshot.json \
+  --resume data_trained_models/jointdual/jdworld_tau_r_1/step-00061000.pt \
+  --output-dir data_trained_models/jointdual/jdworld_tau_r_from61k_tdrop005 \
+  --max-steps 111000 --learning-rate 3e-5 \
+  --timing-output-dropout 0.05
+```
+
+只改变时间输出 dropout，无需重建 snapshot/cache。比较同 EMA、eval、固定噪声的训练子集与验证集 P/Z 和 diffusion k 分桶，再比较相同预算的规划效果；dropout 开启后的普通训练日志不能直接作为与验证值同口径的泛化差距。

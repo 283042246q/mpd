@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import yaml
 
-from mpd.joint_training.trainer import train_jointdual, RESUME_DEFAULTS
+from mpd.joint_training.trainer import train_jointdual, RESUME_DEFAULTS, MODEL_RECIPE_KEYS
 
 
 def load_config(path):
@@ -34,6 +34,8 @@ def main(argv=None):
     amp.add_argument("--amp", dest="use_amp", action="store_true", default=None)
     amp.add_argument("--no-amp", dest="use_amp", action="store_false")
     p.add_argument("--world-dropout", type=float, help="World condition dropout probability (jd_world only)")
+    p.add_argument("--timing-output-dropout", type=float,
+                   help="Time-output feature dropout, including residual (0 <= p < 1; also on resume)")
     initialization = p.add_mutually_exclusive_group()
     initialization.add_argument("--resume", type=Path, help="Restore training state; recipe changes require explicit flags and a new output-dir")
     initialization.add_argument("--warm-start", type=Path, help="Initialize a new run from JointDual weights")
@@ -52,13 +54,13 @@ def main(argv=None):
     for key in ("device", "max_steps"):
         if getattr(args, key) is not None:
             config.setdefault("training", {})[key] = getattr(args, key)
-    overrides = {key: getattr(args, key) for key in (*RESUME_DEFAULTS, "world_dropout")
+    overrides = {key: getattr(args, key) for key in (*RESUME_DEFAULTS, *MODEL_RECIPE_KEYS)
                  if getattr(args, key) is not None}
     if "world_dropout" in overrides and config["variant"] != "jd_world":
         p.error("--world-dropout only applies to jd_world")
     if args.resume is None:
         for key, value in overrides.items():
-            config.setdefault("model" if key == "world_dropout" else "training", {})[key] = value
+            config.setdefault("model" if key in MODEL_RECIPE_KEYS else "training", {})[key] = value
     print(train_jointdual(config, args.snapshot, args.output_dir, resume=args.resume, warm_start=args.warm_start,
                           warm_start_mode=args.warm_start_mode, warm_start_weights=args.warm_start_weights,
                           resume_overrides=overrides if args.resume is not None else None))

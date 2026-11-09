@@ -49,12 +49,14 @@ class GatedWorldAttention(nn.Module):
 class JointDualDenoiser(nn.Module):
     def __init__(self, variant="jd_kin", channels=(32, 64, 128, 256), timing_width=128,
                  joint_width=256, world_width=128, attention_heads=4, world_dropout=.1,
-                 architecture_version="v1"):
+                 architecture_version="v1", timing_output_dropout=0.):
         super().__init__()
         if variant not in ("jd_kin", "jd_world") or len(channels) != 4:
             raise ValueError("invalid JointDual variant or channel pyramid")
         if not 0 <= world_dropout < 1:
             raise ValueError("invalid world dropout")
+        if not 0 <= timing_output_dropout < 1:
+            raise ValueError("invalid timing_output_dropout: expected 0 <= p < 1")
         if architecture_version not in ("v1", "v2"):
             raise ValueError("unsupported JointDual architecture_version")
         if channels[0] % 2:
@@ -111,6 +113,7 @@ class JointDualDenoiser(nn.Module):
         self.spatial_head = nn.Conv1d(channels[0], 7, 1)
         self.timing_head = nn.Sequential(nn.Linear(joint_width+w, w), nn.Mish(), nn.Linear(w, 6))
         self.timing_residual = nn.Linear(w, 6)
+        self.timing_output_dropout = nn.Dropout(timing_output_dropout)
 
     def encode_world(self, features, mask, state):
         if self.variant == "jd_kin":
@@ -156,7 +159,12 @@ class JointDualDenoiser(nn.Module):
         decoder_condition = torch.cat((condition, joint), -1)
         for up, block, skip in zip(self.up, self.decoder, reversed(skips[:-1])):
             x = block(torch.cat((up(x), skip), 1), decoder_condition)
-        return self.spatial_head(x).transpose(1, 2), self.timing_head(torch.cat((joint, hz), -1)) + self.timing_residual(hz)
+        spatial = self.spatial_head(x).transpose(1, 2)
+        # Mask only the time-output copy, after every spatial use of joint/hz.
+        # Reuse the same masked hz in the residual to avoid an unregularized bypass.
+        timing = self.timing_output_dropout(torch.cat((joint, hz), -1))
+        masked_hz = timing[:, joint.shape[-1]:]
+        return spatial, self.timing_head(timing) + self.timing_residual(masked_hz)
 
 
 class JointDiffusion(nn.Module):

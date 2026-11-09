@@ -92,6 +92,7 @@ def test_train_save_resume_four_variants(tmp_path,variant,representation,archite
     model_config = dict(SMALL)
     if architecture is not None:
         model_config["architecture_version"] = architecture
+        model_config["timing_output_dropout"] = .1
     config=dict(variant=variant,representation=representation,model=model_config,
         diffusion=dict(num_diffusion_steps=10),training=dict(device="cpu",torch_threads=2,
         max_steps=2,batch_size=2,accumulate_steps=1,checkpoint_every=1,seed=5))
@@ -99,6 +100,7 @@ def test_train_save_resume_four_variants(tmp_path,variant,representation,archite
     model,payload=load_joint_checkpoint(path,variant=variant,representation=representation)
     assert payload["step"]==2 and model.denoiser.variant==variant
     assert model.denoiser.architecture_version == (architecture or "v1")
+    assert model.denoiser.timing_output_dropout.p == (.1 if architecture else 0.)
     config["training"]["max_steps"]=3
     train_jointdual(config,snapshot,tmp_path/"run",resume=path)
     assert torch.load(path,weights_only=False)["step"]==3
@@ -166,6 +168,54 @@ def test_v2_coordinate_contract_and_ordered_fusion():
 def test_unknown_architecture_rejected():
     with pytest.raises(ValueError, match="architecture_version"):
         JointDualDenoiser(architecture_version="v3")
+
+
+@pytest.mark.parametrize("variant", ["jd_kin", "jd_world"])
+@pytest.mark.parametrize("architecture", ["v1", "v2"])
+def test_timing_dropout_preserves_space_and_masks_residual(variant, architecture):
+    baseline = JointDualDenoiser(variant=variant, architecture_version=architecture, **SMALL)
+    net = JointDualDenoiser(variant=variant, architecture_version=architecture,
+                           timing_output_dropout=.1, **SMALL)
+    # Dropout adds no parameters/buffers, so historical state dicts load strictly.
+    net.load_state_dict(baseline.state_dict(), strict=True)
+    b = inputs()
+    args = (b["p"], b["z"], torch.tensor([3, 5]), b["task"],
+            b["world_features"], b["world_mask"], b["world_state"])
+    seen = {}
+    handles = [
+        net.timing_output_dropout.register_forward_pre_hook(
+            lambda module, args: seen.update(clean=args[0].detach().clone())),
+        net.timing_head.register_forward_pre_hook(
+            lambda module, args: seen.update(head=args[0].detach().clone())),
+        net.timing_residual.register_forward_pre_hook(
+            lambda module, args: seen.update(residual=args[0].detach().clone())),
+    ]
+    try:
+        rng = torch.get_rng_state()
+        original = baseline(*args)
+        assert torch.equal(rng, torch.get_rng_state())  # default p=0 consumes no RNG
+        torch.manual_seed(41)
+        changed = net(*args)
+        torch.testing.assert_close(changed[0], original[0], atol=0, rtol=0)
+        assert not torch.allclose(changed[1], original[1])
+        assert (seen["head"] == 0).any()
+        torch.testing.assert_close(seen["residual"], seen["head"][:, SMALL["joint_width"]:])
+        assert ((seen["residual"] == 0) & (seen["clean"][:, SMALL["joint_width"]:] != 0)).any()
+        changed[1].square().mean().backward()
+        assert net.input.weight.grad.norm() > 0  # shared spatial features remain trainable
+        assert net.timing_residual.weight.grad.norm() > 0
+        net.eval(); baseline.eval()
+        for one, two in zip(net(*args), baseline(*args)):
+            torch.testing.assert_close(one, two, atol=0, rtol=0)
+    finally:
+        for handle in handles:
+            handle.remove()
+
+
+@pytest.mark.parametrize("value", [-.1, 1., float("nan"), float("inf")])
+def test_invalid_timing_dropout_rejected(value):
+    with pytest.raises(ValueError, match="timing_output_dropout"):
+        JointDualDenoiser(timing_output_dropout=value, **SMALL)
 
 
 def test_four_cli_configurations():

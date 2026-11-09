@@ -24,10 +24,11 @@ CHECKPOINT_VERSION = "jointdual_checkpoint_v1"
 RESUME_DEFAULTS = dict(learning_rate=1e-4, weight_decay=1e-4, gradient_clip_norm=.5,
                        batch_size=64, accumulate_steps=4, use_amp=False, ema_decay=.999,
                        loss_weight_p=1., loss_weight_z=1.)
+MODEL_RECIPE_KEYS = ("world_dropout", "timing_output_dropout")
 
 
 def _resolve_resume_config(config, previous, overrides):
-    unknown = set(overrides) - (set(RESUME_DEFAULTS) | {"world_dropout"})
+    unknown = set(overrides) - (set(RESUME_DEFAULTS) | set(MODEL_RECIPE_KEYS))
     if unknown:
         raise ValueError("unsupported resume overrides: " + ", ".join(sorted(unknown)))
     config = copy.deepcopy(config)
@@ -48,15 +49,17 @@ def _resolve_resume_config(config, previous, overrides):
         if key in opts and opts[key] != old:
             ignored["training." + key] = opts[key]
         opts[key] = old
-    old = _model_options(previous["model_config"])["world_dropout"]
+    old_model = _model_options(previous["model_config"])
     model = config.setdefault("model", {})
-    if model.get("world_dropout", old) != old:
-        ignored["model.world_dropout"] = model["world_dropout"]
-    model["world_dropout"] = overrides.get("world_dropout", old)
-    if model["world_dropout"] != old:
-        if config["variant"] != "jd_world":
-            raise ValueError("world_dropout only applies to jd_world")
-        changes["model.world_dropout"] = dict(old=old, new=model["world_dropout"])
+    for key in MODEL_RECIPE_KEYS:
+        old = old_model[key]
+        if model.get(key, old) != old:
+            ignored["model." + key] = model[key]
+        model[key] = overrides.get(key, old)
+        if model[key] != old:
+            if key == "world_dropout" and config["variant"] != "jd_world":
+                raise ValueError("world_dropout only applies to jd_world")
+            changes["model." + key] = dict(old=old, new=model[key])
     return config, changes, ignored
 
 
@@ -150,7 +153,10 @@ def _warm_start_model(model, checkpoint, contract, *, mode="strict", weights="em
     old_options, new_options = _model_options(previous["model_config"]), _model_options(contract["model_config"])
     if previous["diffusion_config"].get("num_diffusion_steps", 100) != model.num_diffusion_steps:
         raise ValueError("warm-start diffusion schedule mismatch")
-    if mode == "strict" and old_options != new_options:
+    # Output dropout changes training behavior, not parameter shapes or eval outputs.
+    old_arch = {k: v for k, v in old_options.items() if k != "timing_output_dropout"}
+    new_arch = {k: v for k, v in new_options.items() if k != "timing_output_dropout"}
+    if mode == "strict" and old_arch != new_arch:
         raise ValueError("warm-start architecture mismatch; use compatible mode for partial parameter transfer")
     state = previous["ema_model_state_dict" if weights == "ema" else "model_state_dict"]
     if not all(torch.isfinite(value).all() for value in state.values()):
@@ -319,7 +325,8 @@ def _train_jointdual(config, snapshot, output_dir, data, validation, *, resume=N
     microbatches_seen, samples_seen = 0, 0
     if previous is not None:
         old_model, new_model = _model_options(previous["model_config"]), _model_options(model_config)
-        old_model.pop("world_dropout"); new_model.pop("world_dropout")
+        for key in MODEL_RECIPE_KEYS:
+            old_model.pop(key); new_model.pop(key)
         if old_model != new_model or any(previous[k] != v for k, v in contract.items() if k != "model_config"):
             raise ValueError("resume model/data/representation contract mismatch")
         if maximum <= previous["step"]:

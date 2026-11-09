@@ -6,6 +6,7 @@ model:
   world_width: 128
   attention_heads: 4
   world_dropout: 0.1
+  timing_output_dropout: 0.0  # Only time-output features; includes timing_residual.
 diffusion:
   num_diffusion_steps: 100
 training:
