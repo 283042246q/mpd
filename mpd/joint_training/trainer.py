@@ -102,6 +102,17 @@ def _check_resume_output(output, source, step, changes):
             raise ValueError("resuming an older checkpoint requires a new output-dir")
 
 
+def _is_residual(config):
+    return config.get("architecture_version") == "route_b_v1"
+
+
+def _build_joint_model(model_config, diffusion_config, normalization, bundle=None):
+    if _is_residual(model_config):
+        from mpd.models.diffusion_models.jointdual_residual import build_residual
+        return build_residual(model_config, diffusion_config, normalization, bundle)
+    return JointDiffusion(JointDualDenoiser(**model_config), **diffusion_config)
+
+
 def load_joint_checkpoint(path, device="cpu", *, use_ema=True, variant=None, representation=None):
     payload = torch.load(Path(path), map_location="cpu", weights_only=False)
     if payload.get("checkpoint_version") != CHECKPOINT_VERSION:
@@ -116,7 +127,8 @@ def load_joint_checkpoint(path, device="cpu", *, use_ema=True, variant=None, rep
         raise ValueError("checkpoint representation mismatch")
     if payload["codec_contract"] != CODEC_CONTRACT or payload["world_contract"] != WORLD_CONTRACT:
         raise ValueError("checkpoint codec/world contract mismatch")
-    model = JointDiffusion(JointDualDenoiser(**payload["model_config"]), **payload["diffusion_config"])
+    model = _build_joint_model(payload["model_config"], payload["diffusion_config"],
+                               payload["normalization"], payload.get("spatial_prior_bundle"))
     state = payload["ema_model_state_dict" if use_ema else "model_state_dict"]
     if not all(torch.isfinite(x).all() for x in state.values()):
         raise ValueError("nonfinite checkpoint parameters")
@@ -125,6 +137,11 @@ def load_joint_checkpoint(path, device="cpu", *, use_ema=True, variant=None, rep
 
 
 def _model_options(config):
+    if _is_residual(config):
+        from mpd.models.diffusion_models.jointdual_residual import FrozenResidualDenoiser
+        options = inspect.signature(FrozenResidualDenoiser).bind(None, None, **config)
+        options.apply_defaults()
+        return {k: v for k, v in options.arguments.items() if k not in ("bundle", "normalization")}
     options = inspect.signature(JointDualDenoiser).bind(**config)
     options.apply_defaults()
     result = dict(options.arguments)
@@ -150,6 +167,10 @@ def _warm_start_model(model, checkpoint, contract, *, mode="strict", weights="em
             raise ValueError("warm-start contract mismatch: " + key)
     if previous["model_config"].get("variant") != previous["variant"]:
         raise ValueError("warm-start model variant disagrees with metadata")
+    if _is_residual(previous["model_config"]) or _is_residual(contract["model_config"]):
+        if (mode != "strict" or previous["model_config"] != contract["model_config"] or
+                previous["normalization"] != contract["normalization"]):
+            raise ValueError("Route B warm-start requires identical architecture/coordinates and strict mode")
     old_options, new_options = _model_options(previous["model_config"]), _model_options(contract["model_config"])
     if previous["diffusion_config"].get("num_diffusion_steps", 100) != model.num_diffusion_steps:
         raise ValueError("warm-start diffusion schedule mismatch")
@@ -300,9 +321,33 @@ def _train_jointdual(config, snapshot, output_dir, data, validation, *, resume=N
         raise ValueError("empty training split")
     model_config = dict(config.get("model", {}), variant=variant)
     diffusion_config = dict(config.get("diffusion", {}))
-    model = JointDiffusion(JointDualDenoiser(**model_config), **diffusion_config).to(device)
+    prior_bundle = None
+    if previous is not None and _is_residual(previous["model_config"]) != _is_residual(model_config):
+        raise ValueError("resume cannot switch between original JointDual and Route B")
+    if _is_residual(model_config):
+        from mpd.models.diffusion_models.jointdual_residual import load_prior, PriorCoordinatesDataset
+        if previous is not None:
+            prior_bundle = previous["spatial_prior_bundle"]
+            # The embedded bundle makes resume independent of the original artifact location.
+            model_config.setdefault("prior_sha256", previous["model_config"]["prior_sha256"])
+        else:
+            prior_bundle, digest = load_prior(model_config["prior_path"], model_config.get("prior_sha256"))
+            model_config["prior_sha256"] = digest
+        if prior_bundle["robot_hashes"] != data.snapshot["robot_hashes"]:
+            raise ValueError("frozen prior and JointDual data robot fingerprints differ")
+        data, validation = (PriorCoordinatesDataset(ds, prior_bundle) for ds in (data, validation))
+        warmup = opts.setdefault("timing_warmup_steps", 1000)
+        if type(warmup) is not int or warmup < 0:
+            raise ValueError("timing_warmup_steps must be a nonnegative integer")
+        if previous is not None and warmup != previous["training_config"]["timing_warmup_steps"]:
+            raise ValueError("resume cannot change the Route B freeze schedule")
+        if warm_start is not None and warmup:
+            raise ValueError("Route B weight warm-start requires timing_warmup_steps=0; use resume to continue stages")
+        if opts["loss_weight_z"] <= 0:
+            raise ValueError("Route B requires positive timing loss weight")
+    model = _build_joint_model(model_config, diffusion_config, data.normalization, prior_bundle).to(device)
     ema = copy.deepcopy(model).eval().requires_grad_(False)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=float(opts.get("learning_rate", 1e-4)),
+    optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=float(opts.get("learning_rate", 1e-4)),
                                  weight_decay=float(opts.get("weight_decay", 1e-4)))
     amp = bool(opts.get("use_amp", False)) and device.type == "cuda"
     scaler = torch.cuda.amp.GradScaler(enabled=amp)
@@ -402,6 +447,8 @@ def _train_jointdual(config, snapshot, output_dir, data, validation, *, resume=N
             optimizer_state_dict=optimizer.state_dict(), scaler_state_dict=scaler.state_dict(),
             torch_rng_state=torch.get_rng_state(),
             cuda_rng_state_all=torch.cuda.get_rng_state_all() if device.type == "cuda" else None)
+        if prior_bundle is not None:
+            payload["spatial_prior_bundle"] = prior_bundle
         _atomic_torch_save(payload, output / "last.pt")
         _atomic_torch_save(payload, output / f"step-{step:08d}.pt")
         if writer is not None:
@@ -410,6 +457,9 @@ def _train_jointdual(config, snapshot, output_dir, data, validation, *, resume=N
         while step < maximum:
             started = time.perf_counter(); data_wait = 0.
             model.train(); optimizer.zero_grad(set_to_none=True)
+            timing_warmup = prior_bundle is not None and step < opts["timing_warmup_steps"]
+            if prior_bundle is not None:
+                model.denoiser.spatial_head.requires_grad_(not timing_warmup)
             loss_total = 0.; metrics_total = {}
             for _ in range(accumulate):
                 waiting = time.perf_counter(); batch = next(iterator)
@@ -417,7 +467,7 @@ def _train_jointdual(config, snapshot, output_dir, data, validation, *, resume=N
                 batch = {k: v.to(device, non_blocking=pin_memory) for k, v in batch.items()}
                 with torch.autocast(device_type=device.type, enabled=amp):
                     loss, metrics = model.training_loss(batch,
-                        loss_weight_p=opts["loss_weight_p"], loss_weight_z=opts["loss_weight_z"])
+                        loss_weight_p=0. if timing_warmup else opts["loss_weight_p"], loss_weight_z=opts["loss_weight_z"])
                 unweighted_loss = float(metrics["p"] + metrics["z"])
                 if representation == "c":
                     metrics = {k: metrics[k] for k in ("p", "z")}
@@ -432,7 +482,20 @@ def _train_jointdual(config, snapshot, output_dir, data, validation, *, resume=N
             if not torch.isfinite(norm):
                 raise ValueError("nonfinite training gradient")
             scaler.step(optimizer); scaler.update()
-            _update_ema(ema, model, float(opts.get("ema_decay", .999)))
+            if prior_bundle is None:
+                _update_ema(ema, model, float(opts.get("ema_decay", .999)))
+            else:
+                # Frozen parameters must be copied exactly, not rounded by EMA arithmetic.
+                with torch.no_grad():
+                    target = dict(ema.named_parameters())
+                    for name, parameter in model.named_parameters():
+                        if name.startswith("denoiser.prior."):
+                            target[name].copy_(parameter)
+                        else:
+                            target[name].mul_(opts["ema_decay"]).add_(parameter, alpha=1-opts["ema_decay"])
+                    buffers = dict(ema.named_buffers())
+                    for name, buffer in model.named_buffers():
+                        buffers[name].copy_(buffer)
             step += 1
             microbatches_seen += accumulate
             samples_seen += batch_size*accumulate
@@ -442,6 +505,9 @@ def _train_jointdual(config, snapshot, output_dir, data, validation, *, resume=N
                           microbatches_seen=microbatches_seen, samples_seen=samples_seen,
                           learning_rate=optimizer.param_groups[0]["lr"], step_seconds=seconds,
                           data_wait_seconds=data_wait, samples_per_second=batch_size*accumulate/seconds)
+            if prior_bundle is not None:
+                record["training_stage"] = "timing_warmup" if timing_warmup else "joint_residual"
+                record["spatial_out_of_range_fraction"] = float((batch["p"].abs() > 1).float().mean())
             if len(validation) and step % int(opts.get("validate_every", 1000)) == 0:
                 record.update(_validate_joint(ema, validation, batch_size=opts["validation_batch_size"], device=device,
                     representation=representation, seed=opts["validation_seed"], batch_limit=validation_batches))

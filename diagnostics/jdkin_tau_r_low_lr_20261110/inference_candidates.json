@@ -1,0 +1,50 @@
+[
+  {
+    "path": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual/jdkin_tau_r_multi_from196k_z0.05_lr1e5/step-00287000.pt",
+    "role": "low_lr_best_total",
+    "ema_load_verified": true,
+    "timing_output_dropout": 0.0,
+    "step": 287000,
+    "validation_loss": 0.39476086270719224,
+    "validation_p": 0.04446470311062868,
+    "validation_z": 0.3502961599113895,
+    "validation_tau": 0.3759850172171608,
+    "validation_r": 0.3451583806097305,
+    "validation_samples": 39362,
+    "validation_total_samples": 39362,
+    "validation_batches": 616,
+    "validation_coverage": 1.0
+  },
+  {
+    "path": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual/jdkin_tau_r_multi_from196k_z0.05_lr1e5/step-00300000.pt",
+    "role": "low_lr_best_space",
+    "ema_load_verified": true,
+    "timing_output_dropout": 0.0,
+    "step": 300000,
+    "validation_loss": 0.39480365758756936,
+    "validation_p": 0.04440674529610167,
+    "validation_z": 0.35039691167066483,
+    "validation_tau": 0.37620656745162206,
+    "validation_r": 0.3452349733721222,
+    "validation_samples": 39362,
+    "validation_total_samples": 39362,
+    "validation_batches": 616,
+    "validation_coverage": 1.0
+  },
+  {
+    "path": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual/jdkin_tau_r_multi_from196k_z0.1_lr3e5/step-00285000.pt",
+    "role": "previous_best_total",
+    "ema_load_verified": true,
+    "timing_output_dropout": 0.0,
+    "step": 285000,
+    "validation_loss": 0.39471568699929355,
+    "validation_p": 0.04417072998830264,
+    "validation_z": 0.35054495633875027,
+    "validation_tau": 0.37598791879790444,
+    "validation_r": 0.34545635693254134,
+    "validation_samples": 39362,
+    "validation_total_samples": 39362,
+    "validation_batches": 616,
+    "validation_coverage": 1.0
+  }
+]

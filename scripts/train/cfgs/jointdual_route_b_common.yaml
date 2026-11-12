@@ -1,0 +1,35 @@
+# Opt-in Route B. Existing JointDual configs remain unchanged.
+model:
+  architecture_version: route_b_v1
+  prior_path: data_trained_models/jointdual_frozen_spatial_prior.pt
+  width: 128
+  layers: 3
+  attention_heads: 4
+  world_width: 128
+  world_dropout: 0.1
+  timing_output_dropout: 0.0
+diffusion:
+  num_diffusion_steps: 100
+training:
+  seed: 1726484688
+  device: auto
+  torch_threads: 4
+  batch_size: 64
+  accumulate_steps: 4
+  num_workers: 0
+  tensor_cache: auto
+  pin_memory: true
+  tensorboard: true
+  max_steps: 30000
+  timing_warmup_steps: 1000
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  gradient_clip_norm: 0.5
+  loss_weight_p: 1.0
+  loss_weight_z: 1.0
+  ema_decay: 0.999
+  use_amp: false
+  log_every: 100
+  validate_every: 1000
+  validation_batches: null
+  checkpoint_every: 1000

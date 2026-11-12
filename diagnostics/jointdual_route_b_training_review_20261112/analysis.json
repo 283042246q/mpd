@@ -1,0 +1,190 @@
+{
+  "kin_c_multi": {
+    "last": {
+      "step": 300000,
+      "loss": 0.30654072389006615,
+      "unweighted_loss": 0.30654072389006615,
+      "p": 0.04143141536042094,
+      "z": 0.2651093006134033,
+      "grad_norm": 0.7342789173126221,
+      "microbatches_seen": 1200000,
+      "samples_seen": 76800000,
+      "learning_rate": 0.0001,
+      "step_seconds": 0.03306268900632858,
+      "data_wait_seconds": 0.008410600014030933,
+      "samples_per_second": 7742.866889955581,
+      "training_stage": "joint_residual",
+      "spatial_out_of_range_fraction": 0.0,
+      "validation_loss": 0.3458572188463736,
+      "validation_p": 0.03932106571473508,
+      "validation_z": 0.3065361532647522,
+      "validation_samples": 39362,
+      "validation_total_samples": 39362,
+      "validation_batches": 616,
+      "validation_coverage": 1.0
+    },
+    "best_steps": {
+      "validation_p": 300000,
+      "validation_z": 299000,
+      "validation_loss": 299000
+    },
+    "contiguous_steps": true,
+    "nonfinite_records": 0,
+    "validation_count": 300,
+    "minimum_validation_coverage": 1.0,
+    "last10k_train_mean": {
+      "p": 0.03932772332243621,
+      "z": 0.30124564300626516,
+      "grad_norm": 0.7938963811129331
+    },
+    "last10k_clipping_fraction": 0.9993,
+    "maximum_logged_out_of_range": 0.0,
+    "improvement_200k_300k_percent": {
+      "validation_p": 1.3831107865578536,
+      "validation_z": 0.582266564604432
+    }
+  },
+  "kin_tau_r_multi": {
+    "last": {
+      "step": 300000,
+      "loss": 0.36229149252176285,
+      "unweighted_loss": 0.36229149252176285,
+      "p": 0.04154381575062871,
+      "z": 0.3207476735115051,
+      "tau": 0.5072745382785797,
+      "r": 0.28344229608774185,
+      "grad_norm": 0.7231923937797546,
+      "microbatches_seen": 1200000,
+      "samples_seen": 76800000,
+      "learning_rate": 0.0001,
+      "step_seconds": 0.034123802091926336,
+      "data_wait_seconds": 0.008466014871373773,
+      "samples_per_second": 7502.094851867911,
+      "training_stage": "joint_residual",
+      "spatial_out_of_range_fraction": 0.0,
+      "validation_loss": 0.39277315003713464,
+      "validation_p": 0.039410660313395504,
+      "validation_z": 0.353362489413527,
+      "validation_tau": 0.381479118979862,
+      "validation_r": 0.34773915738062694,
+      "validation_samples": 39362,
+      "validation_total_samples": 39362,
+      "validation_batches": 616,
+      "validation_coverage": 1.0
+    },
+    "best_steps": {
+      "validation_p": 300000,
+      "validation_z": 296000,
+      "validation_loss": 296000
+    },
+    "contiguous_steps": true,
+    "nonfinite_records": 0,
+    "validation_count": 300,
+    "minimum_validation_coverage": 1.0,
+    "last10k_train_mean": {
+      "p": 0.03942348414768931,
+      "z": 0.349040093966946,
+      "grad_norm": 0.8090668924093246
+    },
+    "last10k_clipping_fraction": 1.0,
+    "maximum_logged_out_of_range": 0.0,
+    "improvement_200k_300k_percent": {
+      "validation_p": 1.363991581270943,
+      "validation_z": 0.5354440729306207
+    }
+  },
+  "world_c_multi": {
+    "last": {
+      "step": 300000,
+      "loss": 0.30785177648067474,
+      "unweighted_loss": 0.30785177648067474,
+      "p": 0.038689072243869305,
+      "z": 0.26916269958019257,
+      "grad_norm": 1.1653980016708374,
+      "microbatches_seen": 1200000,
+      "samples_seen": 76800000,
+      "learning_rate": 0.0001,
+      "step_seconds": 0.04177775979042053,
+      "data_wait_seconds": 0.012247979175299406,
+      "samples_per_second": 6127.6622127235205,
+      "training_stage": "joint_residual",
+      "spatial_out_of_range_fraction": 0.0,
+      "validation_loss": 0.31399426073226605,
+      "validation_p": 0.039089319310732375,
+      "validation_z": 0.27490494089459183,
+      "validation_samples": 39362,
+      "validation_total_samples": 39362,
+      "validation_batches": 616,
+      "validation_coverage": 1.0
+    },
+    "best_steps": {
+      "validation_p": 297000,
+      "validation_z": 300000,
+      "validation_loss": 300000
+    },
+    "contiguous_steps": true,
+    "nonfinite_records": 0,
+    "validation_count": 300,
+    "minimum_validation_coverage": 1.0,
+    "last10k_train_mean": {
+      "p": 0.03914624615157954,
+      "z": 0.27104565323479474,
+      "grad_norm": 0.9334848427116871
+    },
+    "last10k_clipping_fraction": 1.0,
+    "maximum_logged_out_of_range": 0.0,
+    "improvement_200k_300k_percent": {
+      "validation_p": 1.2932851136931407,
+      "validation_z": 0.8965609532599181
+    }
+  },
+  "world_tau_r_multi": {
+    "last": {
+      "step": 300000,
+      "loss": 0.4068034514784813,
+      "unweighted_loss": 0.4068034514784813,
+      "p": 0.038712937384843826,
+      "z": 0.36809051036834717,
+      "tau": 0.3846031054854393,
+      "r": 0.3647879734635353,
+      "grad_norm": 1.0068312883377075,
+      "microbatches_seen": 1200000,
+      "samples_seen": 76800000,
+      "learning_rate": 0.0001,
+      "step_seconds": 0.040310953045263886,
+      "data_wait_seconds": 0.011904059909284115,
+      "samples_per_second": 6350.6312964753215,
+      "training_stage": "joint_residual",
+      "spatial_out_of_range_fraction": 0.0,
+      "validation_loss": 0.3630414104050243,
+      "validation_p": 0.03926335349313203,
+      "validation_z": 0.32377805640780644,
+      "validation_tau": 0.2808596307220992,
+      "validation_r": 0.3323617386372586,
+      "validation_samples": 39362,
+      "validation_total_samples": 39362,
+      "validation_batches": 616,
+      "validation_coverage": 1.0
+    },
+    "best_steps": {
+      "validation_p": 298000,
+      "validation_z": 300000,
+      "validation_loss": 300000
+    },
+    "contiguous_steps": true,
+    "nonfinite_records": 0,
+    "validation_count": 300,
+    "minimum_validation_coverage": 1.0,
+    "last10k_train_mean": {
+      "p": 0.03933828508497682,
+      "z": 0.3211180826518685,
+      "grad_norm": 0.948268295621872
+    },
+    "last10k_clipping_fraction": 1.0,
+    "maximum_logged_out_of_range": 0.0,
+    "improvement_200k_300k_percent": {
+      "validation_p": 1.3006671021660114,
+      "validation_z": 0.7235056158408495
+    }
+  }
+}

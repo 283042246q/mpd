@@ -1,0 +1,72 @@
+[
+  {
+    "model": "kin_c_multi",
+    "step": 200000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/kin_c_multi/step-00200000.pt",
+    "exists": true,
+    "purpose": "200k budget comparison"
+  },
+  {
+    "model": "kin_c_multi",
+    "step": 299000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/kin_c_multi/step-00299000.pt",
+    "exists": true,
+    "purpose": "final / best validation candidate"
+  },
+  {
+    "model": "kin_c_multi",
+    "step": 300000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/kin_c_multi/step-00300000.pt",
+    "exists": true,
+    "purpose": "final / best validation candidate"
+  },
+  {
+    "model": "kin_tau_r_multi",
+    "step": 200000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/kin_tau_r_multi/step-00200000.pt",
+    "exists": true,
+    "purpose": "200k budget comparison"
+  },
+  {
+    "model": "kin_tau_r_multi",
+    "step": 296000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/kin_tau_r_multi/step-00296000.pt",
+    "exists": true,
+    "purpose": "final / best validation candidate"
+  },
+  {
+    "model": "kin_tau_r_multi",
+    "step": 300000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/kin_tau_r_multi/step-00300000.pt",
+    "exists": true,
+    "purpose": "final / best validation candidate"
+  },
+  {
+    "model": "world_c_multi",
+    "step": 200000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/world_c_multi/step-00200000.pt",
+    "exists": true,
+    "purpose": "200k budget comparison"
+  },
+  {
+    "model": "world_c_multi",
+    "step": 300000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/world_c_multi/step-00300000.pt",
+    "exists": true,
+    "purpose": "final / best validation candidate"
+  },
+  {
+    "model": "world_tau_r_multi",
+    "step": 200000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/world_tau_r_multi/step-00200000.pt",
+    "exists": true,
+    "purpose": "200k budget comparison"
+  },
+  {
+    "model": "world_tau_r_multi",
+    "step": 300000,
+    "checkpoint": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b/world_tau_r_multi/step-00300000.pt",
+    "exists": true,
+    "purpose": "final / best validation candidate"
+  }
+]
