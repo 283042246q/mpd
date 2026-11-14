@@ -103,10 +103,19 @@ def _check_resume_output(output, source, step, changes):
 
 
 def _is_residual(config):
-    return config.get("architecture_version") == "route_b_v1"
+    return config.get("architecture_version") in ("route_b_v1", "route_b_ablation_v1")
+
+
+def _validate_model_representation(model_config, representation):
+    if (model_config.get("architecture_version") == "route_b_ablation_v1"
+            and model_config.get("representation") != representation):
+        raise ValueError("ablation model representation mismatch")
 
 
 def _build_joint_model(model_config, diffusion_config, normalization, bundle=None):
+    if model_config.get("architecture_version") == "route_b_ablation_v1":
+        from mpd.models.diffusion_models.jointdual_ablation import build_ablation
+        return build_ablation(model_config, diffusion_config, normalization, bundle)
     if _is_residual(model_config):
         from mpd.models.diffusion_models.jointdual_residual import build_residual
         return build_residual(model_config, diffusion_config, normalization, bundle)
@@ -121,6 +130,7 @@ def load_joint_checkpoint(path, device="cpu", *, use_ema=True, variant=None, rep
         raise ValueError("invalid JointDual checkpoint variant/representation")
     if payload["model_config"]["variant"] != payload["variant"]:
         raise ValueError("checkpoint model variant disagrees with metadata")
+    _validate_model_representation(payload["model_config"], payload["representation"])
     if variant is not None and variant != payload["variant"]:
         raise ValueError("checkpoint variant mismatch")
     if representation is not None and representation != payload["representation"]:
@@ -139,7 +149,11 @@ def load_joint_checkpoint(path, device="cpu", *, use_ema=True, variant=None, rep
 def _model_options(config):
     if _is_residual(config):
         from mpd.models.diffusion_models.jointdual_residual import FrozenResidualDenoiser
-        options = inspect.signature(FrozenResidualDenoiser).bind(None, None, **config)
+        cls = FrozenResidualDenoiser
+        if config.get("architecture_version") == "route_b_ablation_v1":
+            from mpd.models.diffusion_models.jointdual_ablation import AblationResidualDenoiser
+            cls = AblationResidualDenoiser
+        options = inspect.signature(cls).bind(None, None, **config)
         options.apply_defaults()
         return {k: v for k, v in options.arguments.items() if k not in ("bundle", "normalization")}
     options = inspect.signature(JointDualDenoiser).bind(**config)
@@ -320,6 +334,7 @@ def _train_jointdual(config, snapshot, output_dir, data, validation, *, resume=N
     if not len(data):
         raise ValueError("empty training split")
     model_config = dict(config.get("model", {}), variant=variant)
+    _validate_model_representation(model_config, representation)
     diffusion_config = dict(config.get("diffusion", {}))
     prior_bundle = None
     if previous is not None and _is_residual(previous["model_config"]) != _is_residual(model_config):

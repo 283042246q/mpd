@@ -1,0 +1,160 @@
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: BUG: Bad page state in process python  pfn:722d86
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: page: refcount:0 mapcount:0 mapping:0000000000000000 index:0x4ba pfn:0x722d86
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: flags: 0x17ffffc0000000(node=0|zone=2|lastcpupid=0x1fffff)
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: raw: 0017ffffc0000000 dead000000000100 dead000000000122 0000000000000000
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: raw: 00000000000004ba 0000000000000000 00000000ffffffff 0000000000000000
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: page dumped because: corrupted mapping in tail page
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Modules linked in: joydev ccm rfcomm xt_connmark xt_conntrack xt_MASQUERADE xt_tcpudp xt_mark nft_compat nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 snd_seq_dummy snd_hrtimer nf_tables qrtr cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_uvm(O) nls_iso8859_1 snd_sof_pci_intel_tgl snd_sof_pci_intel_cnl snd_sof_intel_hda_generic soundwire_intel snd_sof_intel_hda_sdw_bpt snd_sof_intel_hda_common intel_rapl_msr snd_soc_hdac_hda intel_rapl_common snd_sof_intel_hda_mlink snd_sof_intel_hda intel_uncore_frequency soundwire_cadence intel_uncore_frequency_common snd_sof_pci snd_sof_xtensa_dsp snd_sof snd_sof_utils snd_soc_acpi_intel_match snd_soc_acpi_intel_sdca_quirks soundwire_generic_allocation snd_soc_sdw_utils snd_soc_acpi snd_hda_codec_alc662 soundwire_bus snd_hda_codec_realtek_lib snd_soc_sdca snd_hda_codec_generic snd_hda_codec_nvhdmi crc8 snd_hda_codec_hdmi x86_pkg_temp_thermal iwlmvm snd_soc_avs intel_powerclamp nvidia_drm(O) snd_soc_hda_codec snd_hda_intel
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  snd_hda_ext_core nvidia_modeset(O) coretemp snd_hda_codec btusb mac80211 snd_soc_core snd_hda_core btmtk kvm_intel snd_intel_dspcfg btrtl snd_compress btbcm snd_intel_sdw_acpi ac97_bus snd_hwdep snd_pcm_dmaengine btintel libarc4 snd_pcm kvm nvidia(O) iwlwifi snd_seq_midi cmdlinepart snd_seq_midi_event snd_rawmidi spi_nor irqbypass intel_pmc_core ghash_clmulni_intel snd_seq aesni_intel mtd mei_hdcp mei_pxp pmt_telemetry snd_seq_device bluetooth rapl i2c_i801 pmt_discovery cfg80211 input_leds snd_timer wmi_bmof pmt_class drm_ttm_helper i2c_smbus spi_intel_pci intel_cstate snd i2c_mux spi_intel serio_raw intel_pmc_ssram_telemetry soundcore ttm intel_vsec mei_me acpi_pad acpi_tad mei mac_hid sch_fq_codel msr parport_pc ppdev lp parport efi_pstore nfnetlink dmi_sysfs ip_tables x_tables autofs4 hid_generic usbhid hid spi_pxa2xx_platform dw_dmac dw_dmac_core 8250_dw spi_pxa2xx_core nvme r8169 nvme_core ahci realtek intel_lpss_pci psmouse nvme_keyring video intel_lpss nvme_auth phylink libahci idma64 hkdf wmi
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: CPU: 9 UID: 1000 PID: 7611 Comm: python Tainted: G           O        7.0.0-43-generic #43~24.04.1-Ubuntu PREEMPT(lazy) 
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Tainted: [O]=OOT_MODULE
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Hardware name: Colorful Technology And Development Co.,LTD CVN Z790D5 GAMING FROZEN /CVN Z790D5 GAMING FROZEN , BIOS 1012 11/29/2023
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Call Trace:
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  <TASK>
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  dump_stack_lvl+0x76/0xa0
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  dump_stack+0x10/0x20
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  bad_page+0x79/0x120
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  free_tail_page_prepare+0x150/0x200
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  free_unref_folios+0x665/0xa30
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  folios_put_refs+0x142/0x250
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  __folio_batch_release+0x2e/0x80
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  truncate_inode_pages_range+0x198/0x590
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  truncate_inode_pages_final+0x40/0x50
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ext4_evict_inode+0xfa/0x710
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  evict+0x10c/0x2a0
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  iput_final+0xb0/0x210
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  iput+0x8f/0x110
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  dentry_unlink_inode+0xdc/0x160
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  __dentry_kill+0x76/0x190
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  finish_dput+0x28/0xb0
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  dput.part.0+0xc1/0x110
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  dput+0x13/0x30
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  filename_renameat2+0x31b/0x4e0
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  __x64_sys_rename+0x49/0x80
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  x64_sys_call+0x1ec4/0x26e0
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  do_syscall_64+0xd9/0x5a0
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? arch_exit_to_user_mode_prepare.isra.0+0xd/0xe0
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? do_syscall_64+0x116/0x5a0
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? hrtimer_interrupt+0x12d/0x260
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? arch_exit_to_user_mode_prepare.isra.0+0xd/0x100
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? irqentry_exit+0x9d/0x640
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RIP: 0033:0x7f9f5d8661db
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Code: c0 48 8b 5d f8 c9 c3 0f 1f 84 00 00 00 00 00 b8 ff ff ff ff eb eb 66 0f 1f 84 00 00 00 00 00 f3 0f 1e fa b8 52 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 05 c3 0f 1f 40 00 48 8b 15 09 dc 19 00 f7 d8
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RSP: 002b:00007ffd26f4d4a8 EFLAGS: 00000246 ORIG_RAX: 0000000000000052
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RAX: ffffffffffffffda RBX: 00007ffd26f4d550 RCX: 00007f9f5d8661db
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RDX: 0000000000000000 RSI: 00007f9d695c1050 RDI: 00007f9d74242dd0
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RBP: 00007ffd26f4d500 R08: 00000000ffffffff R09: 0000000000000000
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R10: 00007ffd26f4d447 R11: 0000000000000246 R12: 00000000ffffff9c
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R13: 00000000ffffff9c R14: 00005a4bc81b36d0 R15: 00000000df7dfe00
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  </TASK>
+2026-11-14T15:42:12+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Disabling lock debugging due to kernel taint
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  non-paged memory
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: ------------[ cut here ]------------
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: list_del corruption. next->prev should be ffffeb941c8be388, but was dead000000000122. (next=ffffeb941c8be3c8)
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: WARNING: lib/list_debug.c:65 at __list_del_entry_valid_or_report+0xfe/0x120, CPU#17: JITWorker/4624
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Modules linked in: joydev ccm rfcomm xt_connmark xt_conntrack xt_MASQUERADE xt_tcpudp xt_mark nft_compat nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 snd_seq_dummy snd_hrtimer nf_tables qrtr cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_uvm(O) nls_iso8859_1 snd_sof_pci_intel_tgl snd_sof_pci_intel_cnl snd_sof_intel_hda_generic soundwire_intel snd_sof_intel_hda_sdw_bpt snd_sof_intel_hda_common intel_rapl_msr snd_soc_hdac_hda intel_rapl_common snd_sof_intel_hda_mlink snd_sof_intel_hda intel_uncore_frequency soundwire_cadence intel_uncore_frequency_common snd_sof_pci snd_sof_xtensa_dsp snd_sof snd_sof_utils snd_soc_acpi_intel_match snd_soc_acpi_intel_sdca_quirks soundwire_generic_allocation snd_soc_sdw_utils snd_soc_acpi snd_hda_codec_alc662 soundwire_bus snd_hda_codec_realtek_lib snd_soc_sdca snd_hda_codec_generic snd_hda_codec_nvhdmi crc8 snd_hda_codec_hdmi x86_pkg_temp_thermal iwlmvm snd_soc_avs intel_powerclamp nvidia_drm(O) snd_soc_hda_codec snd_hda_intel
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  snd_hda_ext_core nvidia_modeset(O) coretemp snd_hda_codec btusb mac80211 snd_soc_core snd_hda_core btmtk kvm_intel snd_intel_dspcfg btrtl snd_compress btbcm snd_intel_sdw_acpi ac97_bus snd_hwdep snd_pcm_dmaengine btintel libarc4 snd_pcm kvm nvidia(O) iwlwifi snd_seq_midi cmdlinepart snd_seq_midi_event snd_rawmidi spi_nor irqbypass intel_pmc_core ghash_clmulni_intel snd_seq aesni_intel mtd mei_hdcp mei_pxp pmt_telemetry snd_seq_device bluetooth rapl i2c_i801 pmt_discovery cfg80211 input_leds snd_timer wmi_bmof pmt_class drm_ttm_helper i2c_smbus spi_intel_pci intel_cstate snd i2c_mux spi_intel serio_raw intel_pmc_ssram_telemetry soundcore ttm intel_vsec mei_me acpi_pad acpi_tad mei mac_hid sch_fq_codel msr parport_pc ppdev lp parport efi_pstore nfnetlink dmi_sysfs ip_tables x_tables autofs4 hid_generic usbhid hid spi_pxa2xx_platform dw_dmac dw_dmac_core 8250_dw spi_pxa2xx_core nvme r8169 nvme_core ahci realtek intel_lpss_pci psmouse nvme_keyring video intel_lpss nvme_auth phylink libahci idma64 hkdf wmi
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: CPU: 17 UID: 1000 PID: 4624 Comm: JITWorker Tainted: G    B      O        7.0.0-43-generic #43~24.04.1-Ubuntu PREEMPT(lazy) 
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Tainted: [B]=BAD_PAGE, [O]=OOT_MODULE
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Hardware name: Colorful Technology And Development Co.,LTD CVN Z790D5 GAMING FROZEN /CVN Z790D5 GAMING FROZEN , BIOS 1012 11/29/2023
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RIP: 0010:__list_del_entry_valid_or_report+0x109/0x120
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Code: e9 48 89 de 67 48 0f b9 3a 31 c0 e9 66 ff ff ff 4c 89 e7 e8 49 ed a9 ff 48 8d 3d 72 21 28 02 49 8b 54 24 08 4c 89 e1 48 89 de <67> 48 0f b9 3a 31 c0 e9 40 ff ff ff 66 2e 0f 1f 84 00 00 00 00 00
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RSP: 0000:ffffca4b4f0cf9c0 EFLAGS: 00010246
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RAX: 0000000000000000 RBX: ffffeb941c8be388 RCX: ffffeb941c8be3c8
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RDX: dead000000000122 RSI: ffffeb941c8be388 RDI: ffffffffb24f6d30
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RBP: ffffca4b4f0cf9d8 R08: 0000000000000000 R09: 0000000000000000
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R10: 0000000000000000 R11: 0000000000000000 R12: ffffeb941c8be3c8
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R13: ffff8a15ff6bb7b0 R14: dead000000000100 R15: ffff8a15ff6bb7b0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: FS:  0000782b73bfe6c0(0000) GS:ffff8a164cc5b000(0000) knlGS:0000000000000000
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: CR2: 0000782bf17c1000 CR3: 00000001593e9005 CR4: 0000000000f72ef0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: PKRU: 55555554
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Call Trace:
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  <TASK>
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  __rmqueue_pcplist+0x28a/0x350
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  rmqueue.isra.0+0x4bc/0x1d20
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? madvise_update_vma+0x8d/0x2d0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  get_page_from_freelist+0x1e6/0x700
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? madvise_vma_behavior+0x304/0x670
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  __alloc_frozen_pages_noprof+0x180/0x370
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  alloc_pages_mpol+0x7e/0x1a0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  vma_alloc_folio_noprof+0x6d/0xf0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  alloc_anon_folio+0x1ed/0x490
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  do_anonymous_page+0x144/0x480
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? __pte_offset_map+0x1c/0x140
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  handle_pte_fault+0x1df/0x200
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  __handle_mm_fault+0x56a/0x760
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  handle_mm_fault+0x13d/0x3a0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  do_user_addr_fault+0x1d2/0x8c0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  exc_page_fault+0x81/0x1c0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  asm_exc_page_fault+0x27/0x30
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RIP: 0033:0x782bfd78984a
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Code: c5 fe 7f 07 c5 fe 7f 47 20 c5 fe 7f 47 40 c5 fe 7f 47 60 c5 f8 77 c3 66 0f 1f 84 00 00 00 00 00 40 0f b6 c6 48 89 d1 48 89 fa <f3> aa 48 89 d0 c5 f8 77 c3 66 66 2e 0f 1f 84 00 00 00 00 00 66 90
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RSP: 002b:0000782b73bfb148 EFLAGS: 00010206
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RAX: 0000000000000000 RBX: 0000782b73bfb190 RCX: 0000000000002360
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RDX: 0000782bf17bc000 RSI: 0000000000000000 RDI: 0000782bf17c1000
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RBP: 0000782b73bfb170 R08: 0000000000044000 R09: 0000000000000070
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R10: 00000000c0000000 R11: 000000000000000f R12: 00000000000001a5
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R13: 00000000000001a5 R14: 0000782b62c78120 R15: 0000000000000e6c
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  </TASK>
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: ---[ end trace 0000000000000000 ]---
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Oops: general protection fault, probably for non-canonical address 0xdead000000000122: 0000 [#1] SMP NOPTI
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: CPU: 17 UID: 1000 PID: 4624 Comm: JITWorker Tainted: G    B   W  O        7.0.0-43-generic #43~24.04.1-Ubuntu PREEMPT(lazy) 
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Tainted: [B]=BAD_PAGE, [W]=WARN, [O]=OOT_MODULE
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Hardware name: Colorful Technology And Development Co.,LTD CVN Z790D5 GAMING FROZEN /CVN Z790D5 GAMING FROZEN , BIOS 1012 11/29/2023
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RIP: 0010:__rmqueue_pcplist+0x51/0x350
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Code: ec 30 48 89 7d d0 89 55 cc 89 4d c8 89 f1 d3 e3 49 8b 07 49 39 c7 0f 84 78 01 00 00 49 8b 17 48 8b 42 08 48 8b 32 48 8d 4a f8 <48> 3b 10 0f 85 20 02 00 00 48 3b 56 08 0f 85 16 02 00 00 48 89 46
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RSP: 0000:ffffca4b4f0cf9e8 EFLAGS: 00010297
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RAX: dead000000000122 RBX: 0000000000000001 RCX: ffffeb941c8be380
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RDX: ffffeb941c8be388 RSI: 0000000000000000 RDI: ffff8a163f7d6000
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RBP: ffffca4b4f0cfa40 R08: ffff8a15ff6bb780 R09: ffff8a15ff6bb7b0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R10: ffff8a163f7d6000 R11: 0000000000000040 R12: ffff8a15ff6bb780
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R13: 0000000000000000 R14: dead000000000100 R15: ffff8a15ff6bb7b0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: FS:  0000782b73bfe6c0(0000) GS:ffff8a164cc5b000(0000) knlGS:0000000000000000
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: CR2: 0000782bf17c2000 CR3: 00000001593e9005 CR4: 0000000000f72ef0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: PKRU: 55555554
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Call Trace:
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  <TASK>
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  rmqueue.isra.0+0x4bc/0x1d20
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? madvise_update_vma+0x8d/0x2d0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  get_page_from_freelist+0x1e6/0x700
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? madvise_vma_behavior+0x304/0x670
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  __alloc_frozen_pages_noprof+0x180/0x370
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  alloc_pages_mpol+0x7e/0x1a0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  vma_alloc_folio_noprof+0x6d/0xf0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  alloc_anon_folio+0x1ed/0x490
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  do_anonymous_page+0x144/0x480
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  ? __pte_offset_map+0x1c/0x140
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  handle_pte_fault+0x1df/0x200
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  __handle_mm_fault+0x56a/0x760
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  handle_mm_fault+0x13d/0x3a0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  do_user_addr_fault+0x1d2/0x8c0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  exc_page_fault+0x81/0x1c0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  asm_exc_page_fault+0x27/0x30
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RIP: 0033:0x782bfd78984a
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Code: c5 fe 7f 07 c5 fe 7f 47 20 c5 fe 7f 47 40 c5 fe 7f 47 60 c5 f8 77 c3 66 0f 1f 84 00 00 00 00 00 40 0f b6 c6 48 89 d1 48 89 fa <f3> aa 48 89 d0 c5 f8 77 c3 66 66 2e 0f 1f 84 00 00 00 00 00 66 90
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RSP: 002b:0000782b73bfb148 EFLAGS: 00010206
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RAX: 0000000000000000 RBX: 0000782b73bfb190 RCX: 0000000000001360
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RDX: 0000782bf17bc000 RSI: 0000000000000000 RDI: 0000782bf17c2000
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RBP: 0000782b73bfb170 R08: 0000000000044000 R09: 0000000000000070
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R10: 00000000c0000000 R11: 000000000000000f R12: 00000000000001a5
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R13: 00000000000001a5 R14: 0000782b62c78120 R15: 0000000000000e6c
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  </TASK>
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Modules linked in: joydev ccm rfcomm xt_connmark xt_conntrack xt_MASQUERADE xt_tcpudp xt_mark nft_compat nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 snd_seq_dummy snd_hrtimer nf_tables qrtr cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_uvm(O) nls_iso8859_1 snd_sof_pci_intel_tgl snd_sof_pci_intel_cnl snd_sof_intel_hda_generic soundwire_intel snd_sof_intel_hda_sdw_bpt snd_sof_intel_hda_common intel_rapl_msr snd_soc_hdac_hda intel_rapl_common snd_sof_intel_hda_mlink snd_sof_intel_hda intel_uncore_frequency soundwire_cadence intel_uncore_frequency_common snd_sof_pci snd_sof_xtensa_dsp snd_sof snd_sof_utils snd_soc_acpi_intel_match snd_soc_acpi_intel_sdca_quirks soundwire_generic_allocation snd_soc_sdw_utils snd_soc_acpi snd_hda_codec_alc662 soundwire_bus snd_hda_codec_realtek_lib snd_soc_sdca snd_hda_codec_generic snd_hda_codec_nvhdmi crc8 snd_hda_codec_hdmi x86_pkg_temp_thermal iwlmvm snd_soc_avs intel_powerclamp nvidia_drm(O) snd_soc_hda_codec snd_hda_intel
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel:  snd_hda_ext_core nvidia_modeset(O) coretemp snd_hda_codec btusb mac80211 snd_soc_core snd_hda_core btmtk kvm_intel snd_intel_dspcfg btrtl snd_compress btbcm snd_intel_sdw_acpi ac97_bus snd_hwdep snd_pcm_dmaengine btintel libarc4 snd_pcm kvm nvidia(O) iwlwifi snd_seq_midi cmdlinepart snd_seq_midi_event snd_rawmidi spi_nor irqbypass intel_pmc_core ghash_clmulni_intel snd_seq aesni_intel mtd mei_hdcp mei_pxp pmt_telemetry snd_seq_device bluetooth rapl i2c_i801 pmt_discovery cfg80211 input_leds snd_timer wmi_bmof pmt_class drm_ttm_helper i2c_smbus spi_intel_pci intel_cstate snd i2c_mux spi_intel serio_raw intel_pmc_ssram_telemetry soundcore ttm intel_vsec mei_me acpi_pad acpi_tad mei mac_hid sch_fq_codel msr parport_pc ppdev lp parport efi_pstore nfnetlink dmi_sysfs ip_tables x_tables autofs4 hid_generic usbhid hid spi_pxa2xx_platform dw_dmac dw_dmac_core 8250_dw spi_pxa2xx_core nvme r8169 nvme_core ahci realtek intel_lpss_pci psmouse nvme_keyring video intel_lpss nvme_auth phylink libahci idma64 hkdf wmi
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: ---[ end trace 0000000000000000 ]---
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RIP: 0010:__rmqueue_pcplist+0x51/0x350
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: Code: ec 30 48 89 7d d0 89 55 cc 89 4d c8 89 f1 d3 e3 49 8b 07 49 39 c7 0f 84 78 01 00 00 49 8b 17 48 8b 42 08 48 8b 32 48 8d 4a f8 <48> 3b 10 0f 85 20 02 00 00 48 3b 56 08 0f 85 16 02 00 00 48 89 46
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RSP: 0000:ffffca4b4f0cf9e8 EFLAGS: 00010297
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RAX: dead000000000122 RBX: 0000000000000001 RCX: ffffeb941c8be380
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RDX: ffffeb941c8be388 RSI: 0000000000000000 RDI: ffff8a163f7d6000
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: RBP: ffffca4b4f0cfa40 R08: ffff8a15ff6bb780 R09: ffff8a15ff6bb7b0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R10: ffff8a163f7d6000 R11: 0000000000000040 R12: ffff8a15ff6bb780
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: R13: 0000000000000000 R14: dead000000000100 R15: ffff8a15ff6bb7b0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: FS:  0000782b73bfe6c0(0000) GS:ffff8a164cc5b000(0000) knlGS:0000000000000000
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: CR2: 0000782bf17c2000 CR3: 00000001593e9006 CR4: 0000000000f72ef0
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: PKRU: 55555554
+2026-11-14T15:42:29+08:00 eric-CVN-Z790D5-GAMING-FROZEN kernel: note: JITWorker[4624] exited with preempt_count 2

@@ -1,0 +1,348 @@
+{
+  "source": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b_ablations",
+  "runs": [
+    {
+      "run": "terminal_a_20261113_211039/b_tau_r",
+      "model": {
+        "architecture_version": "route_b_ablation_v1",
+        "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+        "width": 128,
+        "layers": 3,
+        "attention_heads": 4,
+        "world_width": 128,
+        "world_dropout": 0.1,
+        "timing_output_dropout": 0.0,
+        "experiment": "B",
+        "representation": "tau_r"
+      },
+      "resume_history": [],
+      "metrics.jsonl": {
+        "bytes": 149083393,
+        "zero_bytes": 0,
+        "zero_lines": 0,
+        "valid_records": 300000,
+        "segments": [
+          {
+            "first_step": 1,
+            "last_step": 300000,
+            "records": 300000
+          }
+        ],
+        "nonfinite_steps": [],
+        "modified": "2026-11-14T01:26:35"
+      },
+      "train.log": {
+        "bytes": 1581862,
+        "zero_bytes": 0,
+        "zero_lines": 0,
+        "valid_records": 3000,
+        "segments": [
+          {
+            "first_step": 100,
+            "last_step": 300000,
+            "records": 3000
+          }
+        ],
+        "nonfinite_steps": [],
+        "modified": "2026-11-14T01:26:39"
+      },
+      "checkpoint": {
+        "step": 300000,
+        "modified": "2026-11-14T01:26:35",
+        "readable": true,
+        "model_and_ema_finite": true,
+        "optimizer_finite": true
+      }
+    },
+    {
+      "run": "terminal_a_20261113_211039/c_tau_r",
+      "model": {
+        "architecture_version": "route_b_ablation_v1",
+        "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+        "width": 128,
+        "layers": 3,
+        "attention_heads": 4,
+        "world_width": 128,
+        "world_dropout": 0.1,
+        "timing_output_dropout": 0.0,
+        "experiment": "C",
+        "representation": "tau_r"
+      },
+      "resume_history": [
+        {
+          "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b_ablations/terminal_a_20261113_211039/c_tau_r/last.pt",
+          "sha256": "a69bb5e826d578f5a52411c70a01c0f36bcdde580020a8bd202e533512a6179d",
+          "source_step": 60000,
+          "changes": {},
+          "requested_overrides": {},
+          "ignored_yaml_recipe": {},
+          "scaler_action": "disabled",
+          "effective_batch_size": {
+            "old": 256,
+            "new": 256
+          },
+          "microbatches_seen": 240000,
+          "samples_seen": 15360000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688,
+          "amp_enabled": false,
+          "operational_changes": {}
+        }
+      ],
+      "metrics.jsonl": {
+        "bytes": 131862528,
+        "zero_bytes": 6583,
+        "zero_lines": 2,
+        "valid_records": 265436,
+        "segments": [
+          {
+            "first_step": 1,
+            "last_step": 60388,
+            "records": 60388
+          },
+          {
+            "first_step": 60001,
+            "last_step": 265048,
+            "records": 205048
+          }
+        ],
+        "nonfinite_steps": [],
+        "modified": "2026-11-14T15:49:09"
+      },
+      "train.log": {
+        "bytes": 1402397,
+        "zero_bytes": 1493,
+        "zero_lines": 2,
+        "valid_records": 2657,
+        "segments": [
+          {
+            "first_step": 100,
+            "last_step": 60700,
+            "records": 607
+          },
+          {
+            "first_step": 60100,
+            "last_step": 265000,
+            "records": 2050
+          }
+        ],
+        "nonfinite_steps": [],
+        "modified": "2026-11-14T15:49:08"
+      },
+      "checkpoint": {
+        "step": 265000,
+        "modified": "2026-11-14T15:48:49",
+        "readable": true,
+        "model_and_ema_finite": true,
+        "optimizer_finite": true
+      }
+    },
+    {
+      "run": "terminal_b_20261113_211128/t0_tau_r",
+      "model": {
+        "architecture_version": "route_b_ablation_v1",
+        "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+        "width": 128,
+        "layers": 3,
+        "attention_heads": 4,
+        "world_width": 128,
+        "world_dropout": 0.1,
+        "timing_output_dropout": 0.0,
+        "experiment": "T0",
+        "representation": "tau_r"
+      },
+      "resume_history": [],
+      "metrics.jsonl": {
+        "bytes": 149073586,
+        "zero_bytes": 0,
+        "zero_lines": 0,
+        "valid_records": 300000,
+        "segments": [
+          {
+            "first_step": 1,
+            "last_step": 300000,
+            "records": 300000
+          }
+        ],
+        "nonfinite_steps": [],
+        "modified": "2026-11-14T01:07:34"
+      },
+      "train.log": {
+        "bytes": 1581872,
+        "zero_bytes": 0,
+        "zero_lines": 0,
+        "valid_records": 3000,
+        "segments": [
+          {
+            "first_step": 100,
+            "last_step": 300000,
+            "records": 3000
+          }
+        ],
+        "nonfinite_steps": [],
+        "modified": "2026-11-14T01:07:38"
+      },
+      "checkpoint": {
+        "step": 300000,
+        "modified": "2026-11-14T01:07:35",
+        "readable": true,
+        "model_and_ema_finite": true,
+        "optimizer_finite": true
+      }
+    },
+    {
+      "run": "terminal_b_20261113_211128/t1_tau_r",
+      "model": {
+        "architecture_version": "route_b_ablation_v1",
+        "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+        "width": 128,
+        "layers": 3,
+        "attention_heads": 4,
+        "world_width": 128,
+        "world_dropout": 0.1,
+        "timing_output_dropout": 0.0,
+        "experiment": "T1",
+        "representation": "tau_r"
+      },
+      "resume_history": [],
+      "metrics.jsonl": {
+        "bytes": 38539264,
+        "zero_bytes": 4037,
+        "zero_lines": 1,
+        "valid_records": 77808,
+        "segments": [
+          {
+            "first_step": 1,
+            "last_step": 77808,
+            "records": 77808
+          }
+        ],
+        "nonfinite_steps": [],
+        "modified": "2026-11-14T02:24:05"
+      },
+      "train.log": {
+        "bytes": 409600,
+        "zero_bytes": 361,
+        "zero_lines": 1,
+        "valid_records": 779,
+        "segments": [
+          {
+            "first_step": 100,
+            "last_step": 77900,
+            "records": 779
+          }
+        ],
+        "nonfinite_steps": [],
+        "modified": "2026-11-14T02:24:04"
+      },
+      "checkpoint": {
+        "step": 78000,
+        "modified": "2026-11-14T02:23:52",
+        "readable": true,
+        "model_and_ema_finite": true,
+        "optimizer_finite": true
+      }
+    }
+  ],
+  "events": [
+    {
+      "source": "kin_c_multi/tensorboard/events.out.tfevents.1794419673.eric-CVN-Z790D5-GAMING-FROZEN.455779.0",
+      "records": 29102,
+      "valid_bytes": 1685382,
+      "discarded_bytes": 0,
+      "discarded_tail_all_zero": true,
+      "status": "clean EOF",
+      "first_time": "2026-11-12T01:54:33",
+      "last_time": "2026-11-12T04:57:20",
+      "max_step": 300000
+    },
+    {
+      "source": "kin_tau_r_multi/tensorboard/events.out.tfevents.1794408086.eric-CVN-Z790D5-GAMING-FROZEN.452276.0",
+      "records": 35702,
+      "valid_bytes": 2004826,
+      "discarded_bytes": 0,
+      "discarded_tail_all_zero": true,
+      "status": "clean EOF",
+      "first_time": "2026-11-11T22:41:26",
+      "last_time": "2026-11-12T01:48:59",
+      "max_step": 300000
+    },
+    {
+      "source": "terminal_a_20261113_211039/b_tau_r/tensorboard/events.out.tfevents.1794575444.eric-CVN-Z790D5-GAMING-FROZEN.541749.0",
+      "records": 35702,
+      "valid_bytes": 2004895,
+      "discarded_bytes": 0,
+      "discarded_tail_all_zero": true,
+      "status": "clean EOF",
+      "first_time": "2026-11-13T21:10:44",
+      "last_time": "2026-11-14T01:26:35",
+      "max_step": 300000
+    },
+    {
+      "source": "terminal_a_20261113_211039/c_tau_r/tensorboard/events.out.tfevents.1794590806.eric-CVN-Z790D5-GAMING-FROZEN.564476.0",
+      "records": 7219,
+      "valid_bytes": 405061,
+      "discarded_bytes": 443,
+      "discarded_tail_all_zero": true,
+      "status": "header CRC mismatch",
+      "first_time": "2026-11-14T01:26:46",
+      "last_time": "2026-11-14T02:23:55",
+      "max_step": 60700
+    },
+    {
+      "source": "terminal_a_20261113_211039/c_tau_r/tensorboard/events.out.tfevents.1794632681.eric-CVN-Z790D5-GAMING-FROZEN.7611.0",
+      "records": 24379,
+      "valid_bytes": 1371436,
+      "discarded_bytes": 724,
+      "discarded_tail_all_zero": true,
+      "status": "header CRC mismatch",
+      "first_time": "2026-11-14T13:04:41",
+      "last_time": "2026-11-14T15:48:25",
+      "max_step": 264900
+    },
+    {
+      "source": "terminal_b_20261113_211128/t0_tau_r/tensorboard/events.out.tfevents.1794575494.eric-CVN-Z790D5-GAMING-FROZEN.542060.0",
+      "records": 35702,
+      "valid_bytes": 2004892,
+      "discarded_bytes": 0,
+      "discarded_tail_all_zero": true,
+      "status": "clean EOF",
+      "first_time": "2026-11-13T21:11:34",
+      "last_time": "2026-11-14T01:07:34",
+      "max_step": 300000
+    },
+    {
+      "source": "terminal_b_20261113_211128/t1_tau_r/tensorboard/events.out.tfevents.1794589668.eric-CVN-Z790D5-GAMING-FROZEN.562916.0",
+      "records": 9264,
+      "valid_bytes": 519926,
+      "discarded_bytes": 266,
+      "discarded_tail_all_zero": true,
+      "status": "header CRC mismatch",
+      "first_time": "2026-11-14T01:07:48",
+      "last_time": "2026-11-14T02:23:42",
+      "max_step": 77900
+    },
+    {
+      "source": "world_c_multi/tensorboard/events.out.tfevents.1794430646.eric-CVN-Z790D5-GAMING-FROZEN.458765.0",
+      "records": 29102,
+      "valid_bytes": 1685386,
+      "discarded_bytes": 0,
+      "discarded_tail_all_zero": true,
+      "status": "clean EOF",
+      "first_time": "2026-11-12T04:57:26",
+      "last_time": "2026-11-12T08:49:03",
+      "max_step": 300000
+    },
+    {
+      "source": "world_tau_r_multi/tensorboard/events.out.tfevents.1794444549.eric-CVN-Z790D5-GAMING-FROZEN.464496.0",
+      "records": 35702,
+      "valid_bytes": 2004830,
+      "discarded_bytes": 0,
+      "discarded_tail_all_zero": true,
+      "status": "clean EOF",
+      "first_time": "2026-11-12T08:49:09",
+      "last_time": "2026-11-12T12:37:11",
+      "max_step": 300000
+    }
+  ]
+}

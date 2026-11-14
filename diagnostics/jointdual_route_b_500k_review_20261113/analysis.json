@@ -1,0 +1,1726 @@
+{
+  "completed_500k": {
+    "kin_c_multi_from400k_lr1e-4": {
+      "model": "kin_c_multi",
+      "lr": 0.0001,
+      "end": {
+        "validation_loss": 0.34358626946153503,
+        "validation_p": 0.03870982949786037,
+        "validation_z": 0.3048764393668635,
+        "validation_samples": 39362,
+        "validation_total_samples": 39362,
+        "validation_batches": 616,
+        "validation_coverage": 1.0
+      },
+      "best": {
+        "validation_p": {
+          "step": 500000,
+          "value": 0.03870982949786037
+        },
+        "validation_z": {
+          "step": 467000,
+          "value": 0.30480431166765354
+        },
+        "validation_loss": {
+          "step": 495000,
+          "value": 0.3435387361057829
+        }
+      },
+      "improvement_percent": {
+        "300000": {
+          "validation_p": 1.5544752049933723,
+          "validation_z": 0.5414414842138495,
+          "validation_loss": 0.656614712977064
+        },
+        "400000": {
+          "validation_p": 0.603488605838074,
+          "validation_z": 0.12205363681112247,
+          "validation_loss": 0.1765269707695578
+        }
+      },
+      "late_window_change_percent": {
+        "validation_p": -0.23127015879953472,
+        "validation_z": -0.03339944710463172
+      },
+      "tail10k": {
+        "p": 0.03875214082971215,
+        "z": 0.2981386178236455,
+        "grad_norm": 0.836567326170206
+      },
+      "tail10k_clipping_fraction": 0.9997,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "min_validation_coverage": 1.0
+    },
+    "kin_c_multi_from400k_lr3e-5": {
+      "model": "kin_c_multi",
+      "lr": 3e-05,
+      "end": {
+        "validation_loss": 0.3435311025632911,
+        "validation_p": 0.03889682744189833,
+        "validation_z": 0.30463427414021765,
+        "validation_samples": 39362,
+        "validation_total_samples": 39362,
+        "validation_batches": 616,
+        "validation_coverage": 1.0
+      },
+      "best": {
+        "validation_p": {
+          "step": 493000,
+          "value": 0.038889559756142576
+        },
+        "validation_z": {
+          "step": 482000,
+          "value": 0.3045423520321702
+        },
+        "validation_loss": {
+          "step": 484000,
+          "value": 0.34344429825644357
+        }
+      },
+      "improvement_percent": {
+        "300000": {
+          "validation_p": 1.0789083793264755,
+          "validation_z": 0.6204420275646607,
+          "validation_loss": 0.6725654855033485
+        },
+        "400000": {
+          "validation_p": 0.303805169922259,
+          "validation_z": 0.07834880933010643,
+          "validation_loss": 0.1039274197806769
+        }
+      },
+      "late_window_change_percent": {
+        "validation_p": -0.13325490063326173,
+        "validation_z": -0.033802119759884786
+      },
+      "tail10k": {
+        "p": 0.0387659687892301,
+        "z": 0.29612433601859955,
+        "grad_norm": 0.7358587425619364
+      },
+      "tail10k_clipping_fraction": 0.998,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "min_validation_coverage": 1.0
+    },
+    "kin_tau_r_multi_from300k_lr1e-4": {
+      "model": "kin_tau_r_multi",
+      "lr": 0.0001,
+      "end": {
+        "validation_loss": 0.3907751313788178,
+        "validation_p": 0.03882757062882682,
+        "validation_z": 0.3519475604453154,
+        "validation_tau": 0.3785597892499592,
+        "validation_r": 0.3466251096397897,
+        "validation_samples": 39362,
+        "validation_total_samples": 39362,
+        "validation_batches": 616,
+        "validation_coverage": 1.0
+      },
+      "best": {
+        "validation_p": {
+          "step": 500000,
+          "value": 0.03882757062882682
+        },
+        "validation_z": {
+          "step": 498000,
+          "value": 0.35184958881978357
+        },
+        "validation_loss": {
+          "step": 498000,
+          "value": 0.3906942993678078
+        }
+      },
+      "improvement_percent": {
+        "300000": {
+          "validation_p": 1.4795227482410183,
+          "validation_z": 0.4004185533557766,
+          "validation_loss": 0.5086953265842977
+        },
+        "400000": {
+          "validation_p": 0.6039326489866923,
+          "validation_z": 0.12691125734444134,
+          "validation_loss": 0.17451310412492066
+        }
+      },
+      "late_window_change_percent": {
+        "validation_p": -0.2078544365313184,
+        "validation_z": -0.038976774864485364
+      },
+      "tail10k": {
+        "p": 0.038907599565899,
+        "z": 0.34609414958059787,
+        "grad_norm": 0.8380693712353706
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "min_validation_coverage": 1.0
+    },
+    "kin_tau_r_multi_from300k_lr3e-5": {
+      "model": "kin_tau_r_multi",
+      "lr": 3e-05,
+      "end": {
+        "validation_loss": 0.3906781997106332,
+        "validation_p": 0.03898308815673167,
+        "validation_z": 0.35169511138454007,
+        "validation_tau": 0.37789921338365823,
+        "validation_r": 0.34645428553380336,
+        "validation_samples": 39362,
+        "validation_total_samples": 39362,
+        "validation_batches": 616,
+        "validation_coverage": 1.0
+      },
+      "best": {
+        "validation_p": {
+          "step": 500000,
+          "value": 0.03898308815673167
+        },
+        "validation_z": {
+          "step": 490000,
+          "value": 0.35161206669911255
+        },
+        "validation_loss": {
+          "step": 490000,
+          "value": 0.3905993611563888
+        }
+      },
+      "improvement_percent": {
+        "300000": {
+          "validation_p": 1.0849149779875824,
+          "validation_z": 0.471860505554581,
+          "validation_loss": 0.5333741184455594
+        },
+        "400000": {
+          "validation_p": 0.3175598305290397,
+          "validation_z": 0.05910779753033767,
+          "validation_loss": 0.0849571202066662
+        }
+      },
+      "late_window_change_percent": {
+        "validation_p": -0.12808370548280656,
+        "validation_z": -0.022646246848434526
+      },
+      "tail10k": {
+        "p": 0.0388603679986205,
+        "z": 0.3439936174277216,
+        "grad_norm": 0.7454060266405343
+      },
+      "tail10k_clipping_fraction": 0.9995,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "min_validation_coverage": 1.0
+    },
+    "world_c_multi_from300k_lr1e-4": {
+      "model": "world_c_multi",
+      "lr": 0.0001,
+      "end": {
+        "validation_loss": 0.31121721998857266,
+        "validation_p": 0.03849679781649731,
+        "validation_z": 0.2727204223460743,
+        "validation_samples": 39362,
+        "validation_total_samples": 39362,
+        "validation_batches": 616,
+        "validation_coverage": 1.0
+      },
+      "best": {
+        "validation_p": {
+          "step": 500000,
+          "value": 0.03849679781649731
+        },
+        "validation_z": {
+          "step": 491000,
+          "value": 0.2726446576266958
+        },
+        "validation_loss": {
+          "step": 491000,
+          "value": 0.31114570827721505
+        }
+      },
+      "improvement_percent": {
+        "300000": {
+          "validation_p": 1.515814306012705,
+          "validation_z": 0.7946450658211902,
+          "validation_loss": 0.8844240455914882
+        },
+        "400000": {
+          "validation_p": 0.6026747830159195,
+          "validation_z": 0.35707086344893424,
+          "validation_loss": 0.38751747401001685
+        }
+      },
+      "late_window_change_percent": {
+        "validation_p": -0.19107654201870883,
+        "validation_z": -0.1592952785792079
+      },
+      "tail10k": {
+        "p": 0.0384619752033148,
+        "z": 0.2668431945608929,
+        "grad_norm": 1.009942567741871
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "min_validation_coverage": 1.0
+    },
+    "world_c_multi_from300k_lr3e-5": {
+      "model": "world_c_multi",
+      "lr": 3e-05,
+      "end": {
+        "validation_loss": 0.31159338427105726,
+        "validation_p": 0.03865686760069028,
+        "validation_z": 0.272936516170682,
+        "validation_samples": 39362,
+        "validation_total_samples": 39362,
+        "validation_batches": 616,
+        "validation_coverage": 1.0
+      },
+      "best": {
+        "validation_p": {
+          "step": 491000,
+          "value": 0.038652092075418955
+        },
+        "validation_z": {
+          "step": 500000,
+          "value": 0.272936516170682
+        },
+        "validation_loss": {
+          "step": 500000,
+          "value": 0.31159338427105726
+        }
+      },
+      "improvement_percent": {
+        "300000": {
+          "validation_p": 1.1063168089585045,
+          "validation_z": 0.7160383212845228,
+          "validation_loss": 0.7646243137086982
+        },
+        "400000": {
+          "validation_p": 0.3129286329158177,
+          "validation_z": 0.18711129231421306,
+          "validation_loss": 0.20273755798111368
+        }
+      },
+      "late_window_change_percent": {
+        "validation_p": -0.1004385550442688,
+        "validation_z": -0.06264902562430619
+      },
+      "tail10k": {
+        "p": 0.03842924802887719,
+        "z": 0.26473937472123654,
+        "grad_norm": 0.8495011639475822
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "min_validation_coverage": 1.0
+    },
+    "world_tau_r_multi_from300k_lr1e-4": {
+      "model": "world_tau_r_multi",
+      "lr": 0.0001,
+      "end": {
+        "validation_loss": 0.36093073623899125,
+        "validation_p": 0.03873895500199776,
+        "validation_z": 0.32219178054785924,
+        "validation_tau": 0.27663302604798706,
+        "validation_r": 0.33130352404601726,
+        "validation_samples": 39362,
+        "validation_total_samples": 39362,
+        "validation_batches": 616,
+        "validation_coverage": 1.0
+      },
+      "best": {
+        "validation_p": {
+          "step": 494000,
+          "value": 0.03872358145488589
+        },
+        "validation_z": {
+          "step": 477000,
+          "value": 0.3219148819054429
+        },
+        "validation_loss": {
+          "step": 477000,
+          "value": 0.3606927213654407
+        }
+      },
+      "improvement_percent": {
+        "300000": {
+          "validation_p": 1.335592720642152,
+          "validation_z": 0.48992692017066203,
+          "validation_loss": 0.5813866147330956
+        },
+        "400000": {
+          "validation_p": 0.470413604011164,
+          "validation_z": 0.1085699861851309,
+          "validation_loss": 0.14753276936141285
+        }
+      },
+      "late_window_change_percent": {
+        "validation_p": -0.19514962789922707,
+        "validation_z": 0.012074451321364421
+      },
+      "tail10k": {
+        "p": 0.038695636385842225,
+        "z": 0.3167972717870027,
+        "grad_norm": 1.018171979367733
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "min_validation_coverage": 1.0
+    },
+    "world_tau_r_multi_from300k_lr3e-5": {
+      "model": "world_tau_r_multi",
+      "lr": 3e-05,
+      "end": {
+        "validation_loss": 0.3607335744948929,
+        "validation_p": 0.03885233773877398,
+        "validation_z": 0.32188123684380454,
+        "validation_tau": 0.2763591886057098,
+        "validation_r": 0.33098563980213674,
+        "validation_samples": 39362,
+        "validation_total_samples": 39362,
+        "validation_batches": 616,
+        "validation_coverage": 1.0
+      },
+      "best": {
+        "validation_p": {
+          "step": 498000,
+          "value": 0.0388436199508342
+        },
+        "validation_z": {
+          "step": 477000,
+          "value": 0.32182376883671504
+        },
+        "validation_loss": {
+          "step": 477000,
+          "value": 0.360703903265397
+        }
+      },
+      "improvement_percent": {
+        "300000": {
+          "validation_p": 1.0468177519017678,
+          "validation_z": 0.5858394435516667,
+          "validation_loss": 0.6356949493879158
+        },
+        "400000": {
+          "validation_p": 0.2774706653528632,
+          "validation_z": 0.08247136160675646,
+          "validation_loss": 0.103510163703524
+        }
+      },
+      "late_window_change_percent": {
+        "validation_p": -0.09807007129878365,
+        "validation_z": 0.007532218659767054
+      },
+      "tail10k": {
+        "p": 0.03863957333059516,
+        "z": 0.31464189841002227,
+        "grad_norm": 0.8591541619956493
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "min_validation_coverage": 1.0
+    }
+  },
+  "all_run_metadata": {
+    "kin_c_multi": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 300000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_kin",
+        "representation": "c",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": []
+      },
+      "records": 300000,
+      "last_step": 300000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03932772332243621,
+        "z": 0.30124564300626516,
+        "grad_norm": 0.7938963811129331
+      },
+      "tail10k_clipping_fraction": 0.9993,
+      "min_validation_coverage": 1.0
+    },
+    "kin_c_multi_from300k_lr1e-4": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 400000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_kin",
+        "representation": "c",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/kin_c_multi/step-00300000.pt",
+            "sha256": "124d0b7d02bfb4dbbb4dd392ef96f2d1c3c7df605ae57947148a092f4ad68fc3",
+            "source_step": 300000,
+            "changes": {},
+            "requested_overrides": {
+              "learning_rate": 0.0001
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 400000
+              }
+            }
+          }
+        ]
+      },
+      "records": 100000,
+      "last_step": 400000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03895405121690128,
+        "z": 0.2994040980838239,
+        "grad_norm": 0.8201095253705979
+      },
+      "tail10k_clipping_fraction": 0.9999,
+      "min_validation_coverage": 1.0
+    },
+    "kin_c_multi_from300k_lr1e-5": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 1e-05,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 400000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_kin",
+        "representation": "c",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/kin_c_multi/step-00300000.pt",
+            "sha256": "124d0b7d02bfb4dbbb4dd392ef96f2d1c3c7df605ae57947148a092f4ad68fc3",
+            "source_step": 300000,
+            "changes": {
+              "training.learning_rate": {
+                "old": 0.0001,
+                "new": 1e-05
+              }
+            },
+            "requested_overrides": {
+              "learning_rate": 1e-05
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 400000
+              }
+            }
+          }
+        ]
+      },
+      "records": 100000,
+      "last_step": 400000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03886713874200359,
+        "z": 0.29648969942480324,
+        "grad_norm": 0.7362725646853447
+      },
+      "tail10k_clipping_fraction": 0.9978,
+      "min_validation_coverage": 1.0
+    },
+    "kin_c_multi_from300k_lr3e-5": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 3e-05,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 400000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_kin",
+        "representation": "c",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/kin_c_multi/step-00300000.pt",
+            "sha256": "124d0b7d02bfb4dbbb4dd392ef96f2d1c3c7df605ae57947148a092f4ad68fc3",
+            "source_step": 300000,
+            "changes": {
+              "training.learning_rate": {
+                "old": 0.0001,
+                "new": 3e-05
+              }
+            },
+            "requested_overrides": {
+              "learning_rate": 3e-05
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 400000
+              }
+            }
+          }
+        ]
+      },
+      "records": 100000,
+      "last_step": 400000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03883429951467551,
+        "z": 0.2969106214176863,
+        "grad_norm": 0.7436477295964956
+      },
+      "tail10k_clipping_fraction": 0.9987,
+      "min_validation_coverage": 1.0
+    },
+    "kin_c_multi_from400k_lr1e-4": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 500000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_kin",
+        "representation": "c",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/kin_c_multi/step-00300000.pt",
+            "sha256": "124d0b7d02bfb4dbbb4dd392ef96f2d1c3c7df605ae57947148a092f4ad68fc3",
+            "source_step": 300000,
+            "changes": {},
+            "requested_overrides": {
+              "learning_rate": 0.0001
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 400000
+              }
+            }
+          },
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/kin_c_multi_from300k_lr1e-4/step-00400000.pt",
+            "sha256": "69c6bbd31f80faf1435a6c2bafa3f6f9b6f1e341f68d759df91aa5b47d32e346",
+            "source_step": 400000,
+            "changes": {},
+            "requested_overrides": {
+              "learning_rate": 0.0001
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1600000,
+            "samples_seen": 102400000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 400000,
+                "new": 500000
+              }
+            }
+          }
+        ]
+      },
+      "records": 100000,
+      "last_step": 500000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03875214082971215,
+        "z": 0.2981386178236455,
+        "grad_norm": 0.836567326170206
+      },
+      "tail10k_clipping_fraction": 0.9997,
+      "min_validation_coverage": 1.0
+    },
+    "kin_c_multi_from400k_lr3e-5": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 3e-05,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 500000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_kin",
+        "representation": "c",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/kin_c_multi/step-00300000.pt",
+            "sha256": "124d0b7d02bfb4dbbb4dd392ef96f2d1c3c7df605ae57947148a092f4ad68fc3",
+            "source_step": 300000,
+            "changes": {
+              "training.learning_rate": {
+                "old": 0.0001,
+                "new": 3e-05
+              }
+            },
+            "requested_overrides": {
+              "learning_rate": 3e-05
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 400000
+              }
+            }
+          },
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/kin_c_multi_from300k_lr3e-5/step-00400000.pt",
+            "sha256": "366bf93b14fb16f5d0a6641b34bd9dac1547eeb74661b09af97a80338c6a9a14",
+            "source_step": 400000,
+            "changes": {},
+            "requested_overrides": {
+              "learning_rate": 3e-05
+            },
+            "ignored_yaml_recipe": {
+              "training.learning_rate": 0.0001
+            },
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1600000,
+            "samples_seen": 102400000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 400000,
+                "new": 500000
+              }
+            }
+          }
+        ]
+      },
+      "records": 100000,
+      "last_step": 500000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.0387659687892301,
+        "z": 0.29612433601859955,
+        "grad_norm": 0.7358587425619364
+      },
+      "tail10k_clipping_fraction": 0.998,
+      "min_validation_coverage": 1.0
+    },
+    "kin_tau_r_multi": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 300000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_kin",
+        "representation": "tau_r",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": []
+      },
+      "records": 300000,
+      "last_step": 300000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03942348414768931,
+        "z": 0.349040093966946,
+        "grad_norm": 0.8090668924093246
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "min_validation_coverage": 1.0
+    },
+    "kin_tau_r_multi_from300k_lr1e-4": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 500000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_kin",
+        "representation": "tau_r",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/kin_tau_r_multi/step-00300000.pt",
+            "sha256": "cd4000ec9819d8072fdb3ba89aaf3cfb35fffcfa4e640f9444eb47c6d9f903f6",
+            "source_step": 300000,
+            "changes": {},
+            "requested_overrides": {
+              "learning_rate": 0.0001
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 500000
+              }
+            }
+          }
+        ]
+      },
+      "records": 200000,
+      "last_step": 500000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.038907599565899,
+        "z": 0.34609414958059787,
+        "grad_norm": 0.8380693712353706
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "min_validation_coverage": 1.0
+    },
+    "kin_tau_r_multi_from300k_lr3e-5": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 3e-05,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 500000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_kin",
+        "representation": "tau_r",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/kin_tau_r_multi/step-00300000.pt",
+            "sha256": "cd4000ec9819d8072fdb3ba89aaf3cfb35fffcfa4e640f9444eb47c6d9f903f6",
+            "source_step": 300000,
+            "changes": {
+              "training.learning_rate": {
+                "old": 0.0001,
+                "new": 3e-05
+              }
+            },
+            "requested_overrides": {
+              "learning_rate": 3e-05
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 500000
+              }
+            }
+          }
+        ]
+      },
+      "records": 200000,
+      "last_step": 500000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.0388603679986205,
+        "z": 0.3439936174277216,
+        "grad_norm": 0.7454060266405343
+      },
+      "tail10k_clipping_fraction": 0.9995,
+      "min_validation_coverage": 1.0
+    },
+    "world_c_multi": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 300000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_world",
+        "representation": "c",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": []
+      },
+      "records": 300000,
+      "last_step": 300000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03914624615157954,
+        "z": 0.27104565323479474,
+        "grad_norm": 0.9334848427116871
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "min_validation_coverage": 1.0
+    },
+    "world_c_multi_from300k_lr1e-4": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 500000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_world",
+        "representation": "c",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/world_c_multi/step-00300000.pt",
+            "sha256": "a063b5b9f8d3cc4f337580f4ab1c1be9c16c173c961351c23f3fdf6976b96879",
+            "source_step": 300000,
+            "changes": {},
+            "requested_overrides": {
+              "learning_rate": 0.0001
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 500000
+              }
+            }
+          }
+        ]
+      },
+      "records": 200000,
+      "last_step": 500000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.0384619752033148,
+        "z": 0.2668431945608929,
+        "grad_norm": 1.009942567741871
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "min_validation_coverage": 1.0
+    },
+    "world_c_multi_from300k_lr3e-5": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 3e-05,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 500000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_world",
+        "representation": "c",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/world_c_multi/step-00300000.pt",
+            "sha256": "a063b5b9f8d3cc4f337580f4ab1c1be9c16c173c961351c23f3fdf6976b96879",
+            "source_step": 300000,
+            "changes": {
+              "training.learning_rate": {
+                "old": 0.0001,
+                "new": 3e-05
+              }
+            },
+            "requested_overrides": {
+              "learning_rate": 3e-05
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 500000
+              }
+            }
+          }
+        ]
+      },
+      "records": 200000,
+      "last_step": 500000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03842924802887719,
+        "z": 0.26473937472123654,
+        "grad_norm": 0.8495011639475822
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "min_validation_coverage": 1.0
+    },
+    "world_tau_r_multi": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 300000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_world",
+        "representation": "tau_r",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": []
+      },
+      "records": 300000,
+      "last_step": 300000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03933828508497682,
+        "z": 0.3211180826518685,
+        "grad_norm": 0.948268295621872
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "min_validation_coverage": 1.0
+    },
+    "world_tau_r_multi_from300k_lr1e-4": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 0.0001,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 500000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_world",
+        "representation": "tau_r",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/world_tau_r_multi/step-00300000.pt",
+            "sha256": "3f4e0d3dd1531c045b85858a37acc0ddf57c4666ec29feafbd11f47ef9bfbd4d",
+            "source_step": 300000,
+            "changes": {},
+            "requested_overrides": {
+              "learning_rate": 0.0001
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 500000
+              }
+            }
+          }
+        ]
+      },
+      "records": 200000,
+      "last_step": 500000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.038695636385842225,
+        "z": 0.3167972717870027,
+        "grad_norm": 1.018171979367733
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "min_validation_coverage": 1.0
+    },
+    "world_tau_r_multi_from300k_lr3e-5": {
+      "config": {
+        "model": {
+          "architecture_version": "route_b_v1",
+          "prior_path": "data_trained_models/jointdual_frozen_spatial_prior.pt",
+          "width": 128,
+          "layers": 3,
+          "attention_heads": 4,
+          "world_width": 128,
+          "world_dropout": 0.1,
+          "timing_output_dropout": 0.0
+        },
+        "diffusion": {
+          "num_diffusion_steps": 100
+        },
+        "training": {
+          "learning_rate": 3e-05,
+          "weight_decay": 0.0001,
+          "gradient_clip_norm": 0.5,
+          "batch_size": 64,
+          "accumulate_steps": 4,
+          "use_amp": false,
+          "ema_decay": 0.999,
+          "loss_weight_p": 1.0,
+          "loss_weight_z": 1.0,
+          "max_steps": 500000,
+          "seed": 1726484688,
+          "device": "auto",
+          "torch_threads": 4,
+          "num_workers": 0,
+          "tensor_cache": "auto",
+          "pin_memory": true,
+          "tensorboard": true,
+          "timing_warmup_steps": 1000,
+          "log_every": 100,
+          "validate_every": 1000,
+          "validation_batches": null,
+          "checkpoint_every": 1000,
+          "validation_batch_size": 64,
+          "validation_seed": 1726484688
+        },
+        "variant": "jd_world",
+        "representation": "tau_r",
+        "snapshot": "/home/eric/data/mpd/data_trajectories_spacetime/jointdual-multiworld-snapshot.json",
+        "tensor_cache_path": "/home/eric/data/mpd/data_trajectories_spacetime/.jointdual_tensor_cache/72cba8a9d41b353fd77bae85e1138a0926e51713d652862521359b2a00c4cfb4",
+        "warm_start": null,
+        "resume_history": [
+          {
+            "checkpoint": "/home/eric/data/mpd/data_trained_models/jointdual_route_b/world_tau_r_multi/step-00300000.pt",
+            "sha256": "3f4e0d3dd1531c045b85858a37acc0ddf57c4666ec29feafbd11f47ef9bfbd4d",
+            "source_step": 300000,
+            "changes": {
+              "training.learning_rate": {
+                "old": 0.0001,
+                "new": 3e-05
+              }
+            },
+            "requested_overrides": {
+              "learning_rate": 3e-05
+            },
+            "ignored_yaml_recipe": {},
+            "scaler_action": "disabled",
+            "effective_batch_size": {
+              "old": 256,
+              "new": 256
+            },
+            "microbatches_seen": 1200000,
+            "samples_seen": 76800000,
+            "validation_batch_size": 64,
+            "validation_seed": 1726484688,
+            "amp_enabled": false,
+            "operational_changes": {
+              "max_steps": {
+                "old": 300000,
+                "new": 500000
+              }
+            }
+          }
+        ]
+      },
+      "records": 200000,
+      "last_step": 500000,
+      "nonfinite_records": 0,
+      "nonconsecutive_steps": 0,
+      "duplicate_validation_steps": 0,
+      "tail10k": {
+        "p": 0.03863957333059516,
+        "z": 0.31464189841002227,
+        "grad_norm": 0.8591541619956493
+      },
+      "tail10k_clipping_fraction": 1.0,
+      "min_validation_coverage": 1.0
+    }
+  }
+}

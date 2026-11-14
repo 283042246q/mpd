@@ -1,0 +1,7 @@
+base: jointdual_route_b_common.yaml
+variant: jd_world
+representation: tau_r
+model:
+  architecture_version: route_b_ablation_v1
+  experiment: T1
+  representation: tau_r

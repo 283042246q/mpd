@@ -1,0 +1,137 @@
+[
+  {
+    "model": "kin_c_multi",
+    "run": "kin_c_multi_from400k_lr1e-4",
+    "learning_rate": 0.0001,
+    "step": 495000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/kin_c_multi_from400k_lr1e-4/step-00495000.pt",
+    "exists": true,
+    "purpose": "best total validation loss"
+  },
+  {
+    "model": "kin_c_multi",
+    "run": "kin_c_multi_from400k_lr1e-4",
+    "learning_rate": 0.0001,
+    "step": 500000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/kin_c_multi_from400k_lr1e-4/step-00500000.pt",
+    "exists": true,
+    "purpose": "fixed-budget final"
+  },
+  {
+    "model": "kin_c_multi",
+    "run": "kin_c_multi_from400k_lr3e-5",
+    "learning_rate": 3e-05,
+    "step": 484000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/kin_c_multi_from400k_lr3e-5/step-00484000.pt",
+    "exists": true,
+    "purpose": "best total validation loss"
+  },
+  {
+    "model": "kin_c_multi",
+    "run": "kin_c_multi_from400k_lr3e-5",
+    "learning_rate": 3e-05,
+    "step": 500000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/kin_c_multi_from400k_lr3e-5/step-00500000.pt",
+    "exists": true,
+    "purpose": "fixed-budget final"
+  },
+  {
+    "model": "kin_tau_r_multi",
+    "run": "kin_tau_r_multi_from300k_lr1e-4",
+    "learning_rate": 0.0001,
+    "step": 498000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/kin_tau_r_multi_from300k_lr1e-4/step-00498000.pt",
+    "exists": true,
+    "purpose": "best total validation loss"
+  },
+  {
+    "model": "kin_tau_r_multi",
+    "run": "kin_tau_r_multi_from300k_lr1e-4",
+    "learning_rate": 0.0001,
+    "step": 500000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/kin_tau_r_multi_from300k_lr1e-4/step-00500000.pt",
+    "exists": true,
+    "purpose": "fixed-budget final"
+  },
+  {
+    "model": "kin_tau_r_multi",
+    "run": "kin_tau_r_multi_from300k_lr3e-5",
+    "learning_rate": 3e-05,
+    "step": 490000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/kin_tau_r_multi_from300k_lr3e-5/step-00490000.pt",
+    "exists": true,
+    "purpose": "best total validation loss"
+  },
+  {
+    "model": "kin_tau_r_multi",
+    "run": "kin_tau_r_multi_from300k_lr3e-5",
+    "learning_rate": 3e-05,
+    "step": 500000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/kin_tau_r_multi_from300k_lr3e-5/step-00500000.pt",
+    "exists": true,
+    "purpose": "fixed-budget final"
+  },
+  {
+    "model": "world_c_multi",
+    "run": "world_c_multi_from300k_lr1e-4",
+    "learning_rate": 0.0001,
+    "step": 491000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/world_c_multi_from300k_lr1e-4/step-00491000.pt",
+    "exists": true,
+    "purpose": "best total validation loss"
+  },
+  {
+    "model": "world_c_multi",
+    "run": "world_c_multi_from300k_lr1e-4",
+    "learning_rate": 0.0001,
+    "step": 500000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/world_c_multi_from300k_lr1e-4/step-00500000.pt",
+    "exists": true,
+    "purpose": "fixed-budget final"
+  },
+  {
+    "model": "world_c_multi",
+    "run": "world_c_multi_from300k_lr3e-5",
+    "learning_rate": 3e-05,
+    "step": 500000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/world_c_multi_from300k_lr3e-5/step-00500000.pt",
+    "exists": true,
+    "purpose": "fixed-budget final"
+  },
+  {
+    "model": "world_tau_r_multi",
+    "run": "world_tau_r_multi_from300k_lr1e-4",
+    "learning_rate": 0.0001,
+    "step": 477000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/world_tau_r_multi_from300k_lr1e-4/step-00477000.pt",
+    "exists": true,
+    "purpose": "best total validation loss"
+  },
+  {
+    "model": "world_tau_r_multi",
+    "run": "world_tau_r_multi_from300k_lr1e-4",
+    "learning_rate": 0.0001,
+    "step": 500000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/world_tau_r_multi_from300k_lr1e-4/step-00500000.pt",
+    "exists": true,
+    "purpose": "fixed-budget final"
+  },
+  {
+    "model": "world_tau_r_multi",
+    "run": "world_tau_r_multi_from300k_lr3e-5",
+    "learning_rate": 3e-05,
+    "step": 477000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/world_tau_r_multi_from300k_lr3e-5/step-00477000.pt",
+    "exists": true,
+    "purpose": "best total validation loss"
+  },
+  {
+    "model": "world_tau_r_multi",
+    "run": "world_tau_r_multi_from300k_lr3e-5",
+    "learning_rate": 3e-05,
+    "step": 500000,
+    "checkpoint_relative_to_data_trained_models": "jointdual_route_b/world_tau_r_multi_from300k_lr3e-5/step-00500000.pt",
+    "exists": true,
+    "purpose": "fixed-budget final"
+  }
+]

@@ -1,0 +1,98 @@
+[
+  {
+    "label": "original_fast",
+    "logdir": "/home/eric/Projects/MotionPlanningDiffusion/mpd/data_trained_models/jointdual_route_b_ablations",
+    "load_fast": "true",
+    "runs": {
+      "terminal_a_20261113_211039/b_tau_r/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "terminal_b_20261113_211128/t0_tau_r/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "kin_c_multi/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "world_tau_r_multi/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "kin_tau_r_multi/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "terminal_a_20261113_211039/c_tau_r/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 264900
+      },
+      "terminal_b_20261113_211128/t1_tau_r/tensorboard": {
+        "status": 200,
+        "samples": 779,
+        "max_step": 77900
+      },
+      "world_c_multi/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      }
+    },
+    "ok": true
+  },
+  {
+    "label": "clean_python",
+    "logdir": "/home/eric/Projects/MotionPlanningDiffusion/mpd/diagnostics/jointdual_training_crash_20261114/tensorboard_clean",
+    "load_fast": "false",
+    "runs": {
+      "world_c_multi/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "terminal_b_20261113_211128/t1_tau_r/tensorboard": {
+        "status": 200,
+        "samples": 779,
+        "max_step": 77900
+      },
+      "terminal_b_20261113_211128/t0_tau_r/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "terminal_a_20261113_211039/b_tau_r/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "terminal_a_20261113_211039/c_tau_r/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 264900
+      },
+      "kin_c_multi/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "kin_tau_r_multi/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      },
+      "world_tau_r_multi/tensorboard": {
+        "status": 200,
+        "samples": 1000,
+        "max_step": 300000
+      }
+    },
+    "ok": true
+  }
+]
