@@ -447,3 +447,43 @@ sphere/box/capsule. `inflation.mode=linear` uses
 `base_m + horizon_rate_m_s * dt`; `mode=covariance` propagates the supplied 6x6
 position/velocity covariance and draws a conservative bounding sphere. Orientation is
 held constant, matching the Phase-4 collision model.
+
+## Dual-Panda Warehouse demo
+
+Arm A follows a prepared trajectory. Arm B plans against A's known motion using a Route B KIN tau_r
+checkpoint. From the repository root, use the MPD planning environment to run the demo and pass the
+Python interpreter from your IsaacLab environment.
+
+```bash
+python -m scripts.isaaclab.dual_panda_demo run \
+  --checkpoint /path/to/step-00300000.pt \
+  --isaac-python /path/to/isaaclab-env/bin/python \
+  --output /tmp/dual-panda-demo
+```
+
+A completed run saves `demo.json`, `arm_a.npz`, `arm_b.npz` and `b_result.json` in the output directory.
+To render the saved run on an RTX-capable IsaacLab installation, use:
+
+```bash
+python -m scripts.isaaclab.dual_panda_demo replay \
+  --isaac-python /path/to/isaaclab-env/bin/python \
+  --output /tmp/dual-panda-demo \
+  --headless --video /tmp/dual-panda-demo.mp4
+```
+
+## Warehouse throw replay
+
+A successful L1 run with a rectangular landing region can export the joint and object trace for IsaacLab.
+Use the frozen case's `static_scene.json` and a Panda URDF with movable fingers.
+
+```bash
+python -m scripts.benchmarks.jointdual_throw_physics l1 \
+  --plan /path/to/guided --case /path/to/warehouse-0000 \
+  --out /tmp/throw-physics --replay-dir /tmp/throw-replays/warehouse-0000
+
+/path/to/isaaclab-env/bin/python scripts/isaaclab/replay_warehouse_throw.py \
+  --payloads /tmp/throw-replays \
+  --scene /path/to/static_scene.json \
+  --urdf /path/to/panda_arm_hand.urdf \
+  --output-dir /tmp/throw-videos --headless
+```

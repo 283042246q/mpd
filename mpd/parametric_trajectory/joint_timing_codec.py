@@ -1,4 +1,5 @@
 """Differentiable canonical-grid codecs; query resolution never changes T."""
+
 import numpy as np
 from scipy.interpolate import BSpline
 import torch
@@ -8,9 +9,19 @@ import torch.nn.functional as F
 from mpd.datasets.spacetime_legacy import open_uniform_knots
 from mpd.parametric_trajectory.timing_spline import TimingSplineEvaluation
 
-CODEC_CONTRACT = dict(version="joint_timing_v1", codec_grid_size=2049, spatial_points=21,
-    spatial_degree=5, timing_points=8, timing_degree=3, duration_min=2., duration_max=14.,
-    u_min=.05, density_floor=.001, integration="trapezoid_linear_cumulative")
+CODEC_CONTRACT = dict(
+    version="joint_timing_v1",
+    codec_grid_size=2049,
+    spatial_points=21,
+    spatial_degree=5,
+    timing_points=8,
+    timing_degree=3,
+    duration_min=2.0,
+    duration_max=14.0,
+    u_min=0.05,
+    density_floor=0.001,
+    integration="trapezoid_linear_cumulative",
+)
 
 
 class JointTimingCodec(nn.Module):
@@ -19,9 +30,14 @@ class JointTimingCodec(nn.Module):
         if representation not in ("c", "tau_r"):
             raise ValueError("representation must be c or tau_r")
         self.representation = representation
-        for name, value in dict(q_mean=normalization["q_mean"], q_std=normalization["q_std"],
-            target_mean=normalization[representation]["mean"], target_std=normalization[representation]["std"],
-            velocity_limits=velocity_limits, acceleration_limits=acceleration_limits).items():
+        for name, value in dict(
+            q_mean=normalization["q_mean"],
+            q_std=normalization["q_std"],
+            target_mean=normalization[representation]["mean"],
+            target_std=normalization[representation]["std"],
+            velocity_limits=velocity_limits,
+            acceleration_limits=acceleration_limits,
+        ).items():
             value = torch.as_tensor(value, dtype=torch.float64)
             if not torch.isfinite(value).all() or (name.endswith(("std", "limits")) and (value <= 0).any()):
                 raise ValueError("invalid codec normalization or limits")
@@ -42,11 +58,18 @@ class JointTimingCodec(nn.Module):
         qs = q_start.to(p).reshape(-1, 1, 7).expand(len(p), 3, 7)
         return torch.cat((qs, p[:, :-1], p[:, -1:].expand(-1, 3, -1)), dim=1)
 
-    def prepare(self, full_path, z):
-        # Double precision canonical integration matches the offline fitted labels.
-        p, raw = full_path.double(), self.raw(z.double())
-        phase = self.phase.to(p)
+    def prepare_spatial(self, full_path):
+        """Canonical geometry, reusable while the spatial controls are unchanged."""
+        p = full_path.double()
         q, qs, qss = [torch.einsum("sh,bhd->bsd", getattr(self, f"p_basis_{i}").to(p), p) for i in range(3)]
+        return dict(p=p, q=q, qs=qs, qss=qss)
+
+    def prepare(self, full_path, z, *, spatial=None):
+        # Double precision canonical integration matches the offline fitted labels.
+        spatial = self.prepare_spatial(full_path) if spatial is None else spatial
+        p, q, qs, qss = (spatial[k] for k in ("p", "q", "qs", "qss"))
+        raw = self.raw(z.double())
+        phase = self.phase.to(p)
         if self.representation == "c":
             coeff = raw[:, [0, 0, 1, 2, 3, 4, 5, 5]]
         else:
@@ -55,22 +78,21 @@ class JointTimingCodec(nn.Module):
         g, gs = [coeff @ getattr(self, f"z_basis_{i}").to(p).T for i in range(2)]
         tmin = None
         if self.representation == "c":
-            u, us = .05 + F.softplus(g), g.sigmoid() * gs
+            u, us = 0.05 + F.softplus(g), g.sigmoid() * gs
         else:
             expg = torch.exp(g - g.amax(-1, keepdim=True))
             unit = expg / torch.trapezoid(expg, phase, dim=-1)[:, None]
-            rho, rhos = .001 + .999 * unit, .999 * unit * gs
+            rho, rhos = 0.001 + 0.999 * unit, 0.999 * unit * gs
             vel = qs / rho[..., None]
             acc = qss / rho[..., None] ** 2 - qs * rhos[..., None] / rho[..., None] ** 3
             tv = (vel.abs() / self.velocity_limits.to(p)).flatten(1).amax(-1)
             ta = (acc.abs() / self.acceleration_limits.to(p)).flatten(1).amax(-1).clamp_min(1e-12).sqrt()
-            tmin = torch.maximum(tv, ta).clamp_min(2.)
-            duration = tmin + (14. - tmin).clamp_min(0) * raw[:, 0].sigmoid()
+            tmin = torch.maximum(tv, ta).clamp_min(2.0)
+            duration = tmin + (14.0 - tmin).clamp_min(0) * raw[:, 0].sigmoid()
             u, us = duration[:, None] * rho, duration[:, None] * rhos
-        increments = .5 * (u[:, :-1] + u[:, 1:]) * torch.diff(phase)
+        increments = 0.5 * (u[:, :-1] + u[:, 1:]) * torch.diff(phase)
         times = torch.cat((u[:, :1] * 0, increments.cumsum(-1)), -1)
-        return dict(p=p, coeff=coeff, u=u, us=us, times=times, tmin=tmin,
-                    q=q, qs=qs, qss=qss, duration=times[:, -1])
+        return dict(p=p, coeff=coeff, u=u, us=us, times=times, tmin=tmin, q=q, qs=qs, qss=qss, duration=times[:, -1])
 
     @staticmethod
     def interpolate(x, grid, values):
@@ -89,42 +111,56 @@ class JointTimingCodec(nn.Module):
         levels = [((x >= knots[:-1]) & (x < knots[1:])).to(s.dtype)]
         for d in range(1, degree + 1):
             n = len(knots) - d - 1
-            left = knots[d:d+n] - knots[:n]; right = knots[d+1:d+1+n] - knots[1:1+n]
+            left = knots[d : d + n] - knots[:n]
+            right = knots[d + 1 : d + 1 + n] - knots[1 : 1 + n]
             a = torch.where(left > 0, (x - knots[:n]) / left.clamp_min(1e-30), 0)
-            b = torch.where(right > 0, (knots[d+1:d+1+n] - x) / right.clamp_min(1e-30), 0)
-            levels.append(a * levels[-1][..., :n] + b * levels[-1][..., 1:n+1])
-        def deriv(d, order):
-            if order == 0:
-                return levels[d]
-            n = len(knots) - d - 1
-            l = knots[d:d+n] - knots[:n]; r = knots[d+1:d+1+n] - knots[1:1+n]
-            prev = deriv(d - 1, order - 1)
-            return torch.where(l > 0, d / l.clamp_min(1e-30), 0) * prev[..., :n] - torch.where(
-                r > 0, d / r.clamp_min(1e-30), 0) * prev[..., 1:n+1]
-        result = [deriv(degree, i) for i in range(3 if degree == 5 else 2)]
-        endpoint = torch.zeros_like(result[0]); endpoint[..., -1] = 1
+            b = torch.where(right > 0, (knots[d + 1 : d + 1 + n] - x) / right.clamp_min(1e-30), 0)
+            levels.append(a * levels[-1][..., :n] + b * levels[-1][..., 1 : n + 1])
+        # Build only the derivative levels needed below. A nested recursive
+        # function would capture itself and keep knots/levels (and their GPU
+        # autograd graphs) alive until Python's cyclic garbage collector runs.
+        max_order = 2 if degree == 5 else 1
+        result = [levels[degree]]
+        derivatives = levels
+        for order in range(1, max_order + 1):
+            next_derivatives = {}
+            for d in range(degree - max_order + order, degree + 1):
+                n = len(knots) - d - 1
+                left = knots[d : d + n] - knots[:n]
+                right = knots[d + 1 : d + 1 + n] - knots[1 : 1 + n]
+                prev = derivatives[d - 1]
+                next_derivatives[d] = (
+                    torch.where(left > 0, d / left.clamp_min(1e-30), 0) * prev[..., :n]
+                    - torch.where(right > 0, d / right.clamp_min(1e-30), 0) * prev[..., 1 : n + 1]
+                )
+            derivatives = next_derivatives
+            result.append(derivatives[degree])
+        endpoint = torch.zeros_like(result[0])
+        endpoint[..., -1] = 1
         result[0] = torch.where((s == 1)[..., None], endpoint, result[0])
         return result
 
-    def evaluate(self, context, phase):
-        p = context["p"]; s = torch.as_tensor(phase, device=p.device, dtype=p.dtype)
+    def evaluate(self, context, phase, *, basis=None, spatial=None):
+        p = context["p"]
+        s = torch.as_tensor(phase, device=p.device, dtype=p.dtype)
         if s.ndim == 1:
             s = s[None].expand(len(p), -1)
-        pb = self.basis(s, 21, 5); zb = self.basis(s, 8, 3)
-        q, qs, qss = [torch.einsum("bsh,bhd->bsd", b, p) for b in pb]
+        pb, zb = (self.basis(s, 21, 5), self.basis(s, 8, 3)) if basis is None else basis
+        q, qs, qss = [torch.einsum("bsh,bhd->bsd", b, p) for b in pb] if spatial is None else spatial
         g, gs = [torch.einsum("bsh,bh->bs", b, context["coeff"]) for b in zb]
         if self.representation == "c":
-            u, us = .05 + F.softplus(g), g.sigmoid() * gs
+            u, us = 0.05 + F.softplus(g), g.sigmoid() * gs
         else:
             # Same canonical density normalizer, including its exponential shift.
             canonical_g = context["coeff"] @ self.z_basis_0.to(p).T
             shift = canonical_g.amax(-1, keepdim=True)
             normalizer = torch.trapezoid(torch.exp(canonical_g - shift), self.phase.to(p), dim=-1)[:, None]
             unit = torch.exp(g - shift) / normalizer
-            u = context["duration"][:, None] * (.001 + .999 * unit)
-            us = context["duration"][:, None] * .999 * unit * gs
+            u = context["duration"][:, None] * (0.001 + 0.999 * unit)
+            us = context["duration"][:, None] * 0.999 * unit * gs
         times = self.interpolate(s, self.phase.to(p).expand(len(p), -1), context["times"])
-        dq = qs / u[..., None]; ddq = qss / u[..., None] ** 2 - qs * us[..., None] / u[..., None] ** 3
+        dq = qs / u[..., None]
+        ddq = qss / u[..., None] ** 2 - qs * us[..., None] / u[..., None] ** 3
         return TimingSplineEvaluation(s, g, u, us, times, context["duration"], q, dq, ddq)
 
     def phase_at_times(self, context, times):

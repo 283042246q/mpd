@@ -649,3 +649,171 @@ echo '[0.2, -0.3, 0.1, -1.8, 0.2, 1.6, 0.1]' |
 
 输出包括位置（m）、ROS 顺序四元数 `xyzw`、`wxyz` 四元数、RPY（rad/deg）和
 4x4 齐次变换矩阵。无论是否指定 `--output`，结果都会打印到标准输出。
+
+## JointDual 投掷规划
+
+`throw` 在关节轨迹的内部相位指定释放状态。原请求的 `ee_pose_goal` 仍是制动后的停车位姿。
+`position` 和 `velocity` 分别是沙包质心在机器人基座坐标系中的米和米每秒三维向量。
+`offset_ee` 是夹爪末端坐标系下的质心偏移，省略时使用末端原点。
+权重和冻结场景是运行输入。将示例中的权重路径替换为本机的 Route B KIN tau_r checkpoint，
+并将 `--case-dir` 指向包含 `request.json` 和 `world.npz` 的场景目录。
+下面的目标可作为冻结 Warehouse 任务 `warehouse-0000` 的复现示例。将其存为 `throw.json`。
+
+```json
+{
+  "phase": 0.56,
+  "position": [0.51137, 0.26617, 0.51803],
+  "velocity": [0.21837, -0.19905, -0.00667],
+  "offset_ee": [0.0, 0.0, 0.06]
+}
+```
+
+```bash
+python -m scripts.runtime.infer_jointdual_throw \
+  --joint-checkpoint data_public/data_trained_models/jointdual_route_b/kin_tau_r_multi/step-00300000.pt \
+  --case-dir benchmark_results/oracle_routeb_four_env_20261112/warehouse/warehouse-0000 \
+  --throw throw.json --output-dir /tmp/jd-throw-0000 --device cuda:0 \
+  --candidates 64 --compare
+```
+
+位置和速度误差分别除以 `position_tolerance_m` 和 `velocity_tolerance_m_s` 后平方，
+再按 `position_weight` 和 `velocity_weight` 加权用于 cost guide。默认容差为
+0.03 m、0.15 m/s，默认权重为 0.002、0.006。`--compare` 在同一个 seed 下再运行
+一轮零释放权重，使用相同的全程验证、释放容差和候选排序。
+
+`summary.json` 记录最接近目标的可行轨迹或失败诊断。只有同时通过全程验证和释放容差的轨迹才会
+导出 `trajectory.npz`。失败诊断中若 `trajectory_valid=false`，误差来自未通过全程验证的候选。
+落点用目标释放状态和实际解码释放状态分别计算，假设点质量在重力下自由飞行至水平面
+`ground_z_m`（默认 0），忽略空气阻力和飞行途中的物体碰撞。
+
+### 固定释放相位的落点目标
+
+用同一个命令传入下面的 JSON，可以在指定相位直接优化落点到地面目标的水平距离。
+`landing_position_xy` 使用机器人基座坐标系，单位为米。例中的目标落点由上面的 `warehouse-0000`
+释放位置与速度推算得出。
+
+```json
+{
+  "mode": "landing",
+  "phase": 0.56,
+  "landing_position_xy": [0.5821878, 0.2016177],
+  "offset_ee": [0.0, 0.0, 0.06],
+  "ground_z_m": 0.0,
+  "landing_weight": 0.008,
+  "landing_scale_m": 0.05
+}
+```
+
+默认引导项为 `0.008 × (落点距离 / 0.05 m)²`。释放点低于地面时，用地面高度评估落点，
+并对低于地面的距离施加同尺度的平方惩罚。候选需通过全程检查且释放点位于地面或地面上方，
+按预计落点距离排序。`landing_scale_m` 控制引导尺度，落点作为软目标。
+`--compare` 保持相同 seed 与排序规则，并在对照组将落点权重设为零。
+
+### 停车球与落地圆盘
+
+`throwing` 模式默认生成 100 条候选。每条候选有独立的初始释放相位，去噪引导中
+同时更新轨迹和相位。下面的 JSON 对应冻结 Warehouse 任务 `warehouse-0000`。
+
+```json
+{
+  "mode": "throwing",
+  "stop_center_xyz": [0.6700165, -0.0918612, 0.1898487],
+  "stop_radius_m": 0.03,
+  "landing_position_xy": [0.5821878, 0.2016177],
+  "landing_radius_m": 0.03,
+  "offset_ee": [0.0, 0.0, 0.06],
+  "phase_bounds": [0.25, 0.85],
+  "phase_distribution": "uniform"
+}
+```
+
+两个中心和半径均以米为单位，在机器人基座坐标系下定义。网络以停车球心和原请求的参考
+方向为条件。默认在停车区域和落地区域内，各自的位置损失为零，超出边界的距离按平方惩罚。验收要求
+通过全程检查、停车点位于球内及预计落点位于圆盘内。停车姿态角作为诊断输出。
+相位分布可选 `uniform`、偏早的 `early`、偏晚的 `late`、集中在中段的 `center`、偏向两端的 `edges`。
+报告包含每条候选的初始与最终相位以及达标候选编号。相位学习率默认为 `0.05`，每次更新幅度最多 `0.025`。
+
+可以给释放球和停车球留出引导余量。在上面的 Warehouse 示例中加入以下字段。
+
+```json
+{
+  "release_center_xyz": [0.52923, 0.20036, 0.43309],
+  "release_radius_m": 0.06,
+  "release_margin_m": 0.02,
+  "stop_margin_m": 0.01
+}
+```
+
+引导使用半径为 `radius - margin` 的内球，越出内球的距离按平方惩罚。规划和刚体验收
+使用原始外球半径，球心取机器人基座系坐标。释放球约束物体质心，停车球约束机械臂末端。
+两个余量默认为零，设定时应小于对应半径。提供释放球时，球心和半径须一并设置。
+
+### 60 任务的五种初始相位对照
+
+从仓库根目录运行。
+
+```bash
+python -m scripts.benchmarks.jointdual_throw_phase_distributions \
+  --output-dir benchmark_results/jointdual_throw_phase_distributions_60 \
+  --device cuda:0
+```
+
+脚本按任务运行，每任务比较五种分布，每组 100 条候选。五组共用该任务的 seed、扩散噪声和
+相位抽样的均匀分位样本。停车球心取原任务终点，落地圆盘中心取冻结参考轨迹在相位 0.55
+的质心状态预测出的落点，两个半径均为 30 mm。所有分布在 [0.25, 0.85] 内抽样和优化。
+
+中断后用同一条命令续跑。输出中的 `manifest.json` 记录任务和权重，`tasks.json` 保存区域定义，
+`report.md` 汇总每组成功任务、达标候选和相位变化。每次完成一个任务就更新报告。
+使用 `--prepare-only` 可提前生成并检查 60 项任务配置。使用 `--cases 1` 和独立输出目录可做冒烟测试。
+
+### 投掷的 L1 和 L2 刚体验证
+
+使用安装了 PyBullet 的规划环境，从仓库根目录按阶段运行。
+
+```bash
+python -m scripts.benchmarks.jointdual_throw_physics l1 \
+  --out benchmark_results/jointdual_throw_physics_20261123
+python -m scripts.benchmarks.jointdual_throw_physics l2 \
+  --out benchmark_results/jointdual_throw_physics_20261123
+```
+
+默认加载 Warehouse 已导出的 `throwing` 轨迹。可用 `--plan` 和 `--case` 指定配套的
+规划输出目录和冻结场景目录。`--case` 的上级目录还需有 `static_scene.json`。L1 通过关节控制和夹爪摩擦接触回放，记录实际脱手状态与首次接地。
+L2 使用同一组输入，分别测试质心偏移、释放延迟、二次阻力、夹爪摩擦及四项联合扰动。
+每种扰动默认 16 次，可用 `--trials` 和 `--seed` 设置。输出包括两阶段 Markdown 报告、
+JSON 试验记录和 L1 的物体状态时间序列。
+
+### Warehouse 固定停车区与着陆框
+
+`throwing` 可以用 `landing_half_extents_xy` 指定基座坐标系下对齐 XY 轴的着陆框。
+半宽以米计，与 `landing_radius_m` 二选一。中心仍由 `landing_position_xy` 给出，
+`ground_z_m` 表示着陆承载面的高度。框内落点 cost 为零，框外按到矩形的距离平方惩罚。
+
+```bash
+python -m scripts.benchmarks.jointdual_warehouse_throw_groups \
+  --out benchmark_results/jointdual_warehouse_throw_groups_20261124 \
+  --device cuda:0
+```
+
+8 组固定停车球与着陆框共用同一组随机桌面和货架起点。默认每种取物来源抽 2 个无碰撞
+IK 起点，每次规划 100 条候选。侧重比较静态空间，场景使用冻结 Warehouse 的静态几何。
+`design.json` 记录坐标、IK 筛查和间隙，`report.md` 汇总规划及 36 mm 球体的飞行预检结果。
+用 `--prepare-only` 可先生成设计。用 `--warehouse` 和 `--checkpoint` 指定输入路径。
+
+### Warehouse 20 点位的初始释放相位对照
+
+```bash
+python -m scripts.benchmarks.jointdual_warehouse_throw_phase_compare \
+  --output-dir benchmark_results/jointdual_warehouse_throw_20_phase_20261124 \
+  --device cuda:0
+```
+
+沿用 `jointdual_warehouse_throw_groups_20261124` 和 `jointdual_warehouse_baskets_ground_20261124`
+的冻结点位及四个起点，加入小书架顶面四框和更远的地面两框。
+用 `--base-dir` 和 `--basket-dir` 指定这两个设计目录，用 `--warehouse` 指定静态场景目录。每个点位与起点组合运行
+`uniform`、`early`、`late`、`center`、`edges`，共 400 次，默认每次 100 条候选。
+五组共享 seed 与扩散噪声。L0 记录规划验收，L1 回放规划排序前八条并验证实际碰撞、着陆和停车。
+
+`design.json` 记录坐标和停车 IK 检查，`manifest.json` 锁定实验组合。
+`report.md` 汇总分布、点位类别与配对结果。用同一条命令续跑。可加 `--prepare-only` 只生成设计，
+或在独立输出目录用 `--target small_shelf_front_mid --start table-01` 跑一个配对。
