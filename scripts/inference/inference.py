@@ -20,6 +20,7 @@ from experiment_launcher import single_experiment_yaml, run_experiment
 from experiment_launcher.utils import create_results_dir
 from mpd.inference.inference import EvaluationSamplesGenerator, GenerativeOptimizationPlanner, render_results
 from mpd.metrics.metrics import PlanningMetricsCalculator
+from mpd.paths import resolve_model_directory
 from mpd.utils.loaders import get_planning_task_and_dataset, load_params_from_yaml, save_to_yaml
 from scripts.isaaclab.scene_payload import export_isaaclab_scene_payload
 from scripts.isaaclab.subprocess_utils import run_isaaclab_evaluator_subprocess, run_isaaclab_replay_subprocess
@@ -189,9 +190,7 @@ def _write_inference_text_report(
     horizon = int(q_trajs_pos_all.shape[1])
 
     dense_complete = _mapping_get(results_single_plan, "dense_validation_complete")
-    dense_candidates_checked = _mapping_get(
-        results_single_plan, "dense_validation_candidates_checked"
-    )
+    dense_candidates_checked = _mapping_get(results_single_plan, "dense_validation_candidates_checked")
     if dense_complete is False and dense_candidates_checked is not None:
         validity_denominator = int(dense_candidates_checked)
         validity_denominator_label = "dense_checked_candidates"
@@ -295,8 +294,7 @@ def _write_inference_text_report(
         f"simulation_status: {simulation_status}",
         f"configured_total_trajectories: {n_total}",
         f"generated_total_trajectories: {n_generated}",
-        "all_trajectory_rate_denominator: "
-        f"{validity_denominator_label}={validity_denominator}",
+        "all_trajectory_rate_denominator: " f"{validity_denominator_label}={validity_denominator}",
         f"trajectory_horizon: {horizon}",
         "dense_validation_points: "
         f"{_format_float(_mapping_get(results_single_plan, 'dense_validation_points'), precision=0)}",
@@ -479,7 +477,9 @@ def _run_isaaclab_evaluator(
     if env_name in ISAACLAB_BOX_OBSTACLE_ENVS and not any(
         obstacle.get("type") == "box" for obstacle in scene_payload["obstacles"]
     ):
-        raise RuntimeError(f"IsaacLab {env_name} evaluation requires exported box obstacles. Got scene={scene_payload}.")
+        raise RuntimeError(
+            f"IsaacLab {env_name} evaluation requires exported box obstacles. Got scene={scene_payload}."
+        )
 
     payload = {
         "q_trajs_pos": q_trajs_pos.detach().cpu(),
@@ -634,17 +634,13 @@ def experiment(
     args_inference = DotMap(load_params_from_yaml(cfg_inference_path_resolved.as_posix()))
     dense_override = str(dense_ranked_early_exit_override).strip().lower()
     if dense_override not in {"config", "true", "false"}:
-        raise ValueError(
-            "dense_ranked_early_exit_override must be config, true, or false."
-        )
+        raise ValueError("dense_ranked_early_exit_override must be config, true, or false.")
     if dense_override != "config":
         if not args_inference.get("dense_validation"):
             args_inference.dense_validation = DotMap()
         if not args_inference.dense_validation.get("ranked_early_exit"):
             args_inference.dense_validation.ranked_early_exit = DotMap()
-        args_inference.dense_validation.ranked_early_exit.enabled = (
-            dense_override == "true"
-        )
+        args_inference.dense_validation.ranked_early_exit.enabled = dense_override == "true"
     checkpoint_cli = checkpoint.strip()
     checkpoint_yaml = str(args_inference.get("checkpoint") or "").strip()
     args_inference.checkpoint = checkpoint_cli or checkpoint_yaml or None
@@ -703,7 +699,7 @@ def experiment(
         else:
             raise NotImplementedError
 
-    args_inference.model_dir = os.path.expandvars(args_inference.model_dir)
+    args_inference.model_dir = resolve_model_directory(args_inference.model_dir).as_posix()
 
     if save_args_inference:
         save_to_yaml(args_inference.toDict(), os.path.join(results_dir, "args_inference.yaml"))

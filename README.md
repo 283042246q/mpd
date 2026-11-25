@@ -73,6 +73,19 @@ cd scripts/inference
 python inference.py
 ```
 
+The Panda Warehouse, ToDrawer, ThreePillars, and Oracle configs use paths under the checkout's
+`data_trained_models/` directory. Set `MPD_MODEL_ROOT` in your shell if the weights live elsewhere.
+
+```bash
+export MPD_MODEL_ROOT=/path/to/data_trained_models
+```
+
+For machine-specific settings, copy the shared YAML next to the original as
+`<name>.local.yaml`. Pass that copy with `--cfg_inference_path` for `inference.py`
+or `--config` for the runtime. To replay a local start and goal file in
+`inference.py`, set `start_goal_source: states_file` and point
+`selection_start_goal` to the file in your local YAML.
+
 
 ---
 # Training the prior models (from scratch)

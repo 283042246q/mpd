@@ -19,6 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if REPO_ROOT.as_posix() not in sys.path:
     sys.path.insert(0, REPO_ROOT.as_posix())
 
+from mpd.paths import resolve_model_directory
 from mpd.utils.patches import numpy_monkey_patch
 
 numpy_monkey_patch()
@@ -140,9 +141,7 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     temporary_path.replace(path)
 
 
-def _atomic_write_npz(
-    path: Path, *, compressed: bool = True, **arrays: np.ndarray
-) -> None:
+def _atomic_write_npz(path: Path, *, compressed: bool = True, **arrays: np.ndarray) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
         mode="w+b",
@@ -358,7 +357,7 @@ def _resolve_model_dir(args_inference: Any) -> Path:
     model_dir = args_inference.get(model_key)
     if not model_dir:
         raise ConfigurationError(f"Missing model directory setting: {model_key}.")
-    return Path(os.path.expandvars(os.path.expanduser(str(model_dir)))).resolve()
+    return resolve_model_directory(model_dir)
 
 
 def _runtime_config_value(args_inference: Any, key: str, default: Any) -> Any:
@@ -627,9 +626,7 @@ def _validate_best_trajectory(
         raise ResultValidationError("time_from_start must begin at 0 seconds.")
     if not bool(torch.all(torch.diff(timesteps) > 0).item()):
         raise ResultValidationError("time_from_start must be strictly increasing.")
-    if expected_duration is not None and not math.isclose(
-        float(timesteps[-1].item()), expected_duration, abs_tol=1e-5
-    ):
+    if expected_duration is not None and not math.isclose(float(timesteps[-1].item()), expected_duration, abs_tol=1e-5):
         raise ResultValidationError(
             f"Final time must be {expected_duration:.6f} seconds, got {timesteps[-1].item():.6f}."
         )
