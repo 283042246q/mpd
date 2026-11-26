@@ -1,0 +1,62 @@
+"""Warehouse P21 spatial prior and Route B KIN tau_r with via-point conditions."""
+import torch
+from torch import nn
+
+from mpd.models import TemporalUnet, UNET_DIM_MULTS
+from mpd.models.diffusion_models.diffusion_model_base import GaussianDiffusionModel
+from mpd.models.diffusion_models.jointdual_residual import FrozenResidualDenoiser
+from mpd.models.layers.layers import MLP
+
+
+class SpatialEventContext(nn.Module):
+    out_dim = 128
+
+    def __init__(self):
+        super().__init__()
+        self.start = MLP(7, 128, hidden_dim=128, n_layers=2)
+        self.event = MLP(13, 128, hidden_dim=128, n_layers=2)
+        self.fusion = MLP(256, 128, hidden_dim=128, n_layers=1)
+
+    def forward(self, q_start, event_rotation, event_position, event_phase, **kwargs):
+        event = torch.cat((event_rotation, event_position, event_phase), dim=-1)
+        return self.fusion(torch.cat((self.start(q_start), self.event(event)), dim=-1))
+
+
+def build_event_spatial():
+    unet = TemporalUnet(n_support_points=16, state_dim=7, unet_input_dim=32,
+                        dim_mults=UNET_DIM_MULTS[1], conditioning_type="default", conditioning_embed_dim=128)
+    model = GaussianDiffusionModel(denoise_fn=unet, context_model=SpatialEventContext(),
+                                   n_diffusion_steps=100, variance_schedule="cosine", predict_epsilon=True)
+    # Use one device and portable state-dict keys, as in the exported Warehouse prior.
+    model.model = unet
+    return model
+
+
+def joint_event_task(condition):
+    """Pack q0, position, row-major rotation, spline phase and base-frame TCP twist."""
+    return torch.cat([condition[k] for k in
+                      ("q_start", "event_position", "event_rotation", "event_phase", "event_twist")], dim=-1)
+
+
+class EventResidualDenoiser(FrozenResidualDenoiser):
+    def __init__(self, prior, normalization):
+        nn.Module.__init__(self)
+        self.variant, self.architecture_version = "jd_kin", "warehouse_event_jd_v1"
+        self.prior = prior.eval().requires_grad_(False)
+        for name, key in (("q", "control_points"), ("qs", "qs")):
+            for field in ("mean", "std"):
+                self.register_buffer(name + "_" + field, torch.tensor(normalization[key][field], dtype=torch.float32))
+        self._init_networks(26, width=128, layers=3, attention_heads=4, world_width=128, timing_output_dropout=0.)
+
+    @torch.no_grad()
+    def spatial_only(self, p, step, task):
+        # The two baseline start encoders use different affine coordinates.
+        q_start = task[:, :7] * self.q_std + self.q_mean
+        context = self.prior.context_model(q_start=(q_start - self.qs_mean) / self.qs_std,
+                                           event_position=task[:, 7:10], event_rotation=task[:, 10:19],
+                                           event_phase=task[:, 19:20])
+        return self.prior.model(p, step, context)
+
+
+def build_event_jd(prior, normalization):
+    return FrozenResidualDiffusion(EventResidualDenoiser(prior, normalization), num_diffusion_steps=100)

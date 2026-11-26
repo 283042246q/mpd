@@ -103,8 +103,11 @@ class FrozenResidualDenoiser(nn.Module):
             for field in ("mean", "std"):
                 self.register_buffer(key + "_" + field,
                     torch.tensor(bundle["normalization"][key][field], dtype=torch.float32))
+        self._init_networks(19, width, layers, attention_heads, world_width, timing_output_dropout)
+
+    def _init_networks(self, task_dim, width, layers, attention_heads, world_width, timing_output_dropout):
         self.time = nn.Sequential(SinusoidalTimeEmbedding(width), nn.Linear(width, width), nn.Mish())
-        self.task = nn.Sequential(nn.Linear(19, width), nn.Mish(), nn.Linear(width, width))
+        self.task = nn.Sequential(nn.Linear(task_dim, width), nn.Mish(), nn.Linear(width, width))
         self.timing = nn.Sequential(nn.Linear(6, width), nn.Mish(), nn.Linear(width, width))
         self.input = nn.Linear(14, width)
         knots = torch.tensor(open_uniform_knots(21, 5), dtype=torch.float32)
@@ -114,7 +117,7 @@ class FrozenResidualDenoiser(nn.Module):
         self.blocks = nn.ModuleList([nn.TransformerEncoderLayer(width, attention_heads,
             dim_feedforward=2*width, dropout=0., activation="gelu", batch_first=True, norm_first=True)
             for _ in range(layers)])
-        if variant == "jd_world":
+        if self.variant == "jd_world":
             self.world_encoder = WorldEncoder(world_width, encoding_version="v2")
             self.world_attention = GatedWorldAttention(width, world_width, width, attention_heads)
         self.spatial_head = nn.Linear(width, 7)
@@ -148,8 +151,8 @@ class FrozenResidualDenoiser(nn.Module):
 
     def forward(self, p, z, step, task, world_features=None, world_mask=None,
                 world_state=None, encoded_world=None):
-        if p.shape[1:] != (16, 7) or z.shape != (len(p), 6) or task.shape != (len(p), 19):
-            raise ValueError("Route B expects P16, z6, task19")
+        if p.shape[1:] != (16, 7) or z.shape != (len(p), 6) or task.shape != (len(p), self.task[0].in_features):
+            raise ValueError(f"Route B expects P16, z6, task{self.task[0].in_features}")
         base = self.spatial_only(p, step, task)
         hz = self.timing(z)
         condition = self.time(step) + self.task(task) + hz

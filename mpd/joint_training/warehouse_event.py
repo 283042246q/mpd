@@ -1,0 +1,206 @@
+"""Train the Warehouse P21 event-conditioned models on their prepared splits."""
+import argparse
+import copy
+from itertools import islice
+import json
+from pathlib import Path
+
+import torch
+
+from mpd.datasets.warehouse_event_dataset import DEFAULT_TERMINAL_PROBABILITY, make_event_loader
+from mpd.datasets.warehouse_joint_dataset import identity
+from mpd.models.diffusion_models.jointdual_residual import FrozenResidualDiffusion
+from mpd.models.diffusion_models.warehouse_event import build_event_spatial, EventResidualDenoiser, joint_event_task
+from mpd.timing_training.trainer import _atomic_torch_save
+
+
+def model_version(stage):
+    return "warehouse_event_" + stage + "_v1"
+
+
+def dataset_identity(stage, manifest):
+    # Paths in the provenance manifest can change when the same data is moved.
+    contract = {k: manifest[k] for k in ("version", "frame", "reference_link", "robot_hashes",
+                                         "layout", "prior_normalization")}
+    contract["static_namespace"] = manifest["static"]["namespace"]
+    contract["static_split_counts"] = manifest["static"]["split_counts"]
+    if stage == "jd":
+        contract["snapshot_identity"] = manifest["multiworld"]["snapshot_identity"]
+        contract["z_normalization"] = manifest["z_normalization"]
+    return identity(contract)
+
+
+def make_model(stage, manifest, prior_path=None, restoring=False):
+    spatial = build_event_spatial()
+    if stage == "static":
+        return spatial
+    if not restoring:
+        prior = torch.load(prior_path, map_location="cpu", weights_only=False)
+        if prior.get("version") != model_version("static") or prior["dataset_identity"] != dataset_identity("static", manifest):
+            raise ValueError("JD requires an event-static checkpoint with matching Warehouse data and coordinates")
+        spatial.load_state_dict(prior["ema"], strict=True)
+    denoiser = EventResidualDenoiser(spatial, manifest["prior_normalization"])
+    return FrozenResidualDiffusion(denoiser, num_diffusion_steps=100)
+
+
+def batch_loss(stage, model, batch, device, warmup=False):
+    p = batch["p"].to(device)
+    if stage == "static":
+        fields = batch["spatial_condition"]
+        context = {k: fields[k].to(device) for k in ("q_start", "event_rotation", "event_position", "event_phase")}
+        loss, _ = model.loss(p, context, {})
+        return loss, {"p": loss.detach()}
+    task = joint_event_task(batch["joint_condition"]).to(device)
+    return model.training_loss(dict(p=p, z=batch["z"].to(device), task=task), loss_weight_p=0. if warmup else 1.)
+
+
+@torch.no_grad()
+def validate(stage, model, loader, args, device):
+    devices = [device.index if device.index is not None else torch.cuda.current_device()] if device.type == "cuda" else []
+    with torch.random.fork_rng(devices=devices):
+        torch.default_generator.manual_seed(args.seed + 1)
+        if devices:
+            with torch.cuda.device(devices[0]):
+                torch.cuda.manual_seed(args.seed + 1)
+        totals, count = {}, 0
+        for batch in islice(loader, args.validation_batches):
+            loss, metrics = batch_loss(stage, model, batch, device)
+            size = len(batch["p"])
+            for key, value in dict(loss=loss, **metrics).items():
+                totals[key] = totals.get(key, 0.) + float(value) * size
+            count += size
+        if not count:
+            raise ValueError("empty validation split")
+        return {f"val_{key}": value / count for key, value in totals.items()}
+
+
+def epoch_batches(loader, microbatches_seen):
+    epoch, skip = divmod(microbatches_seen, len(loader))
+    while True:
+        loader.sampler.set_epoch(epoch, offset=skip * loader.batch_size)
+        yield from loader
+        epoch, skip = epoch + 1, 0
+
+
+@torch.no_grad()
+def update_ema(stage, ema, model, step):
+    if stage == "static" and (step - 1) % 10:
+        return
+    decay = .999 if stage == "jd" else (.995 if step > 1000 else 0.)
+    for target, parameter in zip(ema.parameters(), model.parameters()):
+        # A fresh EMA already contains the exact frozen prior.
+        if parameter.requires_grad:
+            if decay:
+                target.lerp_(parameter, 1 - decay)
+            else:
+                target.copy_(parameter)
+
+
+def train(stage, args):
+    source = "static" if stage == "static" else "multiworld"
+    device = torch.device(args.device)
+    torch.set_num_threads(4)
+    torch.manual_seed(args.seed)
+    path = args.output / "last.pt"
+    config = {key: val for key, val in vars(args).items() if key not in
+              ("resume", "max_steps", "output", "device", "dataset", "spatial_checkpoint",
+               "num_workers", "validation_batches", "validate_every", "checkpoint_every", "log_every")}
+    previous = None
+    if args.resume:
+        previous = torch.load(path, map_location="cpu", weights_only=False)
+        if previous["version"] != model_version(stage) or previous["config"] != config:
+            raise ValueError("resume stage or training settings differ from checkpoint")
+    elif args.output.exists() and any(args.output.iterdir()):
+        raise FileExistsError(f"choose an empty output directory or use --resume: {args.output}")
+    args.output.mkdir(parents=True, exist_ok=True)
+    options = dict(batch_size=args.batch_size, num_workers=args.num_workers, seed=args.seed,
+                   terminal_probability=args.terminal_probability, pin_memory=device.type == "cuda")
+    loader = make_event_loader(args.dataset, source, **options)
+    if not len(loader):
+        raise ValueError("empty training split")
+    manifest = loader.dataset.manifest
+    dataset_id = dataset_identity(stage, manifest)
+    if previous and previous["dataset_identity"] != dataset_id:
+        raise ValueError("resume dataset differs from checkpoint")
+    model = make_model(stage, manifest, getattr(args, "spatial_checkpoint", None), restoring=previous is not None).to(device)
+    ema = copy.deepcopy(model).eval().requires_grad_(False)
+    optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=args.lr,
+                                  weight_decay=.01 if stage == "static" else .0001)
+    start = 0
+    if previous:
+        model.load_state_dict(previous["model"])
+        ema.load_state_dict(previous["ema"])
+        optimizer.load_state_dict(previous["optimizer"])
+        start = previous["step"]
+        torch.set_rng_state(previous["rng"])
+        if device.type == "cuda" and previous["cuda_rng"] is not None:
+            torch.cuda.set_rng_state(previous["cuda_rng"], device=device)
+        del previous
+    if args.max_steps <= start:
+        raise ValueError("max-steps must exceed checkpoint step")
+    validation = make_event_loader(args.dataset, source, "validation", **options)
+    batches = epoch_batches(loader, start * args.accumulate_steps)
+    for step in range(start + 1, args.max_steps + 1):
+        model.train()
+        optimizer.zero_grad(set_to_none=True)
+        warmup = stage == "jd" and step <= args.timing_warmup_steps
+        if stage == "jd":
+            model.denoiser.spatial_head.requires_grad_(not warmup)
+        totals = {}
+        for _ in range(args.accumulate_steps):
+            loss, metrics = batch_loss(stage, model, next(batches), device, warmup)
+            if not torch.isfinite(loss):
+                raise ValueError(f"nonfinite loss at step {step}")
+            (loss / args.accumulate_steps).backward()
+            for key, value in dict(loss=loss.detach(), **metrics).items():
+                totals[key] = totals.get(key, 0.) + float(value) / args.accumulate_steps
+        if stage == "jd":
+            torch.nn.utils.clip_grad_norm_(model.parameters(), .5, error_if_nonfinite=True)
+        optimizer.step()
+        last_step = step == args.max_steps
+        update_ema(stage, ema, model, step)
+        if step % args.validate_every == 0 or last_step:
+            totals.update(validate(stage, ema, validation, args, device))
+        if last_step or step % args.log_every == 0 or step % args.validate_every == 0:
+            record = json.dumps(dict(step=step, **totals), allow_nan=False)
+            print(record, flush=True)
+            with (args.output / "metrics.jsonl").open("a") as handle:
+                handle.write(record + "\n")
+        if last_step or step % args.checkpoint_every == 0:
+            _atomic_torch_save(dict(version=model_version(stage), step=step, config=config,
+                                    dataset_identity=dataset_id, manifest=manifest, model=model.state_dict(),
+                                    ema=ema.state_dict(), optimizer=optimizer.state_dict(), rng=torch.get_rng_state(),
+                                    cuda_rng=torch.cuda.get_rng_state(device) if device.type == "cuda" else None), path)
+    return path
+
+
+def main(stage):
+    static = stage == "static"
+    parser = argparse.ArgumentParser(description=f"Train Warehouse event-conditioned {stage} from scratch")
+    parser.add_argument("--dataset", type=Path, default=Path("logs/warehouse-event-data/v1"))
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--batch-size", type=int, default=512 if static else 64)
+    parser.add_argument("--accumulate-steps", type=int, default=1 if static else 4)
+    parser.add_argument("--max-steps", type=int, default=3000000 if static else 300000)
+    parser.add_argument("--lr", type=float, default=.0003 if static else .0001)
+    parser.add_argument("--seed", type=int, default=0 if static else 1726484688)
+    parser.add_argument("--num-workers", type=int, default=0)
+    parser.add_argument("--terminal-probability", type=float, default=DEFAULT_TERMINAL_PROBABILITY)
+    parser.add_argument("--log-every", type=int, default=100)
+    parser.add_argument("--validate-every", type=int, default=25000 if static else 1000)
+    parser.add_argument("--validation-batches", type=int, help="limit the deterministic validation phase-bank pass")
+    parser.add_argument("--checkpoint-every", type=int, default=50000 if static else 1000)
+    parser.add_argument("--resume", action="store_true", help="continue last.pt in the same output directory")
+    if not static:
+        parser.add_argument("--spatial-checkpoint", type=Path, help="trained event-static checkpoint (EMA weights)")
+        parser.add_argument("--timing-warmup-steps", type=int, default=1000)
+    args = parser.parse_args()
+    if min(args.batch_size, args.accumulate_steps, args.max_steps, args.log_every,
+           args.validate_every, args.checkpoint_every) < 1 or args.lr <= 0 or args.num_workers < 0:
+        parser.error("step counts, batch size and lr must be positive and num-workers nonnegative")
+    if args.validation_batches is not None and args.validation_batches < 1:
+        parser.error("validation-batches must be positive")
+    if not static and (args.timing_warmup_steps < 0 or bool(args.spatial_checkpoint) == args.resume):
+        parser.error("supply either --spatial-checkpoint or --resume and a nonnegative timing-warmup-steps")
+    print(train(stage, args), flush=True)
