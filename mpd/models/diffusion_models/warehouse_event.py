@@ -4,7 +4,7 @@ from torch import nn
 
 from mpd.models import TemporalUnet, UNET_DIM_MULTS
 from mpd.models.diffusion_models.diffusion_model_base import GaussianDiffusionModel
-from mpd.models.diffusion_models.jointdual_residual import FrozenResidualDenoiser
+from mpd.models.diffusion_models.jointdual_residual import FrozenResidualDenoiser, FrozenResidualDiffusion
 from mpd.models.layers.layers import MLP
 
 
@@ -32,21 +32,25 @@ def build_event_spatial():
     return model
 
 
-def joint_event_task(condition):
+def joint_event_task(condition, *, timed=True):
     """Pack q0, position, row-major rotation, spline phase and base-frame TCP twist."""
-    return torch.cat([condition[k] for k in
-                      ("q_start", "event_position", "event_rotation", "event_phase", "event_twist")], dim=-1)
+    keys = ("q_start", "event_position", "event_rotation", "event_phase", "event_twist")
+    if timed:
+        keys += ("event_time", "has_time")
+    return torch.cat([condition[k] for k in keys], dim=-1)
 
 
 class EventResidualDenoiser(FrozenResidualDenoiser):
-    def __init__(self, prior, normalization):
+    def __init__(self, prior, normalization, *, timed=True):
         nn.Module.__init__(self)
-        self.variant, self.architecture_version = "jd_kin", "warehouse_event_jd_v1"
+        self.variant = "jd_kin"
+        self.timed = timed
+        self.architecture_version = "warehouse_event_jd_v2" if timed else "warehouse_event_jd_v1"
         self.prior = prior.eval().requires_grad_(False)
         for name, key in (("q", "control_points"), ("qs", "qs")):
             for field in ("mean", "std"):
                 self.register_buffer(name + "_" + field, torch.tensor(normalization[key][field], dtype=torch.float32))
-        self._init_networks(26, width=128, layers=3, attention_heads=4, world_width=128, timing_output_dropout=0.)
+        self._init_networks(28 if timed else 26, width=128, layers=3, attention_heads=4, world_width=128, timing_output_dropout=0.)
 
     @torch.no_grad()
     def spatial_only(self, p, step, task):
@@ -58,5 +62,5 @@ class EventResidualDenoiser(FrozenResidualDenoiser):
         return self.prior.model(p, step, context)
 
 
-def build_event_jd(prior, normalization):
-    return FrozenResidualDiffusion(EventResidualDenoiser(prior, normalization), num_diffusion_steps=100)
+def build_event_jd(prior, normalization, *, timed=True):
+    return FrozenResidualDiffusion(EventResidualDenoiser(prior, normalization, timed=timed), num_diffusion_steps=100)

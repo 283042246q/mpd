@@ -107,3 +107,42 @@ def test_default_training_phase_mix():
     groups = (phases == 1, phases < 0.25, (phases >= 0.25) & (phases < 0.85), (phases >= 0.85) & (phases < 1))
     fractions = torch.stack([group.float().mean() for group in groups])
     torch.testing.assert_close(fractions, torch.tensor([0.30, 0.10, 0.50, 0.10]), atol=0.01, rtol=0)
+
+
+def test_timed_sampler_stratifies_both_event_types_and_resumes():
+    class Dataset:
+        source, split, timed = "multiworld", "train", True
+        _dynamic = SimpleNamespace(entries=[dict(family=i) for i in range(1000)])
+
+        def __len__(self):
+            return len(self._dynamic.entries)
+
+    dataset = Dataset()
+    sampler = WarehouseEventSampler(dataset)
+    keys = list(sampler)
+    assert sum(mask for _, _, mask in keys) == 400
+    terminal = [mask for _, phase, mask in keys if phase == 1]
+    assert sum(terminal) == round(.4 * len(terminal))
+    sampler.set_epoch(0, offset=125)
+    assert list(sampler) == keys[125:]
+    sampler.set_epoch(1)
+    assert list(sampler) != keys
+    dataset.split = "validation"
+    validation = WarehouseEventSampler(dataset)
+    assert list(validation) == list(validation)
+    assert sum(mask for _, _, mask in validation) == round(.4 * len(validation))
+
+
+def test_timed_condition_matches_physical_labels_and_hides_free_time():
+    collator = _collator(True)
+    collator.event_normalization = dict(linear_rms=.2, angular_rms=.7, log_time_mean=1., log_time_std=.5)
+    samples = _samples(True)
+    for sample, mask in zip(samples, (False, True)):
+        sample["has_time"] = torch.tensor([mask])
+    batch = collator(samples)
+    condition, labels = batch["joint_condition"], batch["labels"]
+    torch.testing.assert_close(condition["event_twist"][:, :3], labels["event_twist"][:, :3] / .2)
+    torch.testing.assert_close(condition["event_twist"][:, 3:], labels["event_twist"][:, 3:] / .7)
+    assert condition["has_time"].flatten().tolist() == [0., 1.]
+    assert condition["event_time"][0].item() == 0.
+    torch.testing.assert_close(condition["event_time"][1], (labels["duration_s"][1].log1p() - 1.) / .5)

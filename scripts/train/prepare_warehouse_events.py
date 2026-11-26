@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import tempfile
+import shutil
 
 import h5py
 import numpy as np
@@ -11,7 +12,7 @@ import torch
 
 from mpd.datasets.spacetime_schema import load_panda_robot_bundle
 from mpd.datasets.utils import CPU_Unpickler
-from mpd.datasets.warehouse_event_dataset import REPO, SPLITS, VERSION, make_event_loader
+from mpd.datasets.warehouse_event_dataset import REPO, SPLITS, VERSION, TIMED_VERSION, TIME_FRACTION, make_event_loader
 from mpd.datasets.warehouse_joint_cache import cache_contract, _read_manifest
 from mpd.datasets.warehouse_joint_dataset import atomic_json, identity, load_snapshot
 from mpd.models.diffusion_models.jointdual_residual import load_prior
@@ -141,13 +142,55 @@ def prepare(args):
     )
 
 
+def relabel_time(args):
+    """Fit the timed JD condition on a reproducible full family-balanced training epoch."""
+    output = args.output.resolve()
+    if output.exists():
+        raise FileExistsError(output)
+    loader = make_event_loader(args.dataset, "multiworld", "train", batch_size=128, seed=args.seed)
+    manifest = dict(loader.dataset.manifest)
+    if manifest["version"] != VERSION:
+        raise ValueError("relabel-time expects the original v1 event dataset")
+    count = interior_count = 0
+    time_sum = time_square = linear_square = angular_square = 0.
+    for batch in loader:
+        interior = ~batch["spatial_condition"]["event_is_terminal"].flatten()
+        twist = batch["labels"]["event_twist"][interior].double()
+        times = batch["labels"]["event_time_s"].double().log1p()
+        count += times.numel()
+        interior_count += len(twist)
+        linear_square += twist[:, :3].square().sum().item()
+        angular_square += twist[:, 3:].square().sum().item()
+        time_sum += times.sum().item()
+        time_square += times.square().sum().item()
+    mean = time_sum / count
+    stats = dict(linear_rms=float(np.sqrt(linear_square / (3 * interior_count))),
+                 angular_rms=float(np.sqrt(angular_square / (3 * interior_count))),
+                 log_time_mean=mean, log_time_std=float(np.sqrt(time_square / count - mean**2)))
+    if not all(np.isfinite(list(stats.values()))) or min(stats[k] for k in
+            ("linear_rms", "angular_rms", "log_time_std")) <= 0:
+        raise ValueError("invalid Multiworld training normalization")
+    manifest.update(version=TIMED_VERSION, event_normalization=stats, time_fraction=TIME_FRACTION,
+                    calibration=dict(split="train", seed=args.seed, events=count, interior=interior_count))
+    manifest["identity"] = identity(manifest)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        staging = Path(tmp) / "dataset"
+        staging.mkdir()
+        for name in ("static_motion.npy", "static_family_split.npy"):
+            shutil.copyfile(args.dataset / name, staging / name)
+        atomic_json(staging / "manifest.json", manifest)
+        staging.rename(output)
+    print(json.dumps(dict(output=str(output), normalization=stats, **manifest["calibration"]), indent=2))
+
+
 def inspect(args):
     summaries = {}
     for source in ("static", "multiworld"):
         loader = make_event_loader(
             args.dataset, source, args.split, batch_size=args.batch_size, num_workers=args.num_workers, seed=args.seed
         )
-        count = terminal = 0
+        count = terminal = timed_count = 0
         shapes = None
         for step, batch in enumerate(loader):
             c = batch["spatial_condition"]
@@ -160,6 +203,12 @@ def inspect(args):
                 event_time, duration = labels["event_time_s"], labels["duration_s"]
                 if not ((event_time > 0) & (event_time <= duration)).all():
                     raise ValueError("event times are outside the decoded physical trajectory")
+                joint = batch["joint_condition"]
+                if "has_time" in joint:
+                    given = joint["has_time"].bool()
+                    timed_count += int(given.sum())
+                    if joint["event_time"][~given].count_nonzero():
+                        raise ValueError("masked event time must be zero")
                 if labels["event_twist"][is_terminal].count_nonzero():
                     raise ValueError("terminal events must have zero physical twist")
             if not all(torch.isfinite(value).all() for value in labels.values()):
@@ -174,6 +223,8 @@ def inspect(args):
         if not count:
             raise ValueError(f"no samples in {source}/{args.split}")
         summaries[source] = dict(samples=count, terminal=terminal, interior=count - terminal, batch_shapes=shapes)
+        if source == "multiworld" and loader.dataset.timed:
+            summaries[source].update(time_given=timed_count, time_free=count - timed_count)
     print(json.dumps(summaries, indent=2))
 
 
@@ -188,6 +239,11 @@ def main(argv=None):
     build.add_argument("--prior", type=Path, default=PRIOR)
     build.add_argument("--tensor-cache", type=Path)
     build.set_defaults(run=prepare)
+    timed = commands.add_parser("relabel-time", help="prepare the v2 Multiworld timed-event view from v1")
+    timed.add_argument("--dataset", type=Path, required=True)
+    timed.add_argument("--output", type=Path, required=True)
+    timed.add_argument("--seed", type=int, default=42)
+    timed.set_defaults(run=relabel_time)
     check = commands.add_parser("inspect", help="extract and check events from real batches")
     check.add_argument("--dataset", type=Path, required=True)
     check.add_argument("--split", choices=SPLITS, default="train")

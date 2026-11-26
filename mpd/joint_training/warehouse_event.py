@@ -7,14 +7,16 @@ from pathlib import Path
 
 import torch
 
-from mpd.datasets.warehouse_event_dataset import DEFAULT_TERMINAL_PROBABILITY, make_event_loader
+from mpd.datasets.warehouse_event_dataset import DEFAULT_TERMINAL_PROBABILITY, TIMED_VERSION, VERSION, make_event_loader
 from mpd.datasets.warehouse_joint_dataset import identity
 from mpd.models.diffusion_models.jointdual_residual import FrozenResidualDiffusion
 from mpd.models.diffusion_models.warehouse_event import build_event_spatial, EventResidualDenoiser, joint_event_task
 from mpd.timing_training.trainer import _atomic_torch_save
 
 
-def model_version(stage):
+def model_version(stage, manifest=None):
+    if stage == "jd" and (manifest is None or manifest["version"] == TIMED_VERSION):
+        return "warehouse_event_jd_v2"
     return "warehouse_event_" + stage + "_v1"
 
 
@@ -24,7 +26,11 @@ def dataset_identity(stage, manifest):
                                          "layout", "prior_normalization")}
     contract["static_namespace"] = manifest["static"]["namespace"]
     contract["static_split_counts"] = manifest["static"]["split_counts"]
+    if stage == "static":
+        contract["version"] = VERSION  # The static rows and coordinate system are shared across versions.
     if stage == "jd":
+        if manifest["version"] == TIMED_VERSION:
+            contract.update(event_normalization=manifest["event_normalization"], time_fraction=manifest["time_fraction"])
         contract["snapshot_identity"] = manifest["multiworld"]["snapshot_identity"]
         contract["z_normalization"] = manifest["z_normalization"]
     return identity(contract)
@@ -39,7 +45,7 @@ def make_model(stage, manifest, prior_path=None, restoring=False):
         if prior.get("version") != model_version("static") or prior["dataset_identity"] != dataset_identity("static", manifest):
             raise ValueError("JD requires an event-static checkpoint with matching Warehouse data and coordinates")
         spatial.load_state_dict(prior["ema"], strict=True)
-    denoiser = EventResidualDenoiser(spatial, manifest["prior_normalization"])
+    denoiser = EventResidualDenoiser(spatial, manifest["prior_normalization"], timed=manifest["version"] == TIMED_VERSION)
     return FrozenResidualDiffusion(denoiser, num_diffusion_steps=100)
 
 
@@ -50,7 +56,7 @@ def batch_loss(stage, model, batch, device, warmup=False):
         context = {k: fields[k].to(device) for k in ("q_start", "event_rotation", "event_position", "event_phase")}
         loss, _ = model.loss(p, context, {})
         return loss, {"p": loss.detach()}
-    task = joint_event_task(batch["joint_condition"]).to(device)
+    task = joint_event_task(batch["joint_condition"], timed=model.denoiser.timed).to(device)
     return model.training_loss(dict(p=p, z=batch["z"].to(device), task=task), loss_weight_p=0. if warmup else 1.)
 
 
@@ -108,7 +114,7 @@ def train(stage, args):
     previous = None
     if args.resume:
         previous = torch.load(path, map_location="cpu", weights_only=False)
-        if previous["version"] != model_version(stage) or previous["config"] != config:
+        if previous["config"] != config:
             raise ValueError("resume stage or training settings differ from checkpoint")
     elif args.output.exists() and any(args.output.iterdir()):
         raise FileExistsError(f"choose an empty output directory or use --resume: {args.output}")
@@ -120,7 +126,7 @@ def train(stage, args):
         raise ValueError("empty training split")
     manifest = loader.dataset.manifest
     dataset_id = dataset_identity(stage, manifest)
-    if previous and previous["dataset_identity"] != dataset_id:
+    if previous and (previous["version"] != model_version(stage, manifest) or previous["dataset_identity"] != dataset_id):
         raise ValueError("resume dataset differs from checkpoint")
     model = make_model(stage, manifest, getattr(args, "spatial_checkpoint", None), restoring=previous is not None).to(device)
     ema = copy.deepcopy(model).eval().requires_grad_(False)
@@ -167,7 +173,7 @@ def train(stage, args):
             with (args.output / "metrics.jsonl").open("a") as handle:
                 handle.write(record + "\n")
         if last_step or step % args.checkpoint_every == 0:
-            _atomic_torch_save(dict(version=model_version(stage), step=step, config=config,
+            _atomic_torch_save(dict(version=model_version(stage, manifest), step=step, config=config,
                                     dataset_identity=dataset_id, manifest=manifest, model=model.state_dict(),
                                     ema=ema.state_dict(), optimizer=optimizer.state_dict(), rng=torch.get_rng_state(),
                                     cuda_rng=torch.cuda.get_rng_state(device) if device.type == "cuda" else None), path)
@@ -177,7 +183,7 @@ def train(stage, args):
 def main(stage):
     static = stage == "static"
     parser = argparse.ArgumentParser(description=f"Train Warehouse event-conditioned {stage} from scratch")
-    parser.add_argument("--dataset", type=Path, default=Path("logs/warehouse-event-data/v1"))
+    parser.add_argument("--dataset", type=Path, default=Path("logs/warehouse-event-data") / ("v1" if static else "v2"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--batch-size", type=int, default=512 if static else 64)

@@ -16,6 +16,8 @@ from mpd.parametric_trajectory.joint_timing_codec import JointTimingCodec
 
 
 VERSION = "warehouse_events_v1"
+TIMED_VERSION = "warehouse_events_v2"
+TIME_FRACTION = 0.4
 SPLITS = ("train", "validation", "test")
 DEFAULT_TERMINAL_PROBABILITY = 0.30
 INTERIOR_EDGES = (0.0, 0.25, 0.85, 1.0)
@@ -27,8 +29,14 @@ REPO = Path(__file__).resolve().parents[2]
 def read_event_manifest(root):
     manifest = json.loads((Path(root) / "manifest.json").read_text())
     expected = manifest.pop("identity")
-    if manifest.get("version") != VERSION or identity(manifest) != expected:
+    if manifest.get("version") not in (VERSION, TIMED_VERSION) or identity(manifest) != expected:
         raise ValueError("invalid Warehouse event dataset manifest")
+    if manifest["version"] == TIMED_VERSION:
+        stats = manifest["event_normalization"]
+        if (manifest["time_fraction"] != TIME_FRACTION or not np.isfinite(stats["log_time_mean"])
+                or any(not np.isfinite(stats[k]) or stats[k] <= 0
+                       for k in ("linear_rms", "angular_rms", "log_time_std"))):
+            raise ValueError("invalid timed-event normalization or mask fraction")
     return manifest
 
 
@@ -43,6 +51,7 @@ class WarehouseEventDataset(Dataset):
         self.root = Path(root).resolve()
         self.manifest = read_event_manifest(self.root)
         self.source, self.split = source, split
+        self.timed = source == "multiworld" and self.manifest["version"] == TIMED_VERSION
         if source == "static":
             motion_path = self.root / "static_motion.npy"
             shape = (self.manifest["static"]["count"], 17, 7)
@@ -76,7 +85,8 @@ class WarehouseEventDataset(Dataset):
         return len(self.indices) if self._dynamic is None else len(self._dynamic)
 
     def __getitem__(self, key):
-        index, phase = key if isinstance(key, tuple) else (key, 1.0)
+        key = key if isinstance(key, tuple) else (key, 1.0)
+        index, phase = key[:2]
         if not 0 < phase <= 1:
             raise ValueError("event phase must be in (0, 1]")
         if self._dynamic is None:
@@ -95,6 +105,8 @@ class WarehouseEventDataset(Dataset):
             family_id = self.family_ids[index]
         sample["sample_index"] = torch.tensor(source_index)
         sample["family_id"] = torch.tensor(family_id)
+        if self.timed:
+            sample["has_time"] = torch.tensor([key[2] if len(key) == 3 else False], dtype=torch.bool)
         sample["event_phase"] = torch.tensor([phase], dtype=torch.float64)
         return sample
 
@@ -113,6 +125,7 @@ class WarehouseEventSampler(Sampler):
             raise ValueError("provide a nonnegative seed and a terminal probability in [0, 1]")
         self.count = len(dataset)
         self.training = dataset.split == "train"
+        self.timed = getattr(dataset, "timed", False)
         self.seed, self.epoch, self.offset = seed, 0, 0
         self.terminal_probability = terminal_probability
         self.worlds = None
@@ -136,7 +149,13 @@ class WarehouseEventSampler(Sampler):
 
     def __iter__(self):
         if not self.training:
-            return ((index, phase) for index in range(self.count) for phase in EVAL_PHASES)
+            keys = ((index, phase) for index in range(self.count) for phase in EVAL_PHASES)
+            if not self.timed:
+                return keys
+            rng = np.random.default_rng(self.seed)
+            mask = np.zeros(len(self), dtype=bool)
+            mask[rng.permutation(len(self))[:round(TIME_FRACTION * len(self))]] = True
+            return ((index, phase, bool(m)) for (index, phase), m in zip(keys, mask))
         rng = np.random.default_rng(np.random.SeedSequence([self.seed, self.epoch]))
         order = rng.permutation(self.training_count)
         indices = order if self.worlds is None else [rng.choice(self.worlds[i]) for i in order]
@@ -147,13 +166,33 @@ class WarehouseEventSampler(Sampler):
         eps = np.finfo(np.float32).eps
         np.clip(phases, eps, 1 - eps, out=phases)
         phases[rng.random(len(order)) < self.terminal_probability] = 1
-        return ((int(index), float(phase)) for index, phase in zip(indices[self.offset:], phases[self.offset:]))
+        keys = zip(indices[self.offset:], phases[self.offset:])
+        if not self.timed:
+            return ((int(index), float(phase)) for index, phase in keys)
+        # Select quotas before slicing for resume so the mask follows each sampled event.
+        terminal = np.flatnonzero(phases == 1)
+        interior = np.flatnonzero(phases < 1)
+        n_terminal = round(TIME_FRACTION * len(terminal))
+        n_interior = round(TIME_FRACTION * len(order)) - n_terminal
+        mask = np.zeros(len(order), dtype=bool)
+        mask[rng.permutation(terminal)[:n_terminal]] = True
+        mask[rng.permutation(interior)[:n_interior]] = True
+        return ((int(index), float(phase), bool(m)) for (index, phase), m in zip(keys, mask[self.offset:]))
+
+
+def timed_event_features(twist, time_s, has_time, stats):
+    """Encode physical base-frame twist and seconds for both training and inference."""
+    scales = twist.new_tensor([stats["linear_rms"]] * 3 + [stats["angular_rms"]] * 3)
+    time = (time_s.log1p() - stats["log_time_mean"]) / stats["log_time_std"]
+    return dict(event_twist=twist / scales, event_time=torch.where(has_time, time, 0.),
+                has_time=has_time.to(time.dtype))
 
 
 class WarehouseEventCollator:
     """Decode physical states in a CPU batch and normalize for the legacy MPD prior."""
 
     def __init__(self, dataset):
+        self.event_normalization = dataset.manifest.get("event_normalization")
         self.prior_normalization = dataset.manifest["prior_normalization"]
         self.dynamic_normalization = None if dataset._dynamic is None else dataset._dynamic.normalization
         self.robot_hashes = dataset.manifest["robot_hashes"]
@@ -245,6 +284,9 @@ class WarehouseEventCollator:
                 event_twist=twist,
                 event_twist_mask=torch.ones_like(spatial["event_pose_mask"]),
             )
+            if self.event_normalization is not None:
+                result["joint_condition"].update(timed_event_features(
+                    twist, labels["event_time_s"], batch["has_time"], self.event_normalization))
         for key in ("world_features", "world_mask", "world_state"):
             if key in batch:
                 result[key] = batch[key]

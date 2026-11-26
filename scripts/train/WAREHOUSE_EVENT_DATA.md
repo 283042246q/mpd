@@ -63,6 +63,27 @@ has no physical twist or timing target. Use only the condition dictionaries as n
 `labels.q_end` and `labels.source_goal_pose` are diagnostics for interior samples. Static sample indices identify
 rows in the HDF5. Multiworld sample indices are relative to the selected snapshot split.
 
+## Relabel Multiworld with optional physical time
+
+From the v1 dataset run the following command once to publish the v2 view.
+
+```bash
+python -m scripts.train.prepare_warehouse_events relabel-time \
+  --dataset logs/warehouse-event-data/v1 --output logs/warehouse-event-data/v2
+```
+
+Each new training epoch samples a world and phase per training family. The sampler supplies
+physical event time to 40% of the events (rounded to the nearest sample), stratified by terminal
+and interior phase. The remaining 60% receive two zeros. Evaluation uses a deterministic mask
+over the fixed phase bank. Labels are decoded at the sampled phase from the original splines.
+
+The v2 manifest stores two scalar twist scales fitted to the interior events of one full
+family-balanced training epoch. Linear and angular XYZ components are divided by their
+respective per-component RMS. Time is measured in seconds from trajectory start.
+The last two JD features are `[mask * (log1p(seconds) - mean) / std, mask]`.
+Time statistics include terminal and interior training events. Physical labels remain available
+under `labels`. The checkpoint embeds the manifest for inference and checks its statistics on resume.
+
 ## Train the event-conditioned planners
 
 Activate the MPD environment, enter the repository root, and use the prepared event directory from above.
@@ -73,21 +94,21 @@ source set_env_variables.sh
 python -m scripts.train.train_warehouse_event_static \
   --dataset logs/warehouse-event-data/v1 --output logs/warehouse-event-static --device cuda:0
 python -m scripts.train.train_warehouse_event_jd \
-  --dataset logs/warehouse-event-data/v1 --output logs/warehouse-event-jd --device cuda:0 \
+  --dataset logs/warehouse-event-data/v2 --output logs/warehouse-event-jd --device cuda:0 \
   --spatial-checkpoint logs/warehouse-event-static/last.pt
 ```
 
 | Stage | Context | Denoising target | Default optimizer steps |
 | --- | --- | --- | --- |
 | Static MPD | Two ReLU MLPs encode `q0[7]` and `[R_v, p_v, s_v][13]` to 128 each. A third MLP maps their 256 concatenated features to 128. | Spatial epsilon on 16 free 7-D controls | 3,000,000 at batch 512 and LR 3e-4 |
-| JD Route B KIN | One Mish MLP encodes `[q0, p_v, R_v, s_v, v_v, omega_v][26]` to 128. | Frozen spatial epsilon plus a learned residual, and six timing epsilon values in tau_r coordinates | 300,000 at batch 64 with four accumulation steps and LR 1e-4 |
+| JD Route B KIN | One Mish MLP encodes `[q0, p_v, R_v, s_v, v_v_norm, omega_v_norm, time_norm_masked, mask][28]` to 128. | Frozen spatial epsilon plus a learned residual, and six timing epsilon values in tau_r coordinates | 300,000 at batch 64 with four accumulation steps and LR 1e-4 |
 
 Static trains from random initialization. JD freezes the trained event-static EMA and initializes its
 trainable layers from scratch, including the original zero-initialized spatial residual head.
 The first 1,000 JD updates train with timing loss alone. Both stages use the same 100-step cosine schedule.
-The scalar phase is the normalized spline parameter. Rotation uses nine row-major entries and twist uses
-physical units in the base frame. Conditions contain only the fields listed in the table.
+The scalar phase is the normalized spline parameter. Rotation uses nine row-major entries and twist is expressed in the base frame. Conditions contain only the fields listed in the table.
 
+JD defaults to the v2 dataset. Use an explicit v1 dataset path to reproduce or resume a 26-D run.
 Each entry point writes its own `last.pt` and `metrics.jsonl`. The JD checkpoint includes the frozen spatial
 network. To continue an interrupted run, use the same entry point, dataset, output directory and training
 settings with `--resume`; omit `--spatial-checkpoint` on JD resume. Use `--max-steps` for a cumulative
