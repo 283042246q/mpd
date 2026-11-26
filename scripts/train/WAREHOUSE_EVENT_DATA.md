@@ -93,3 +93,17 @@ network. To continue an interrupted run, use the same entry point, dataset, outp
 settings with `--resume`; omit `--spatial-checkpoint` on JD resume. Use `--max-steps` for a cumulative
 optimizer-step budget, `--num-workers` for CPU event decoding, and `--validation-batches` to bound the
 otherwise full validation pass through the fixed phase bank.
+
+### Monitor training in TensorBoard
+
+From the repository root in the MPD environment, run the viewer in a separate terminal.
+
+```bash
+python -m scripts.train.warehouse_event_tensorboard
+```
+
+Open `http://127.0.0.1:6006`. The viewer reads existing `metrics.jsonl` records and follows new
+records for both stages, including runs started before the viewer. Use `--static-output` and
+`--jd-output` for custom training directories, or `--port` to choose a different local port.
+The event files live in the viewer's temporary directory. Restarting the viewer rebuilds the curves
+from the training logs. Ctrl+C stops the viewer independently of training.
