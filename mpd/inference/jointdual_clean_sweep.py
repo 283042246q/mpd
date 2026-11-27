@@ -1,5 +1,7 @@
 """Clean/preserve SGD with independent learning rates and proposal norm caps."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 import math
 

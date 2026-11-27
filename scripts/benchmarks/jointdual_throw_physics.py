@@ -79,7 +79,9 @@ def setup_scene(scene, world, ground_z):
         shape = {"box": pb.GEOM_BOX, "sphere": pb.GEOM_SPHERE}[obstacle["type"]]
         names[body(shape, obstacle["position"], (x, y, z, w), **settings)] = obstacle["name"]
     moving = []
-    for index, (kind, size) in enumerate(zip(world["shapes"], world["sizes"], strict=True)):
+    if len(world["shapes"]) != len(world["sizes"]):
+        raise ValueError("world obstacle shapes and sizes must have the same length")
+    for index, (kind, size) in enumerate(zip(world["shapes"], world["sizes"])):
         shape, settings = {
             0: (pb.GEOM_SPHERE, dict(radius=size[0])),
             1: (pb.GEOM_BOX, dict(halfExtents=size)),
@@ -156,7 +158,10 @@ def simulate(data, perturbation, trace=False, robot_trace=None, *, basket=False,
         if basket:
             add_basket_rim(names, target)
         arm = pb.loadURDF("franka_panda/panda.urdf", useFixedBase=True)
-        for joint, angle in zip(ARM, replay(0), strict=True):
+        initial_angles = replay(0)
+        if len(initial_angles) != len(ARM):
+            raise ValueError("the replay must specify an angle for each Panda arm joint")
+        for joint, angle in zip(ARM, initial_angles):
             pb.resetJointState(arm, joint, angle)
         for finger in FINGERS:
             pb.resetJointState(arm, finger, RADIUS_M)

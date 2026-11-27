@@ -12,16 +12,19 @@ from isaaclab.app import AppLauncher
 
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--payloads", required=True, type=Path)
-parser.add_argument("--scene", required=True, type=Path)
-parser.add_argument("--urdf", required=True, type=Path)
-parser.add_argument("--output-dir", required=True, type=Path)
+parser.add_argument("--payloads", type=Path)
+parser.add_argument("--scene", type=Path)
+parser.add_argument("--urdf", type=Path)
+parser.add_argument("--output-dir", type=Path)
 parser.add_argument("--fps", type=int, default=20)
 parser.add_argument("--width", type=int, default=960)
 parser.add_argument("--height", type=int, default=540)
 parser.add_argument("--only")
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
+for name in ("payloads", "scene", "urdf", "output_dir"):
+    if getattr(args, name) is None:
+        parser.error(f"--{name.replace('_', '-')} is required")
 args.enable_cameras = True
 app = AppLauncher(args).app
 

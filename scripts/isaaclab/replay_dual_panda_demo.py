@@ -300,7 +300,7 @@ def play(args, app):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--robot-usd")
     parser.add_argument("--replay", action="store_true", help="play already verified A and B trajectories")
     parser.add_argument("--video", type=Path, help="record saved-trajectory replay to this MP4")
@@ -310,6 +310,8 @@ def main():
     parser.add_argument("--status-path", type=Path, help=argparse.SUPPRESS)
     AppLauncher.add_app_launcher_args(parser)
     args = parser.parse_args()
+    if args.output is None:
+        parser.error("--output is required")
     if args.video:
         if not args.replay or args.video.suffix.lower() != ".mp4":
             parser.error("--video requires --replay and an .mp4 destination")

@@ -61,6 +61,8 @@ def prepare_tasks(cases):
 def summarize(result):
     throw = result["throw"]
     initial, final = throw["initial_release_phases"], throw["final_release_phases"]
+    if len(initial) != len(final):
+        raise ValueError("initial and final release phases must have the same length")
     best = throw["best"]
     return dict(
         success=result["status"] == "success",
@@ -68,7 +70,7 @@ def summarize(result):
         hits=throw["landing_valid_candidates"],
         initial_mean=mean(initial),
         final_mean=mean(final),
-        mean_phase_move=mean(abs(a - b) for a, b in zip(initial, final, strict=True)),
+        mean_phase_move=mean(abs(a - b) for a, b in zip(initial, final)),
         landing_error_mm=1000 * best["landing_position_error_m"] if best is not None else None,
     )
 

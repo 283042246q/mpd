@@ -44,7 +44,7 @@ class WarehouseGeometry:
             row["name"]: (
                 np.asarray(row["position"]),
                 np.asarray(row["size"]) / 2,
-                Rotation.from_quat(row["orientation"], scalar_first=True),
+                Rotation.from_quat([*row["orientation"][1:], row["orientation"][0]]),
             )
             for row in scene["obstacles"]
             if row["type"] == "box"

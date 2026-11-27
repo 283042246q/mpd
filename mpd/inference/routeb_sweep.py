@@ -1,5 +1,7 @@
 """Opt-in Route B clean guidance with a position-only weight schedule."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 import math
 

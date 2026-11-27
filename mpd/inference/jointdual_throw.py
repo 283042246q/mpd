@@ -1,5 +1,7 @@
 """Release-point kinematics and loss for an interior JointDual phase."""
 
+from __future__ import annotations
+
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 import math
