@@ -77,11 +77,15 @@ class JointTimingCodec(nn.Module):
             coeff = torch.cat((zero, zero, raw[:, 1:], raw[:, -1:]), -1)
         g, gs = [coeff @ getattr(self, f"z_basis_{i}").to(p).T for i in range(2)]
         tmin = None
+        density = {}
         if self.representation == "c":
             u, us = 0.05 + F.softplus(g), g.sigmoid() * gs
         else:
-            expg = torch.exp(g - g.amax(-1, keepdim=True))
-            unit = expg / torch.trapezoid(expg, phase, dim=-1)[:, None]
+            shift = g.amax(-1, keepdim=True)
+            expg = torch.exp(g - shift)
+            normalizer = torch.trapezoid(expg, phase, dim=-1)[:, None]
+            unit = expg / normalizer
+            density = dict(density_shift=shift, density_normalizer=normalizer)
             rho, rhos = 0.001 + 0.999 * unit, 0.999 * unit * gs
             vel = qs / rho[..., None]
             acc = qss / rho[..., None] ** 2 - qs * rhos[..., None] / rho[..., None] ** 3
@@ -92,7 +96,8 @@ class JointTimingCodec(nn.Module):
             u, us = duration[:, None] * rho, duration[:, None] * rhos
         increments = 0.5 * (u[:, :-1] + u[:, 1:]) * torch.diff(phase)
         times = torch.cat((u[:, :1] * 0, increments.cumsum(-1)), -1)
-        return dict(p=p, coeff=coeff, u=u, us=us, times=times, tmin=tmin, q=q, qs=qs, qss=qss, duration=times[:, -1])
+        return dict(p=p, coeff=coeff, u=u, us=us, times=times, tmin=tmin, q=q, qs=qs, qss=qss,
+                    duration=times[:, -1], **density)
 
     @staticmethod
     def interpolate(x, grid, values):
@@ -151,10 +156,8 @@ class JointTimingCodec(nn.Module):
         if self.representation == "c":
             u, us = 0.05 + F.softplus(g), g.sigmoid() * gs
         else:
-            # Same canonical density normalizer, including its exponential shift.
-            canonical_g = context["coeff"] @ self.z_basis_0.to(p).T
-            shift = canonical_g.amax(-1, keepdim=True)
-            normalizer = torch.trapezoid(torch.exp(canonical_g - shift), self.phase.to(p), dim=-1)[:, None]
+            shift = context["density_shift"]
+            normalizer = context["density_normalizer"]
             unit = torch.exp(g - shift) / normalizer
             u = context["duration"][:, None] * (0.001 + 0.999 * unit)
             us = context["duration"][:, None] * 0.999 * unit * gs

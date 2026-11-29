@@ -84,6 +84,20 @@ The last two JD features are `[mask * (log1p(seconds) - mean) / std, mask]`.
 Time statistics include terminal and interior training events. Physical labels remain available
 under `labels`. The checkpoint embeds the manifest for inference and checks its statistics on resume.
 
+### Cache Multiworld event data
+
+```bash
+python -m scripts.train.cache_warehouse_events --dataset logs/warehouse-event-data/v2
+```
+
+The cache stores full validation labels for the eight fixed phases. The loader applies the
+seeded time mask after reading those labels. For each training trajectory, the cache stores
+decoded controls, the cumulative time grid and the timing density parameters in float64.
+Training continues to sample phases each epoch and computes FK and twist at each sampled phase.
+
+JD discovers the cache when the loader starts, including on resume from existing checkpoints.
+Use `--no-event-cache` to compare with online decoding.
+
 ## Train the event-conditioned planners
 
 Activate the MPD environment, enter the repository root, and use the prepared event directory from above.
@@ -114,6 +128,25 @@ network. To continue an interrupted run, use the same entry point, dataset, outp
 settings with `--resume`; omit `--spatial-checkpoint` on JD resume. Use `--max-steps` for a cumulative
 optimizer-step budget, `--num-workers` for CPU event decoding, and `--validation-batches` to bound the
 otherwise full validation pass through the fixed phase bank.
+
+### Static tangent comparison
+
+```bash
+python -m scripts.train.train_warehouse_event_static_tangent \
+  --dataset logs/warehouse-event-data/v1 --output logs/warehouse-event-static-tangent \
+  --device cuda:0 --checkpoint-every 50000 --archive-checkpoints
+```
+
+This entry uses the baseline static splits, phase sampler and P21 targets. The event MLP consumes
+`[rotation(9), position(3), phase(1), tangent(3)]`. The tangent is the base-frame derivative of
+the hand origin position with respect to increasing spline phase, normalized to unit length.
+Terminal events and derivatives of magnitude at most 1e-6 metres per unit phase use a zero vector.
+The default training run starts from scratch and exposes every defined tangent. Optional
+`--tangent-dropout 0.2` hides direction for 20% of training samples in expectation.
+To branch from existing static EMA weights, add
+`--spatial-checkpoint logs/warehouse-event-static/old/850000step.pt` on the first run.
+The new input columns start at zero, with a fresh optimizer and step counter. Use `--resume`
+with the tangent output directory and the same training settings on subsequent runs.
 
 ### Monitor training in TensorBoard
 

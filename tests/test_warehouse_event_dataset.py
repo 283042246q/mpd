@@ -7,7 +7,7 @@ from mpd.datasets.spacetime_schema import load_panda_robot_bundle
 from mpd.datasets.warehouse_event_dataset import REPO, WarehouseEventCollator, WarehouseEventSampler
 
 
-def _collator(dynamic):
+def _collator(dynamic, include_tangent=False):
     normalization = dict(
         control_points=dict(mean=[0.0] * 7, std=[1.0] * 7),
         qs=dict(mean=[0.0] * 7, std=[1.0] * 7),
@@ -27,7 +27,8 @@ def _collator(dynamic):
         SimpleNamespace(
             _dynamic=source,
             manifest=dict(prior_normalization=normalization, robot_hashes=load_panda_robot_bundle(REPO).hashes),
-        )
+        ),
+        include_tangent=include_tangent,
     )
 
 
@@ -146,3 +147,17 @@ def test_timed_condition_matches_physical_labels_and_hides_free_time():
     assert condition["has_time"].flatten().tolist() == [0., 1.]
     assert condition["event_time"][0].item() == 0.
     torch.testing.assert_close(condition["event_time"][1], (labels["duration_s"][1].log1p() - 1.) / .5)
+
+def test_static_tangent_matches_fk_difference_and_is_zero_at_stops():
+    collator = _collator(False, include_tangent=True)
+    interior, terminal = _samples(False)
+    eps = 1e-4
+    before = dict(interior, event_phase=interior["event_phase"] - eps)
+    after = dict(interior, event_phase=interior["event_phase"] + eps)
+    stationary = dict(interior, p=interior["q_start"].repeat(16, 1))
+    batch = collator([interior, terminal, stationary, before, after])
+    direction = batch["spatial_condition"]["event_tangent"]
+    poses = batch["labels"]["event_pose"]
+    delta = poses[4, :, 3] - poses[3, :, 3]
+    torch.testing.assert_close(direction[0], delta / delta.norm(), atol=.001, rtol=.001)
+    assert not direction[1:3].count_nonzero()

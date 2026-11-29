@@ -11,21 +11,25 @@ from mpd.models.layers.layers import MLP
 class SpatialEventContext(nn.Module):
     out_dim = 128
 
-    def __init__(self):
+    def __init__(self, include_tangent=False):
         super().__init__()
+        self.include_tangent = include_tangent
         self.start = MLP(7, 128, hidden_dim=128, n_layers=2)
-        self.event = MLP(13, 128, hidden_dim=128, n_layers=2)
+        self.event = MLP(16 if include_tangent else 13, 128, hidden_dim=128, n_layers=2)
         self.fusion = MLP(256, 128, hidden_dim=128, n_layers=1)
 
     def forward(self, q_start, event_rotation, event_position, event_phase, **kwargs):
-        event = torch.cat((event_rotation, event_position, event_phase), dim=-1)
+        fields = (event_rotation, event_position, event_phase)
+        if self.include_tangent:
+            fields += (kwargs["event_tangent"],)
+        event = torch.cat(fields, dim=-1)
         return self.fusion(torch.cat((self.start(q_start), self.event(event)), dim=-1))
 
 
-def build_event_spatial():
+def build_event_spatial(include_tangent=False):
     unet = TemporalUnet(n_support_points=16, state_dim=7, unet_input_dim=32,
                         dim_mults=UNET_DIM_MULTS[1], conditioning_type="default", conditioning_embed_dim=128)
-    model = GaussianDiffusionModel(denoise_fn=unet, context_model=SpatialEventContext(),
+    model = GaussianDiffusionModel(denoise_fn=unet, context_model=SpatialEventContext(include_tangent),
                                    n_diffusion_steps=100, variance_schedule="cosine", predict_epsilon=True)
     # Use one device and portable state-dict keys, as in the exported Warehouse prior.
     model.model = unet

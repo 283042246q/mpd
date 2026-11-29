@@ -10,6 +10,7 @@ from torch.utils.data import DataLoader, Dataset, Sampler
 import torchkin
 
 from mpd.datasets.spacetime_schema import load_panda_robot_bundle
+from mpd.datasets.warehouse_event_cache import CACHE_DIR, EventCache
 from mpd.datasets.warehouse_joint_cache import CachedWarehouseJointDataset
 from mpd.datasets.warehouse_joint_dataset import WarehouseJointDataset, collate_joint, identity
 from mpd.parametric_trajectory.joint_timing_codec import JointTimingCodec
@@ -23,6 +24,7 @@ DEFAULT_TERMINAL_PROBABILITY = 0.30
 INTERIOR_EDGES = (0.0, 0.25, 0.85, 1.0)
 INTERIOR_PROBABILITIES = (1 / 7, 5 / 7, 1 / 7)
 EVAL_PHASES = (1.0, 0.10, 0.35, 0.55, 0.75, 0.90, 0.95, 0.99)
+EVAL_PHASE_INDEX = {phase: index for index, phase in enumerate(EVAL_PHASES)}
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -43,7 +45,7 @@ def read_event_manifest(root):
 class WarehouseEventDataset(Dataset):
     """Read one original trajectory at a time. The collator computes its event."""
 
-    def __init__(self, root, source, split="train", include_world=False):
+    def __init__(self, root, source, split="train", include_world=False, use_event_cache=True):
         if source not in ("static", "multiworld") or split not in SPLITS:
             raise ValueError("use static or multiworld with train, validation or test")
         if include_world and source == "static":
@@ -80,6 +82,11 @@ class WarehouseEventDataset(Dataset):
             self.family_ids = [int(entry["family"].rsplit(":", 1)[1]) for entry in self._dynamic.entries]
         if len(self) != self.manifest[source]["split_counts"][split]:
             raise ValueError("event split count differs from its manifest")
+        self.event_cache = None
+        cache_path = self.root / CACHE_DIR
+        if (use_event_cache and source == "multiworld" and
+                (split == "train" or (split == "validation" and not include_world)) and cache_path.is_dir()):
+            self.event_cache = EventCache(cache_path, self, EVAL_PHASES)
 
     def __len__(self):
         return len(self.indices) if self._dynamic is None else len(self._dynamic)
@@ -188,10 +195,23 @@ def timed_event_features(twist, time_s, has_time, stats):
                 has_time=has_time.to(time.dtype))
 
 
+def point_twist(jac, pose, joint_derivative):
+    """TorchKin spatial twist expressed at the hand origin in the base frame."""
+    twist = (jac @ joint_derivative.unsqueeze(-1)).squeeze(-1)
+    angular = twist[:, 3:]
+    linear = twist[:, :3] + torch.linalg.cross(angular, pose[:, :3, 3])
+    return linear, angular
+
+
 class WarehouseEventCollator:
     """Decode physical states in a CPU batch and normalize for the legacy MPD prior."""
 
-    def __init__(self, dataset):
+    def __init__(self, dataset, include_tangent=False):
+        if include_tangent and dataset._dynamic is not None:
+            raise ValueError("tangent labels require the static event loader")
+        self.include_tangent = include_tangent
+        self.event_cache = getattr(dataset, "event_cache", None)
+        self.cache_training = self.event_cache is not None and dataset.split == "train"
         self.event_normalization = dataset.manifest.get("event_normalization")
         self.prior_normalization = dataset.manifest["prior_normalization"]
         self.dynamic_normalization = None if dataset._dynamic is None else dataset._dynamic.normalization
@@ -218,31 +238,46 @@ class WarehouseEventCollator:
 
     @torch.no_grad()
     def __call__(self, samples):
+        batch = collate_joint(samples)
+        phase = batch["event_phase"]
+        if self.event_cache is not None and not self.cache_training:
+            slots = [EVAL_PHASE_INDEX.get(s) for s in phase.flatten().tolist()]
+            if None not in slots:
+                indices = batch["sample_index"].numpy() * len(EVAL_PHASES) + np.asarray(slots)
+                return self.event_cache.validation_batch(indices, batch.get("has_time"))
         if self._kinematics is None:
             self._prepare()
         fk, jacobian = self._kinematics
-        batch = collate_joint(samples)
-        phase = batch["event_phase"]
         terminal = phase == 1
         p, q_start = batch["p"].double(), batch["q_start"].double()
         labels = {}
         if self._codec is None:
             full = torch.cat((q_start[:, None].expand(-1, 3, -1), p[:, :-1], p[:, -1:].expand(-1, 3, -1)), dim=1)
-            basis = JointTimingCodec.basis(phase, 21, 5)[0]
+            basis, derivative, _ = JointTimingCodec.basis(phase, 21, 5)
             q_event = (basis @ full)[:, 0]
-            pose = fk(q_event)[0]
+            if self.include_tangent:
+                jac, poses = jacobian(q_event)
+                pose = poses[0]
+                dp_ds, _ = point_twist(jac[0], pose, (derivative @ full)[:, 0])
+                norm = dp_ds.norm(dim=-1, keepdim=True)
+                # Direction is undefined at a stop. Threshold is in metres per unit phase.
+                tangent = torch.where((norm > 1e-6) & ~terminal, dp_ds / norm.clamp_min(1e-6), 0.)
+            else:
+                pose = fk(q_event)[0]
             labels["source_goal_pose"] = fk(p[:, -1])[0].float()
         else:
             codec = self._codec
-            full = codec.full_path(p, q_start * codec.q_std + codec.q_mean)
-            context = codec.prepare(full, batch["z"])
+            if self.cache_training:
+                context = self.event_cache.timing_context(batch["sample_index"].numpy())
+                full = context["p"]
+            else:
+                full = codec.full_path(p, q_start * codec.q_std + codec.q_mean)
+                context = codec.prepare(full, batch["z"])
             event = codec.evaluate(context, phase)
             q_event = event.q[:, 0]
             jac, poses = jacobian(q_event)
             pose = poses[0]
-            spatial_twist = (jac[0] @ event.dq[:, 0, :, None]).squeeze(-1)
-            angular_velocity = spatial_twist[:, 3:]
-            linear_velocity = spatial_twist[:, :3] + torch.linalg.cross(angular_velocity, pose[:, :3, 3])
+            linear_velocity, angular_velocity = point_twist(jac[0], pose, event.dq[:, 0])
             twist = torch.cat((linear_velocity, angular_velocity), dim=-1).float()
             twist = torch.where(terminal, 0.0, twist)
             source_goal = batch["source_goal"]
@@ -274,6 +309,8 @@ class WarehouseEventCollator:
             event_is_terminal=terminal,
             event_pose_mask=torch.ones(len(p), 2, dtype=torch.bool),
         )
+        if self.include_tangent:
+            spatial["event_tangent"] = tangent.float()
         result = dict(p=self._normalize(p, stats["control_points"]).float(), spatial_condition=spatial, labels=labels)
         if self._codec is not None:
             result["z"] = batch["z"]
@@ -304,16 +341,18 @@ def make_event_loader(
     terminal_probability=DEFAULT_TERMINAL_PROBABILITY,
     include_world=False,
     pin_memory=False,
+    include_tangent=False,
+    use_event_cache=True,
 ):
     """Return training-ready batches. Call loader.sampler.set_epoch(epoch) before each train epoch."""
-    dataset = WarehouseEventDataset(root, source, split, include_world=include_world)
+    dataset = WarehouseEventDataset(root, source, split, include_world=include_world, use_event_cache=use_event_cache)
     sampler = WarehouseEventSampler(dataset, seed=seed, terminal_probability=terminal_probability)
     return DataLoader(
         dataset,
         batch_size=batch_size,
         sampler=sampler,
         num_workers=num_workers,
-        collate_fn=WarehouseEventCollator(dataset),
+        collate_fn=WarehouseEventCollator(dataset, include_tangent=include_tangent),
         pin_memory=pin_memory,
         generator=torch.Generator().manual_seed(seed),
     )
