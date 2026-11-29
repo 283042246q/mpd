@@ -148,6 +148,23 @@ To branch from existing static EMA weights, add
 The new input columns start at zero, with a fresh optimizer and step counter. Use `--resume`
 with the tangent output directory and the same training settings on subsequent runs.
 
+### Train JD with the tangent prior
+
+```bash
+python -m scripts.train.train_warehouse_event_jd \
+  --dataset logs/warehouse-event-data/v2 \
+  --spatial-checkpoint logs/warehouse-event-static-tangent/last.pt \
+  --output logs/warehouse-event-jd-tangent --device cuda:0 \
+  --max-steps 800000 --checkpoint-every 5000 --validation-batches 64
+```
+
+JD detects the tangent checkpoint, freezes its EMA spatial network, and derives the prior's
+unit tangent from the existing event linear velocity condition. At terminal phase it passes
+the zero vector. This run uses its own checkpoint version and output directory. Resume it
+with the same command, replacing `--spatial-checkpoint ...` with `--resume`.
+`--validation-batches 64` limits training-time validation to the deterministic first 64
+batches; remove that option for validation over the complete phase bank.
+
 ### Monitor training in TensorBoard
 
 From the repository root in the MPD environment, run the viewer in a separate terminal.

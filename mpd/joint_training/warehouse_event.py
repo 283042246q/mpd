@@ -18,9 +18,11 @@ from mpd.timing_training.trainer import _atomic_torch_save
 STATIC_STAGES = ("static", "static_tangent")
 
 
-def model_version(stage, manifest=None):
+def model_version(stage, manifest=None, tangent_prior=False):
     if stage == "jd" and (manifest is None or manifest["version"] == TIMED_VERSION):
-        return "warehouse_event_jd_v2"
+        return "warehouse_event_jd_tangent_v2" if tangent_prior else "warehouse_event_jd_v2"
+    if stage == "jd" and tangent_prior:
+        return "warehouse_event_jd_tangent_v1"
     return "warehouse_event_" + stage + "_v1"
 
 
@@ -40,9 +42,9 @@ def dataset_identity(stage, manifest):
     return identity(contract)
 
 
-def make_model(stage, manifest, prior_path=None, restoring=False):
-    spatial = build_event_spatial(include_tangent=stage == "static_tangent")
+def make_model(stage, manifest, prior_path=None, restoring=False, tangent_prior=False):
     if stage in STATIC_STAGES:
+        spatial = build_event_spatial(include_tangent=stage == "static_tangent")
         if prior_path is not None and stage == "static_tangent":
             prior = torch.load(prior_path, map_location="cpu", weights_only=False)
             if prior.get("version") != model_version("static") or prior["dataset_identity"] != dataset_identity("static", manifest):
@@ -52,10 +54,15 @@ def make_model(stage, manifest, prior_path=None, restoring=False):
             state[key] = torch.nn.functional.pad(state[key], (0, 3))
             spatial.load_state_dict(state, strict=True)
         return spatial
+    prior = None
     if not restoring:
         prior = torch.load(prior_path, map_location="cpu", weights_only=False)
-        if prior.get("version") != model_version("static") or prior["dataset_identity"] != dataset_identity("static", manifest):
-            raise ValueError("JD requires an event-static checkpoint with matching Warehouse data and coordinates")
+        tangent_prior = prior.get("version") == model_version("static_tangent")
+        if (prior.get("version") not in (model_version("static"), model_version("static_tangent")) or
+                prior["dataset_identity"] != dataset_identity("static", manifest)):
+            raise ValueError("JD requires a matching event-static or event-static-tangent checkpoint")
+    spatial = build_event_spatial(include_tangent=tangent_prior)
+    if prior is not None:
         spatial.load_state_dict(prior["ema"], strict=True)
     denoiser = EventResidualDenoiser(spatial, manifest["prior_normalization"], timed=manifest["version"] == TIMED_VERSION)
     return FrozenResidualDiffusion(denoiser, num_diffusion_steps=100)
@@ -146,9 +153,12 @@ def train(stage, args):
         raise ValueError("empty training split")
     manifest = loader.dataset.manifest
     dataset_id = dataset_identity(stage, manifest)
-    if previous and (previous["version"] != model_version(stage, manifest) or previous["dataset_identity"] != dataset_id):
+    tangent_prior = stage == "jd" and previous is not None and previous["version"] == model_version("jd", manifest, True)
+    if previous and (previous["version"] != model_version(stage, manifest, tangent_prior) or previous["dataset_identity"] != dataset_id):
         raise ValueError("resume dataset differs from checkpoint")
-    model = make_model(stage, manifest, getattr(args, "spatial_checkpoint", None), restoring=previous is not None).to(device)
+    model = make_model(stage, manifest, getattr(args, "spatial_checkpoint", None),
+                       restoring=previous is not None, tangent_prior=tangent_prior).to(device)
+    tangent_prior = stage == "jd" and model.denoiser.prior.context_model.include_tangent
     ema = copy.deepcopy(model).eval().requires_grad_(False)
     optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=args.lr,
                                   weight_decay=.01 if stage in STATIC_STAGES else .0001)
@@ -204,7 +214,7 @@ def train(stage, args):
                 archive.parent.mkdir(exist_ok=True)
                 if archive.exists():
                     raise FileExistsError(f"checkpoint archive already exists: {archive}")
-            _atomic_torch_save(dict(version=model_version(stage, manifest), step=step, config=config,
+            _atomic_torch_save(dict(version=model_version(stage, manifest, tangent_prior), step=step, config=config,
                                     dataset_identity=dataset_id, manifest=manifest, model=model.state_dict(),
                                     ema=ema.state_dict(), optimizer=optimizer.state_dict(), rng=torch.get_rng_state(),
                                     cuda_rng=torch.cuda.get_rng_state(device) if device.type == "cuda" else None), path)

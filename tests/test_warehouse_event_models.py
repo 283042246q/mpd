@@ -24,3 +24,22 @@ def test_joint_event_order_and_frozen_spatial_prediction():
         changed[:, -2:] += 1
         torch.testing.assert_close(jd.spatial_only(p, step, changed), expected)
         assert not torch.equal(jd(p, z, step, changed)[1], timing)
+
+
+def test_tangent_prior_uses_velocity_direction_and_zero_at_terminal():
+    spatial = build_event_spatial(include_tangent=True)
+    stats = dict(control_points=dict(mean=[0.] * 7, std=[1.] * 7),
+                 qs=dict(mean=[0.] * 7, std=[1.] * 7))
+    jd = EventResidualDenoiser(spatial, stats)
+    assert jd.architecture_version == "warehouse_event_jd_tangent_v2"
+    task = torch.zeros(3, 28)
+    task[:, 19] = torch.tensor([.5, 1., .5])
+    task[0, 20:23] = torch.tensor([3., 4., 0.])
+    task[1, 20:23] = torch.tensor([3., 4., 0.])
+    p, step = torch.randn(3, 16, 7), torch.tensor([0, 10, 50])
+    fields = dict(q_start=task[:, :7], event_position=task[:, 7:10],
+                  event_rotation=task[:, 10:19], event_phase=task[:, 19:20],
+                  event_tangent=torch.tensor([[.6, .8, 0.], [0., 0., 0.], [0., 0., 0.]]))
+    with torch.no_grad():
+        expected = spatial.model(p, step, spatial.context_model(**fields))
+        torch.testing.assert_close(jd.spatial_only(p, step, task), expected)

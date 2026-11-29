@@ -49,7 +49,8 @@ class EventResidualDenoiser(FrozenResidualDenoiser):
         nn.Module.__init__(self)
         self.variant = "jd_kin"
         self.timed = timed
-        self.architecture_version = "warehouse_event_jd_v2" if timed else "warehouse_event_jd_v1"
+        suffix = "v2" if timed else "v1"
+        self.architecture_version = f"warehouse_event_jd_{'tangent_' if prior.context_model.include_tangent else ''}{suffix}"
         self.prior = prior.eval().requires_grad_(False)
         for name, key in (("q", "control_points"), ("qs", "qs")):
             for field in ("mean", "std"):
@@ -60,9 +61,17 @@ class EventResidualDenoiser(FrozenResidualDenoiser):
     def spatial_only(self, p, step, task):
         # The two baseline start encoders use different affine coordinates.
         q_start = task[:, :7] * self.q_std + self.q_mean
-        context = self.prior.context_model(q_start=(q_start - self.qs_mean) / self.qs_std,
-                                           event_position=task[:, 7:10], event_rotation=task[:, 10:19],
-                                           event_phase=task[:, 19:20])
+        fields = dict(q_start=(q_start - self.qs_mean) / self.qs_std,
+                      event_position=task[:, 7:10], event_rotation=task[:, 10:19],
+                      event_phase=task[:, 19:20])
+        if self.prior.context_model.include_tangent:
+            # Both v1 physical twist and v2 normalized twist preserve linear
+            # direction. The terminal parking twist is exactly zero.
+            velocity = task[:, 20:23]
+            speed = velocity.norm(dim=-1, keepdim=True)
+            fields["event_tangent"] = torch.where((speed > 0) & (task[:, 19:20] < 1),
+                                                  velocity / speed.clamp_min(1e-12), 0.)
+        context = self.prior.context_model(**fields)
         return self.prior.model(p, step, context)
 
 
