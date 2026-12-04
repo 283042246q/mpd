@@ -1,0 +1,396 @@
+{
+  "method": {
+    "dataset": "logs/warehouse-event-data/v2",
+    "split": "train",
+    "dataset_identity": "6a0b5ed324dbb90af476675b0faf694c09d7681132952194a9920ef8efbe2258",
+    "snapshot_identity": "350f2086175591e319d93987bde6fd31057d5079f9fbc514abdc8386c9052f34",
+    "speed_point": "ball center, [0,0,0.06] m in panda_hand",
+    "speed_band_m_s": [
+      1,
+      2
+    ],
+    "upper_speed_inclusive": false,
+    "release_phase": [
+      0.25,
+      0.85
+    ],
+    "phase_grid": "1/1024 to 1023/1024 plus 0.85",
+    "obstacle_count": "world/positions number of objects, from P21/EE refit index",
+    "obstacle_crosscheck": "all rows against world token counts; 8 original HDF5 rows per count",
+    "peak_phase": "phase of the maximum qualifying speed in the specified phase range; ties use earliest phase"
+  },
+  "populations": {
+    "train": {
+      "trajectories": 324982,
+      "families": 80191
+    },
+    "release": {
+      "trajectories": 10936,
+      "families": 8993
+    },
+    "all_interior": {
+      "trajectories": 61804,
+      "families": 37763
+    }
+  },
+  "phase_distribution": [
+    {
+      "bounds": [
+        0.25,
+        0.35
+      ],
+      "events": 160113,
+      "events_pct": 22.097383,
+      "trajectories": 4144,
+      "families": 3796,
+      "eligible_trajectories_pct": 37.893197,
+      "peak_trajectories": 3487,
+      "peak_trajectories_pct": 31.885516,
+      "points_by_obstacle": [
+        39818,
+        48113,
+        38557,
+        15882,
+        10989,
+        6754
+      ]
+    },
+    {
+      "bounds": [
+        0.35,
+        0.45
+      ],
+      "events": 112343,
+      "events_pct": 15.50459,
+      "trajectories": 2865,
+      "families": 2660,
+      "eligible_trajectories_pct": 26.197879,
+      "peak_trajectories": 1663,
+      "peak_trajectories_pct": 15.206657,
+      "points_by_obstacle": [
+        26424,
+        32682,
+        23671,
+        12923,
+        9016,
+        7627
+      ]
+    },
+    {
+      "bounds": [
+        0.45,
+        0.55
+      ],
+      "events": 84170,
+      "events_pct": 11.616401,
+      "trajectories": 2317,
+      "families": 2098,
+      "eligible_trajectories_pct": 21.186906,
+      "peak_trajectories": 967,
+      "peak_trajectories_pct": 8.842356,
+      "points_by_obstacle": [
+        20043,
+        24805,
+        17272,
+        9643,
+        7050,
+        5357
+      ]
+    },
+    {
+      "bounds": [
+        0.55,
+        0.65
+      ],
+      "events": 102166,
+      "events_pct": 14.10005,
+      "trajectories": 2080,
+      "families": 1873,
+      "eligible_trajectories_pct": 19.019751,
+      "peak_trajectories": 1016,
+      "peak_trajectories_pct": 9.290417,
+      "points_by_obstacle": [
+        20382,
+        24634,
+        22302,
+        15043,
+        10377,
+        9428
+      ]
+    },
+    {
+      "bounds": [
+        0.65,
+        0.75
+      ],
+      "events": 110903,
+      "events_pct": 15.305853,
+      "trajectories": 2119,
+      "families": 1776,
+      "eligible_trajectories_pct": 19.376372,
+      "peak_trajectories": 762,
+      "peak_trajectories_pct": 6.967813,
+      "points_by_obstacle": [
+        27796,
+        29163,
+        22422,
+        15387,
+        9095,
+        7040
+      ]
+    },
+    {
+      "bounds": [
+        0.75,
+        0.85
+      ],
+      "events": 154884,
+      "events_pct": 21.375723,
+      "trajectories": 3610,
+      "families": 2793,
+      "eligible_trajectories_pct": 33.010241,
+      "peak_trajectories": 3041,
+      "peak_trajectories_pct": 27.807242,
+      "points_by_obstacle": [
+        40372,
+        35137,
+        29820,
+        21154,
+        15985,
+        12416
+      ]
+    }
+  ],
+  "all_interior_phase_distribution": [
+    {
+      "bounds": [
+        0.0,
+        0.25
+      ],
+      "events": 1233082,
+      "events_pct": 44.765263,
+      "trajectories": 34177,
+      "families": 24231,
+      "peak_trajectories": 31456,
+      "peak_trajectories_pct": 50.896382
+    },
+    {
+      "bounds": [
+        0.25,
+        0.85
+      ],
+      "events": 724579,
+      "events_pct": 26.304795,
+      "trajectories": 10936,
+      "families": 8993,
+      "peak_trajectories": 6459,
+      "peak_trajectories_pct": 10.45078
+    },
+    {
+      "bounds": [
+        0.85,
+        1.0
+      ],
+      "events": 796890,
+      "events_pct": 28.929942,
+      "trajectories": 26600,
+      "families": 16446,
+      "peak_trajectories": 23889,
+      "peak_trajectories_pct": 38.652838
+    }
+  ],
+  "obstacle_distribution": [
+    {
+      "count": 0,
+      "train": {
+        "trajectories": 79388,
+        "families": 79388
+      },
+      "train_pct": 24.42843,
+      "release": {
+        "trajectories": 2093,
+        "families": 2093
+      },
+      "release_share_pct": 19.138625,
+      "release_pass_rate_pct": 2.636419,
+      "all_interior": {
+        "trajectories": 17168,
+        "families": 17168
+      },
+      "all_interior_share_pct": 27.778137,
+      "all_interior_pass_rate_pct": 21.625435,
+      "peak_phase_bins_release": [
+        661,
+        260,
+        153,
+        118,
+        81,
+        820
+      ],
+      "release_peak_phase_median": 0.5400390625
+    },
+    {
+      "count": 1,
+      "train": {
+        "trajectories": 65039,
+        "families": 65039
+      },
+      "train_pct": 20.013108,
+      "release": {
+        "trajectories": 2880,
+        "families": 2880
+      },
+      "release_share_pct": 26.33504,
+      "release_pass_rate_pct": 4.428112,
+      "all_interior": {
+        "trajectories": 14608,
+        "families": 14608
+      },
+      "all_interior_share_pct": 23.636011,
+      "all_interior_pass_rate_pct": 22.46037,
+      "peak_phase_bins_release": [
+        1037,
+        492,
+        319,
+        219,
+        208,
+        605
+      ],
+      "release_peak_phase_median": 0.423828125
+    },
+    {
+      "count": 2,
+      "train": {
+        "trajectories": 57250,
+        "families": 57250
+      },
+      "train_pct": 17.61636,
+      "release": {
+        "trajectories": 2513,
+        "families": 2513
+      },
+      "release_share_pct": 22.979151,
+      "release_pass_rate_pct": 4.38952,
+      "all_interior": {
+        "trajectories": 12141,
+        "families": 12141
+      },
+      "all_interior_share_pct": 19.64436,
+      "all_interior_pass_rate_pct": 21.206987,
+      "peak_phase_bins_release": [
+        921,
+        405,
+        239,
+        233,
+        166,
+        549
+      ],
+      "release_peak_phase_median": 0.423828125
+    },
+    {
+      "count": 3,
+      "train": {
+        "trajectories": 48904,
+        "families": 48904
+      },
+      "train_pct": 15.048218,
+      "release": {
+        "trajectories": 1516,
+        "families": 1516
+      },
+      "release_share_pct": 13.862473,
+      "release_pass_rate_pct": 3.099951,
+      "all_interior": {
+        "trajectories": 7821,
+        "families": 7821
+      },
+      "all_interior_share_pct": 12.654521,
+      "all_interior_pass_rate_pct": 15.992557,
+      "peak_phase_bins_release": [
+        412,
+        231,
+        107,
+        186,
+        139,
+        441
+      ],
+      "release_peak_phase_median": 0.5537109375
+    },
+    {
+      "count": 4,
+      "train": {
+        "trajectories": 40811,
+        "families": 40811
+      },
+      "train_pct": 12.557926,
+      "release": {
+        "trajectories": 1100,
+        "families": 1100
+      },
+      "release_share_pct": 10.058522,
+      "release_pass_rate_pct": 2.695352,
+      "all_interior": {
+        "trajectories": 5769,
+        "families": 5769
+      },
+      "all_interior_share_pct": 9.334347,
+      "all_interior_pass_rate_pct": 14.135895,
+      "peak_phase_bins_release": [
+        280,
+        151,
+        91,
+        130,
+        100,
+        348
+      ],
+      "release_peak_phase_median": 0.5771484375
+    },
+    {
+      "count": 5,
+      "train": {
+        "trajectories": 33590,
+        "families": 33590
+      },
+      "train_pct": 10.335957,
+      "release": {
+        "trajectories": 834,
+        "families": 834
+      },
+      "release_share_pct": 7.626189,
+      "release_pass_rate_pct": 2.482882,
+      "all_interior": {
+        "trajectories": 4297,
+        "families": 4297
+      },
+      "all_interior_share_pct": 6.952624,
+      "all_interior_pass_rate_pct": 12.792498,
+      "peak_phase_bins_release": [
+        176,
+        124,
+        58,
+        130,
+        68,
+        278
+      ],
+      "release_peak_phase_median": 0.59375
+    }
+  ],
+  "release_event_phase_quantiles": {
+    "p10_p25_p50_p75_p90": [
+      0.2900390625,
+      0.373046875,
+      0.5556640625,
+      0.72265625,
+      0.822265625
+    ]
+  },
+  "release_peak_phase_quantiles": {
+    "p10_p25_p50_p75_p90": [
+      0.2783203125,
+      0.310546875,
+      0.474609375,
+      0.8076171875,
+      0.830078125
+    ]
+  }
+}

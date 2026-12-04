@@ -1,0 +1,523 @@
+{
+  "manifest_identity": "3b6ffe4d518fef77a24b72f3d2e6fabdade7a55a4ad4b8be9714f499ca505c2c",
+  "recipe": {
+    "phases": [
+      0.025,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      0.95,
+      0.975
+    ],
+    "factors": [
+      1.25,
+      1.5,
+      2.0,
+      2.5
+    ],
+    "widths": [
+      0.08,
+      0.15,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "speed_band_m_s": [
+      1.0,
+      2.0
+    ],
+    "joint_ratio_limit": 0.9,
+    "collision_margin_m": 0.005,
+    "max_collision_dt_s": 0.01,
+    "measure_factor": 1.05,
+    "tool_offset_m": [
+      0.0,
+      0.0,
+      0.06
+    ],
+    "min_pre_time_s": 0.0,
+    "min_post_time_s": 0.0,
+    "require_original_obstacle_interaction": true,
+    "collision_device_type": "cuda"
+  },
+  "speed_bin_edges": [
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.5,
+    1.8,
+    2.0
+  ],
+  "splits": {
+    "train": {
+      "sources": 324982,
+      "families": 80191,
+      "retimed": {
+        "n": 1677340,
+        "mean": 1.2287545324365376,
+        "q50": 1.1700305145532126,
+        "in_band": 1677340,
+        "at_least_15": 187599,
+        "at_least_18": 32987,
+        "speed_bins": [
+          555398,
+          383394,
+          260406,
+          290543,
+          154612,
+          32987
+        ]
+      },
+      "original": {
+        "n": 4224766,
+        "mean": 0.35451699586121665,
+        "q50": 0.3099107891321182,
+        "in_band": 65809,
+        "at_least_15": 3548,
+        "at_least_18": 347,
+        "speed_bins": [
+          27374,
+          16412,
+          9564,
+          8947,
+          3201,
+          311
+        ]
+      },
+      "target_in_band": 15690882,
+      "original_speed_parity_max": 6.005587338542284e-08,
+      "coverage": {
+        "all": {
+          "original_families": 34839,
+          "retimed_families": 57839,
+          "new_families": 28189,
+          "union_families": 63028,
+          "retimed_track_phase_pairs": 249934,
+          "1-1.5": {
+            "originals": 34196,
+            "retimed": 57630,
+            "added": 28644
+          },
+          "1.5-1.8": {
+            "originals": 2772,
+            "retimed": 15271,
+            "added": 13876
+          },
+          "1.8-2": {
+            "originals": 288,
+            "retimed": 4545,
+            "added": 4430
+          }
+        },
+        "middle": {
+          "original_families": 4772,
+          "retimed_families": 47181,
+          "new_families": 42845,
+          "union_families": 47617,
+          "retimed_track_phase_pairs": 179360,
+          "1-1.5": {
+            "originals": 4764,
+            "retimed": 47131,
+            "added": 42833
+          },
+          "1.5-1.8": {
+            "originals": 42,
+            "retimed": 11890,
+            "added": 11858
+          },
+          "1.8-2": {
+            "originals": 3,
+            "retimed": 3747,
+            "added": 3744
+          }
+        }
+      },
+      "observation": "counts before any additional task gates",
+      "sampling_test": [
+        {
+          "baseline": {
+            "n": 80191,
+            "mean": 0.23240959644317627,
+            "q50": 0.19987750053405762,
+            "in_band": 387,
+            "at_least_15": 10,
+            "at_least_18": 0,
+            "speed_bins": [
+              205,
+              93,
+              47,
+              32,
+              10,
+              0
+            ],
+            "terminal": 24103,
+            "high_phase_counts": [
+              110,
+              158,
+              119
+            ]
+          },
+          "mixed": {
+            "n": 80191,
+            "mean": 0.31069040298461914,
+            "q50": 0.2156597077846527,
+            "in_band": 8281,
+            "at_least_15": 233,
+            "at_least_18": 29,
+            "speed_bins": [
+              3294,
+              2321,
+              1322,
+              1111,
+              204,
+              29
+            ],
+            "terminal": 24057,
+            "high_phase_counts": [
+              1682,
+              4919,
+              1680
+            ]
+          },
+          "retimed_draws": {
+            "n": 4811,
+            "mean": 1.1737993955612183,
+            "q50": 1.1327996253967285,
+            "in_band": 4811,
+            "at_least_15": 227,
+            "at_least_18": 29,
+            "speed_bins": [
+              1892,
+              1380,
+              745,
+              567,
+              198,
+              29
+            ],
+            "terminal": 0,
+            "high_phase_counts": [
+              0,
+              4811,
+              0
+            ]
+          }
+        },
+        {
+          "baseline": {
+            "n": 80191,
+            "mean": 0.23390346765518188,
+            "q50": 0.20193780958652496,
+            "in_band": 413,
+            "at_least_15": 12,
+            "at_least_18": 1,
+            "speed_bins": [
+              201,
+              96,
+              61,
+              43,
+              11,
+              1
+            ],
+            "terminal": 24065,
+            "high_phase_counts": [
+              125,
+              147,
+              141
+            ]
+          },
+          "mixed": {
+            "n": 80191,
+            "mean": 0.311918169260025,
+            "q50": 0.21675334870815277,
+            "in_band": 8317,
+            "at_least_15": 268,
+            "at_least_18": 28,
+            "speed_bins": [
+              3355,
+              2282,
+              1321,
+              1091,
+              240,
+              28
+            ],
+            "terminal": 24057,
+            "high_phase_counts": [
+              1703,
+              4910,
+              1704
+            ]
+          },
+          "retimed_draws": {
+            "n": 4811,
+            "mean": 1.175173282623291,
+            "q50": 1.1316392421722412,
+            "in_band": 4811,
+            "at_least_15": 259,
+            "at_least_18": 27,
+            "speed_bins": [
+              1907,
+              1373,
+              735,
+              537,
+              232,
+              27
+            ],
+            "terminal": 0,
+            "high_phase_counts": [
+              0,
+              4811,
+              0
+            ]
+          }
+        },
+        {
+          "baseline": {
+            "n": 80191,
+            "mean": 0.23289747536182404,
+            "q50": 0.19993340969085693,
+            "in_band": 430,
+            "at_least_15": 14,
+            "at_least_18": 2,
+            "speed_bins": [
+              194,
+              120,
+              62,
+              40,
+              12,
+              2
+            ],
+            "terminal": 24327,
+            "high_phase_counts": [
+              154,
+              140,
+              136
+            ]
+          },
+          "mixed": {
+            "n": 80191,
+            "mean": 0.31225889921188354,
+            "q50": 0.2172548472881317,
+            "in_band": 8345,
+            "at_least_15": 268,
+            "at_least_18": 48,
+            "speed_bins": [
+              3445,
+              2216,
+              1336,
+              1080,
+              220,
+              48
+            ],
+            "terminal": 24057,
+            "high_phase_counts": [
+              1731,
+              4920,
+              1694
+            ]
+          },
+          "retimed_draws": {
+            "n": 4811,
+            "mean": 1.172785997390747,
+            "q50": 1.1267338991165161,
+            "in_band": 4811,
+            "at_least_15": 257,
+            "at_least_18": 46,
+            "speed_bins": [
+              2005,
+              1291,
+              728,
+              530,
+              211,
+              46
+            ],
+            "terminal": 0,
+            "high_phase_counts": [
+              0,
+              4811,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "validation": {
+      "sources": 39362,
+      "families": 9741,
+      "retimed": {
+        "n": 202766,
+        "mean": 1.2307636338569767,
+        "q50": 1.1696335156813,
+        "in_band": 202766,
+        "at_least_15": 23349,
+        "at_least_18": 4202,
+        "speed_bins": [
+          67204,
+          46106,
+          30901,
+          35206,
+          19147,
+          4202
+        ]
+      },
+      "original": {
+        "n": 511706,
+        "mean": 0.3548271713900865,
+        "q50": 0.31064473092556,
+        "in_band": 8094,
+        "at_least_15": 418,
+        "at_least_18": 37,
+        "speed_bins": [
+          3392,
+          1991,
+          1198,
+          1101,
+          381,
+          31
+        ]
+      },
+      "target_in_band": 1898214,
+      "original_speed_parity_max": 5.957900528485993e-08,
+      "coverage": {
+        "all": {
+          "original_families": 4166,
+          "retimed_families": 7024,
+          "new_families": 3509,
+          "union_families": 7675,
+          "retimed_track_phase_pairs": 30127,
+          "1-1.5": {
+            "originals": 4092,
+            "retimed": 6996,
+            "added": 3555
+          },
+          "1.5-1.8": {
+            "originals": 333,
+            "retimed": 1817,
+            "added": 1656
+          },
+          "1.8-2": {
+            "originals": 30,
+            "retimed": 532,
+            "added": 523
+          }
+        },
+        "middle": {
+          "original_families": 563,
+          "retimed_families": 5763,
+          "new_families": 5257,
+          "union_families": 5820,
+          "retimed_track_phase_pairs": 21802,
+          "1-1.5": {
+            "originals": 563,
+            "retimed": 5761,
+            "added": 5256
+          },
+          "1.5-1.8": {
+            "originals": 4,
+            "retimed": 1434,
+            "added": 1431
+          },
+          "1.8-2": {
+            "originals": 1,
+            "retimed": 445,
+            "added": 444
+          }
+        }
+      },
+      "observation": "counts before any additional task gates"
+    },
+    "test": {
+      "sources": 40715,
+      "families": 10025,
+      "retimed": {
+        "n": 209265,
+        "mean": 1.229964206438962,
+        "q50": 1.1719009736163446,
+        "in_band": 209265,
+        "at_least_15": 23887,
+        "at_least_18": 3856,
+        "speed_bins": [
+          68677,
+          48544,
+          32128,
+          36029,
+          20031,
+          3856
+        ]
+      },
+      "original": {
+        "n": 529295,
+        "mean": 0.3548390265517779,
+        "q50": 0.31014353036880493,
+        "in_band": 8250,
+        "at_least_15": 443,
+        "at_least_18": 37,
+        "speed_bins": [
+          3363,
+          2088,
+          1225,
+          1136,
+          406,
+          32
+        ]
+      },
+      "target_in_band": 1967274,
+      "original_speed_parity_max": 5.95469122899317e-08,
+      "coverage": {
+        "all": {
+          "original_families": 4299,
+          "retimed_families": 7199,
+          "new_families": 3528,
+          "union_families": 7827,
+          "retimed_track_phase_pairs": 31226,
+          "1-1.5": {
+            "originals": 4221,
+            "retimed": 7175,
+            "added": 3579
+          },
+          "1.5-1.8": {
+            "originals": 345,
+            "retimed": 1942,
+            "added": 1781
+          },
+          "1.8-2": {
+            "originals": 32,
+            "retimed": 568,
+            "added": 554
+          }
+        },
+        "middle": {
+          "original_families": 582,
+          "retimed_families": 5868,
+          "new_families": 5342,
+          "union_families": 5924,
+          "retimed_track_phase_pairs": 22459,
+          "1-1.5": {
+            "originals": 579,
+            "retimed": 5865,
+            "added": 5344
+          },
+          "1.5-1.8": {
+            "originals": 7,
+            "retimed": 1533,
+            "added": 1529
+          },
+          "1.8-2": {
+            "originals": 0,
+            "retimed": 474,
+            "added": 474
+          }
+        }
+      },
+      "observation": "counts before any additional task gates"
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "source_snapshot_identity": "350f2086175591e319d93987bde6fd31057d5079f9fbc514abdc8386c9052f34",
+  "retiming_manifest_identity": "3b6ffe4d518fef77a24b72f3d2e6fabdade7a55a4ad4b8be9714f499ca505c2c",
+  "splits": {
+    "train": {
+      "source_paths": 324982,
+      "source_families": 80191,
+      "source_worlds_per_family_p10_p50_p90_p99_max": [
+        3.0,
+        4.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "accepted_paths": 120200,
+      "accepted_families": 57839,
+      "variants": 1677340,
+      "accepted_variants_per_accepted_family_p10_p50_p90_p99_max": [
+        5.0,
+        18.0,
+        69.0,
+        164.0,
+        414.0
+      ],
+      "accepted_paths_per_accepted_family_p10_p50_p90_p99_max": [
+        1.0,
+        2.0,
+        4.0,
+        5.0,
+        6.0
+      ],
+      "distinct_phases_per_accepted_family_p10_p50_p90_p99_max": [
+        1.0,
+        3.0,
+        6.0,
+        9.0,
+        12.0
+      ],
+      "top_10pct_accepted_families_variant_share": 0.3775585152682223,
+      "accepted_paths_by_obstacles": {
+        "0": 32652,
+        "1": 21879,
+        "2": 20110,
+        "3": 17587,
+        "4": 15169,
+        "5": 12803
+      },
+      "variants_by_obstacles": {
+        "0": 570102,
+        "1": 329436,
+        "2": 271338,
+        "3": 204203,
+        "4": 167737,
+        "5": 134524
+      }
+    },
+    "validation": {
+      "source_paths": 39362,
+      "source_families": 9741,
+      "source_worlds_per_family_p10_p50_p90_p99_max": [
+        3.0,
+        4.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "accepted_paths": 14593,
+      "accepted_families": 7024,
+      "variants": 202766,
+      "accepted_variants_per_accepted_family_p10_p50_p90_p99_max": [
+        5.0,
+        17.5,
+        67.0,
+        171.76999999999953,
+        367.0
+      ],
+      "accepted_paths_per_accepted_family_p10_p50_p90_p99_max": [
+        1.0,
+        2.0,
+        4.0,
+        5.0,
+        6.0
+      ],
+      "distinct_phases_per_accepted_family_p10_p50_p90_p99_max": [
+        1.0,
+        3.0,
+        6.0,
+        8.0,
+        11.0
+      ],
+      "top_10pct_accepted_families_variant_share": 0.38084294211061026,
+      "accepted_paths_by_obstacles": {
+        "0": 4003,
+        "1": 2625,
+        "2": 2471,
+        "3": 2119,
+        "4": 1808,
+        "5": 1567
+      },
+      "variants_by_obstacles": {
+        "0": 68464,
+        "1": 40465,
+        "2": 33689,
+        "3": 24513,
+        "4": 19466,
+        "5": 16169
+      }
+    },
+    "test": {
+      "source_paths": 40715,
+      "source_families": 10025,
+      "source_worlds_per_family_p10_p50_p90_p99_max": [
+        3.0,
+        4.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "accepted_paths": 14969,
+      "accepted_families": 7199,
+      "variants": 209265,
+      "accepted_variants_per_accepted_family_p10_p50_p90_p99_max": [
+        5.0,
+        17.0,
+        68.0,
+        168.01999999999953,
+        321.0
+      ],
+      "accepted_paths_per_accepted_family_p10_p50_p90_p99_max": [
+        1.0,
+        2.0,
+        4.0,
+        5.0,
+        6.0
+      ],
+      "distinct_phases_per_accepted_family_p10_p50_p90_p99_max": [
+        1.0,
+        3.0,
+        6.0,
+        9.0,
+        11.0
+      ],
+      "top_10pct_accepted_families_variant_share": 0.37925596731417105,
+      "accepted_paths_by_obstacles": {
+        "0": 4076,
+        "1": 2721,
+        "2": 2492,
+        "3": 2231,
+        "4": 1863,
+        "5": 1586
+      },
+      "variants_by_obstacles": {
+        "0": 71074,
+        "1": 40578,
+        "2": 33363,
+        "3": 26830,
+        "4": 20907,
+        "5": 16513
+      }
+    }
+  },
+  "pairwise_intersection": {
+    "train__validation": {
+      "original_original": 0,
+      "retimed_retimed": 0,
+      "original_retimed": 0,
+      "retimed_original": 0
+    },
+    "train__test": {
+      "original_original": 0,
+      "retimed_retimed": 0,
+      "original_retimed": 0,
+      "retimed_original": 0
+    },
+    "validation__test": {
+      "original_original": 0,
+      "retimed_retimed": 0,
+      "original_retimed": 0,
+      "retimed_original": 0
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import torch
 
-from mpd.models.diffusion_models.warehouse_event import build_event_spatial, EventResidualDenoiser, joint_event_task
+from mpd.models.diffusion_models.warehouse_event import (
+    EventResidualDenoiser, build_event_spatial, joint_event_task, select_event_task,
+)
 
 
 def test_joint_event_order_and_frozen_spatial_prediction():
@@ -43,3 +45,20 @@ def test_tangent_prior_uses_velocity_direction_and_zero_at_terminal():
     with torch.no_grad():
         expected = spatial.model(p, step, spatial.context_model(**fields))
         torch.testing.assert_close(jd.spatial_only(p, step, task), expected)
+
+
+def test_linear_context_matches_offline_and_online_layouts():
+    spatial = build_event_spatial(include_tangent=True)
+    stats = {key: dict(mean=[0.] * 7, std=[1.] * 7) for key in ("control_points", "qs")}
+    jd = EventResidualDenoiser(spatial, stats, context="linear")
+    full = torch.randn(2, 28)
+    q, position, rotation, phase, twist, time, mask = full.split([7, 3, 9, 1, 6, 1, 1], dim=-1)
+    condition = dict(q_start=q, event_position=position, event_rotation=rotation,
+                     event_phase=phase, event_twist=twist)
+    linear = joint_event_task(condition, context="linear")
+    updated = dict(condition, event_twist=torch.cat((twist[:, :3], torch.randn_like(twist[:, 3:])), dim=-1),
+                   event_time=time, has_time=mask)
+    torch.testing.assert_close(linear, joint_event_task(updated, context="linear"))
+    torch.testing.assert_close(linear, select_event_task(full, "linear"))
+    assert jd.task[0].in_features == 23
+    assert jd.architecture_version == "warehouse_event_jd_tangent_v2_linear"

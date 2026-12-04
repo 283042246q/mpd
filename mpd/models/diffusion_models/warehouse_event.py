@@ -36,26 +36,41 @@ def build_event_spatial(include_tangent=False):
     return model
 
 
-def joint_event_task(condition, *, timed=True):
+def event_context_version(version, context):
+    if context not in ("full", "linear"):
+        raise ValueError(f"unknown JD context: {context}")
+    return version + "_linear" if context == "linear" else version
+
+
+def select_event_task(full_task, context):
+    return full_task[..., :23] if context == "linear" else full_task
+
+
+def joint_event_task(condition, *, timed=True, context="full"):
     """Pack q0, position, row-major rotation, spline phase and base-frame TCP twist."""
     keys = ("q_start", "event_position", "event_rotation", "event_phase", "event_twist")
+    if context == "linear":
+        return torch.cat([condition[k] for k in keys[:-1]] + [condition["event_twist"][..., :3]], dim=-1)
     if timed:
         keys += ("event_time", "has_time")
     return torch.cat([condition[k] for k in keys], dim=-1)
 
 
 class EventResidualDenoiser(FrozenResidualDenoiser):
-    def __init__(self, prior, normalization, *, timed=True):
+    def __init__(self, prior, normalization, *, timed=True, context="full"):
         nn.Module.__init__(self)
         self.variant = "jd_kin"
         self.timed = timed
+        self.event_context = context
         suffix = "v2" if timed else "v1"
-        self.architecture_version = f"warehouse_event_jd_{'tangent_' if prior.context_model.include_tangent else ''}{suffix}"
+        base_version = f"warehouse_event_jd_{'tangent_' if prior.context_model.include_tangent else ''}{suffix}"
+        self.architecture_version = event_context_version(base_version, context)
         self.prior = prior.eval().requires_grad_(False)
         for name, key in (("q", "control_points"), ("qs", "qs")):
             for field in ("mean", "std"):
                 self.register_buffer(name + "_" + field, torch.tensor(normalization[key][field], dtype=torch.float32))
-        self._init_networks(28 if timed else 26, width=128, layers=3, attention_heads=4, world_width=128, timing_output_dropout=0.)
+        task_dim = 23 if context == "linear" else (28 if timed else 26)
+        self._init_networks(task_dim, width=128, layers=3, attention_heads=4, world_width=128, timing_output_dropout=0.)
 
     @torch.no_grad()
     def spatial_only(self, p, step, task):
@@ -75,5 +90,6 @@ class EventResidualDenoiser(FrozenResidualDenoiser):
         return self.prior.model(p, step, context)
 
 
-def build_event_jd(prior, normalization, *, timed=True):
-    return FrozenResidualDiffusion(EventResidualDenoiser(prior, normalization, timed=timed), num_diffusion_steps=100)
+def build_event_jd(prior, normalization, *, timed=True, context="full"):
+    denoiser = EventResidualDenoiser(prior, normalization, timed=timed, context=context)
+    return FrozenResidualDiffusion(denoiser, num_diffusion_steps=100)

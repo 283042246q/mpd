@@ -8,25 +8,30 @@ from pathlib import Path
 
 import torch
 
-from mpd.datasets.warehouse_event_dataset import DEFAULT_TERMINAL_PROBABILITY, TIMED_VERSION, VERSION, make_event_loader
+from mpd.datasets.warehouse_event_bank import make_event_bank_loader
+from mpd.datasets.warehouse_event_dataset import (
+    DEFAULT_TERMINAL_PROBABILITY, TIMED_VERSION, VERSION, make_event_loader, read_event_manifest,
+)
 from mpd.datasets.warehouse_joint_dataset import identity
 from mpd.models.diffusion_models.jointdual_residual import FrozenResidualDiffusion
-from mpd.models.diffusion_models.warehouse_event import build_event_spatial, EventResidualDenoiser, joint_event_task
+from mpd.models.diffusion_models.warehouse_event import (
+    EventResidualDenoiser, build_event_spatial, event_context_version, joint_event_task, select_event_task,
+)
 from mpd.timing_training.trainer import _atomic_torch_save
 
 
 STATIC_STAGES = ("static", "static_tangent")
 
 
-def model_version(stage, manifest=None, tangent_prior=False):
-    if stage == "jd" and (manifest is None or manifest["version"] == TIMED_VERSION):
-        return "warehouse_event_jd_tangent_v2" if tangent_prior else "warehouse_event_jd_v2"
-    if stage == "jd" and tangent_prior:
-        return "warehouse_event_jd_tangent_v1"
+def model_version(stage, manifest=None, tangent_prior=False, context="full"):
+    if stage == "jd":
+        suffix = "v2" if manifest is None or manifest["version"] == TIMED_VERSION else "v1"
+        base = f"warehouse_event_jd_{'tangent_' if tangent_prior else ''}{suffix}"
+        return event_context_version(base, context)
     return "warehouse_event_" + stage + "_v1"
 
 
-def dataset_identity(stage, manifest):
+def dataset_identity(stage, manifest, event_bank=None):
     # Paths in the provenance manifest can change when the same data is moved.
     contract = {k: manifest[k] for k in ("version", "frame", "reference_link", "robot_hashes",
                                          "layout", "prior_normalization")}
@@ -39,10 +44,12 @@ def dataset_identity(stage, manifest):
             contract.update(event_normalization=manifest["event_normalization"], time_fraction=manifest["time_fraction"])
         contract["snapshot_identity"] = manifest["multiworld"]["snapshot_identity"]
         contract["z_normalization"] = manifest["z_normalization"]
+        if event_bank is not None:
+            contract["event_bank"] = event_bank
     return identity(contract)
 
 
-def make_model(stage, manifest, prior_path=None, restoring=False, tangent_prior=False):
+def make_model(stage, manifest, prior_path=None, restoring=False, tangent_prior=False, context="full"):
     if stage in STATIC_STAGES:
         spatial = build_event_spatial(include_tangent=stage == "static_tangent")
         if prior_path is not None and stage == "static_tangent":
@@ -64,7 +71,8 @@ def make_model(stage, manifest, prior_path=None, restoring=False, tangent_prior=
     spatial = build_event_spatial(include_tangent=tangent_prior)
     if prior is not None:
         spatial.load_state_dict(prior["ema"], strict=True)
-    denoiser = EventResidualDenoiser(spatial, manifest["prior_normalization"], timed=manifest["version"] == TIMED_VERSION)
+    denoiser = EventResidualDenoiser(spatial, manifest["prior_normalization"],
+                                     timed=manifest["version"] == TIMED_VERSION, context=context)
     return FrozenResidualDiffusion(denoiser, num_diffusion_steps=100)
 
 
@@ -81,7 +89,10 @@ def batch_loss(stage, model, batch, device, warmup=False, tangent_dropout=0.):
             context["event_tangent"] = direction
         loss, _ = model.loss(p, context, {})
         return loss, {"p": loss.detach()}
-    task = joint_event_task(batch["joint_condition"], timed=model.denoiser.timed).to(device)
+    context = model.denoiser.event_context
+    task = (select_event_task(batch["task"], context) if "task" in batch
+            else joint_event_task(batch["joint_condition"], timed=model.denoiser.timed, context=context))
+    task = task.to(device)
     return model.training_loss(dict(p=p, z=batch["z"].to(device), task=task), loss_weight_p=0. if warmup else 1.)
 
 
@@ -136,7 +147,11 @@ def train(stage, args):
     config = {key: val for key, val in vars(args).items() if key not in
               ("resume", "max_steps", "output", "device", "dataset", "spatial_checkpoint",
                "num_workers", "validation_batches", "validate_every", "checkpoint_every", "archive_checkpoints",
-               "log_every", "no_event_cache")}
+               "log_every", "no_event_cache", "event_bank", "jd_context")}
+    event_bank = getattr(args, "event_bank", None)
+    context = getattr(args, "jd_context", "full")
+    if context != "full":
+        config["jd_context"] = context
     previous = None
     if args.resume:
         previous = torch.load(path, map_location="cpu", weights_only=False)
@@ -148,16 +163,25 @@ def train(stage, args):
     options = dict(batch_size=args.batch_size, num_workers=args.num_workers, seed=args.seed,
                    terminal_probability=args.terminal_probability, pin_memory=device.type == "cuda",
                    include_tangent=stage == "static_tangent", use_event_cache=not getattr(args, "no_event_cache", False))
-    loader = make_event_loader(args.dataset, source, **options)
+    if event_bank is not None:
+        source_manifest = read_event_manifest(args.dataset)
+        loader = make_event_bank_loader(event_bank, source_manifest, batch_size=args.batch_size,
+                                        num_workers=args.num_workers, seed=args.seed,
+                                        pin_memory=device.type == "cuda")
+    else:
+        loader = make_event_loader(args.dataset, source, **options)
     if not len(loader):
         raise ValueError("empty training split")
     manifest = loader.dataset.manifest
-    dataset_id = dataset_identity(stage, manifest)
-    tangent_prior = stage == "jd" and previous is not None and previous["version"] == model_version("jd", manifest, True)
-    if previous and (previous["version"] != model_version(stage, manifest, tangent_prior) or previous["dataset_identity"] != dataset_id):
+    bank_id = loader.dataset.identity if event_bank is not None else None
+    dataset_id = dataset_identity(stage, manifest, bank_id)
+    tangent_prior = (stage == "jd" and previous is not None
+                     and previous["version"] == model_version("jd", manifest, True, context))
+    if previous and (previous["version"] != model_version(stage, manifest, tangent_prior, context)
+                     or previous["dataset_identity"] != dataset_id):
         raise ValueError("resume dataset differs from checkpoint")
     model = make_model(stage, manifest, getattr(args, "spatial_checkpoint", None),
-                       restoring=previous is not None, tangent_prior=tangent_prior).to(device)
+                       restoring=previous is not None, tangent_prior=tangent_prior, context=context).to(device)
     tangent_prior = stage == "jd" and model.denoiser.prior.context_model.include_tangent
     ema = copy.deepcopy(model).eval().requires_grad_(False)
     optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=args.lr,
@@ -174,11 +198,17 @@ def train(stage, args):
         del previous
     if args.max_steps <= start:
         raise ValueError("max-steps must exceed checkpoint step")
+    if args.resume and args.archive_checkpoints:
+        archive = args.output / "old" / f"{start}step.pt"
+        archive.parent.mkdir(exist_ok=True)
+        if not archive.exists():
+            # Recover the archive if the previous run stopped just after saving last.pt.
+            os.link(path, archive)
     validation = make_event_loader(args.dataset, source, "validation", **options)
     if stage == "jd":
-        cache_status = ", ".join(f"{name}={'cache' if data.event_cache else 'online'}"
-                                 for name, data in (("train", loader.dataset), ("validation", validation.dataset)))
-        print(f"Multiworld events: {cache_status}", flush=True)
+        train_mode = "offline bank" if bank_id is not None else ("cache" if loader.dataset.event_cache else "online")
+        val_mode = "cache" if validation.dataset.event_cache else "online"
+        print(f"Multiworld events: train={train_mode}, validation={val_mode}, context={context}", flush=True)
     batches = epoch_batches(loader, start * args.accumulate_steps)
     for step in range(start + 1, args.max_steps + 1):
         model.train()
@@ -214,7 +244,8 @@ def train(stage, args):
                 archive.parent.mkdir(exist_ok=True)
                 if archive.exists():
                     raise FileExistsError(f"checkpoint archive already exists: {archive}")
-            _atomic_torch_save(dict(version=model_version(stage, manifest, tangent_prior), step=step, config=config,
+            _atomic_torch_save(dict(version=model_version(stage, manifest, tangent_prior, context), step=step, config=config,
+                                    **({"event_bank_identity": bank_id} if bank_id is not None else {}),
                                     dataset_identity=dataset_id, manifest=manifest, model=model.state_dict(),
                                     ema=ema.state_dict(), optimizer=optimizer.state_dict(), rng=torch.get_rng_state(),
                                     cuda_rng=torch.cuda.get_rng_state(device) if device.type == "cuda" else None), path)
@@ -236,7 +267,8 @@ def main(stage):
     parser.add_argument("--lr", type=float, default=.0003 if static else .0001)
     parser.add_argument("--seed", type=int, default=0 if static else 1726484688)
     parser.add_argument("--num-workers", type=int, default=0)
-    parser.add_argument("--terminal-probability", type=float, default=DEFAULT_TERMINAL_PROBABILITY)
+    parser.add_argument("--terminal-probability", type=float, default=DEFAULT_TERMINAL_PROBABILITY,
+                        help="terminal fraction for the online sampler")
     parser.add_argument("--log-every", type=int, default=100)
     parser.add_argument("--validate-every", type=int, default=25000 if static else 1000)
     parser.add_argument("--validation-batches", type=int, help="limit the deterministic validation phase-bank pass")
@@ -248,6 +280,9 @@ def main(stage):
         parser.add_argument("--spatial-checkpoint", type=Path, help="initialize from baseline static EMA, starting at step zero")
         parser.add_argument("--tangent-dropout", type=float, default=0., help="probability of hiding direction during training")
     if not static:
+        parser.add_argument("--event-bank", type=Path, help="read a frozen offline event bank for training")
+        parser.add_argument("--jd-context", choices=("full", "linear"), default="full",
+                            help="linear drops event time, its mask and angular velocity")
         parser.add_argument("--no-event-cache", action="store_true", help="compute all event labels online")
         parser.add_argument("--spatial-checkpoint", type=Path, help="trained event-static checkpoint (EMA weights)")
         parser.add_argument("--timing-warmup-steps", type=int, default=1000)

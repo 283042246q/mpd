@@ -1,0 +1,2722 @@
+{
+  "dataset_id": "6a0b5ed324dbb90af476675b0faf694c09d7681132952194a9920ef8efbe2258",
+  "phase_grid_size": 256,
+  "parity_max_abs": [
+    5.68487967811393e-08,
+    5.188213281215326e-08
+  ],
+  "splits": {
+    "train": {
+      "trajectories": 324982,
+      "families": 80191,
+      "worlds_per_family_p10_p50_p90": [
+        3.0,
+        4.0,
+        6.0
+      ],
+      "interior": {
+        "hand": {
+          "sampled_phases": 256,
+          "phase_lo": 0.00390625,
+          "phase_hi": 0.99609375,
+          "n_cells": 83195392,
+          "mean": 0.32241170094733357,
+          "1\u20132": {
+            "cells": 484080,
+            "cell_pct": 0.58186,
+            "worlds": 49715,
+            "world_pct": 15.29777,
+            "families": 31969,
+            "family_pct": 39.86607,
+            "multi_world_families": 11968,
+            "three_world_families": 4295,
+            "five_world_families": 249,
+            "all_worlds_families": 1500,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              8.0,
+              17.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 14.93968,
+            "contiguous_windows": 58867
+          },
+          "1\u20131.2": {
+            "cells": 371468,
+            "cell_pct": 0.4465,
+            "worlds": 49715,
+            "world_pct": 15.29777,
+            "families": 31969,
+            "family_pct": 39.86607,
+            "multi_world_families": 11968,
+            "three_world_families": 4295,
+            "five_world_families": 249,
+            "all_worlds_families": 1500,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              13.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 14.58537,
+            "contiguous_windows": 76331
+          },
+          "1.1\u20131.3": {
+            "cells": 181864,
+            "cell_pct": 0.2186,
+            "worlds": 29351,
+            "world_pct": 9.03158,
+            "families": 20754,
+            "family_pct": 25.88071,
+            "multi_world_families": 6124,
+            "three_world_families": 1897,
+            "five_world_families": 88,
+            "all_worlds_families": 744,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              5.0,
+              10.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 16.57062,
+            "contiguous_windows": 41744
+          },
+          "1.2\u20131.5": {
+            "cells": 102032,
+            "cell_pct": 0.12264,
+            "worlds": 16407,
+            "world_pct": 5.04859,
+            "families": 12437,
+            "family_pct": 15.50922,
+            "multi_world_families": 2950,
+            "three_world_families": 806,
+            "five_world_families": 32,
+            "all_worlds_families": 370,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              9.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 21.3139,
+            "contiguous_windows": 19615
+          },
+          "1.5\u20131.8": {
+            "cells": 10102,
+            "cell_pct": 0.01214,
+            "worlds": 2119,
+            "world_pct": 0.65204,
+            "families": 1839,
+            "family_pct": 2.29327,
+            "multi_world_families": 240,
+            "three_world_families": 34,
+            "five_world_families": 1,
+            "all_worlds_families": 37,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              5.0,
+              8.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 65.63057,
+            "contiguous_windows": 2265
+          },
+          "1.8\u20132": {
+            "cells": 478,
+            "cell_pct": 0.00057,
+            "worlds": 134,
+            "world_pct": 0.04123,
+            "families": 129,
+            "family_pct": 0.16087,
+            "multi_world_families": 5,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 3,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              4.0,
+              5.7
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 141
+          },
+          "2\u2013inf": {
+            "cells": 14,
+            "cell_pct": 2e-05,
+            "worlds": 7,
+            "world_pct": 0.00215,
+            "families": 7,
+            "family_pct": 0.00873,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              1.0,
+              2.0,
+              3.4
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 7
+          }
+        },
+        "ball": {
+          "sampled_phases": 256,
+          "phase_lo": 0.00390625,
+          "phase_hi": 0.99609375,
+          "n_cells": 83195392,
+          "mean": 0.3361075117336375,
+          "1\u20132": {
+            "cells": 689734,
+            "cell_pct": 0.82905,
+            "worlds": 61616,
+            "world_pct": 18.95982,
+            "families": 37681,
+            "family_pct": 46.98906,
+            "multi_world_families": 15765,
+            "three_world_families": 5951,
+            "five_world_families": 364,
+            "all_worlds_families": 2084,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              8.0,
+              21.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 15.35404,
+            "contiguous_windows": 76205
+          },
+          "1\u20131.2": {
+            "cells": 514857,
+            "cell_pct": 0.61885,
+            "worlds": 61616,
+            "world_pct": 18.95982,
+            "families": 37681,
+            "family_pct": 46.98906,
+            "multi_world_families": 15765,
+            "three_world_families": 5951,
+            "five_world_families": 364,
+            "all_worlds_families": 2084,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              15.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 15.30114,
+            "contiguous_windows": 101123
+          },
+          "1.1\u20131.3": {
+            "cells": 262283,
+            "cell_pct": 0.31526,
+            "worlds": 38395,
+            "world_pct": 11.8145,
+            "families": 26102,
+            "family_pct": 32.54979,
+            "multi_world_families": 8557,
+            "three_world_families": 2827,
+            "five_world_families": 145,
+            "all_worlds_families": 1057,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              5.0,
+              12.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 16.7243,
+            "contiguous_windows": 58193
+          },
+          "1.2\u20131.5": {
+            "cells": 154665,
+            "cell_pct": 0.18591,
+            "worlds": 22752,
+            "world_pct": 7.001,
+            "families": 16716,
+            "family_pct": 20.84523,
+            "multi_world_families": 4398,
+            "three_world_families": 1274,
+            "five_world_families": 54,
+            "all_worlds_families": 543,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              10.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 19.32305,
+            "contiguous_windows": 28773
+          },
+          "1.5\u20131.8": {
+            "cells": 18784,
+            "cell_pct": 0.02258,
+            "worlds": 3717,
+            "world_pct": 1.14376,
+            "families": 3152,
+            "family_pct": 3.93062,
+            "multi_world_families": 455,
+            "three_world_families": 91,
+            "five_world_families": 3,
+            "all_worlds_families": 66,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              5.0,
+              8.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 46.41184,
+            "contiguous_windows": 4141
+          },
+          "1.8\u20132": {
+            "cells": 1428,
+            "cell_pct": 0.00172,
+            "worlds": 369,
+            "world_pct": 0.11354,
+            "families": 339,
+            "family_pct": 0.42274,
+            "multi_world_families": 26,
+            "three_world_families": 4,
+            "five_world_families": 0,
+            "all_worlds_families": 6,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              4.0,
+              6.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 411
+          },
+          "2\u2013inf": {
+            "cells": 129,
+            "cell_pct": 0.00016,
+            "worlds": 41,
+            "world_pct": 0.01262,
+            "families": 39,
+            "family_pct": 0.04863,
+            "multi_world_families": 2,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 1,
+            "cells_per_eligible_world_p10_p50_p90": [
+              1.0,
+              3.0,
+              5.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 41
+          }
+        }
+      },
+      "release": {
+        "hand": {
+          "sampled_phases": 155,
+          "phase_lo": 0.25,
+          "phase_hi": 0.85,
+          "n_cells": 50372210,
+          "mean": 0.3189510912211062,
+          "1\u20132": {
+            "cells": 100936,
+            "cell_pct": 0.20038,
+            "worlds": 6959,
+            "world_pct": 2.14135,
+            "families": 6025,
+            "family_pct": 7.51331,
+            "multi_world_families": 761,
+            "three_world_families": 144,
+            "five_world_families": 1,
+            "all_worlds_families": 106,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              31.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 43.72672,
+            "contiguous_windows": 8171
+          },
+          "1\u20131.2": {
+            "cells": 90797,
+            "cell_pct": 0.18025,
+            "worlds": 6959,
+            "world_pct": 2.14135,
+            "families": 6025,
+            "family_pct": 7.51331,
+            "multi_world_families": 761,
+            "three_world_families": 144,
+            "five_world_families": 1,
+            "all_worlds_families": 106,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              26.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 42.55978,
+            "contiguous_windows": 9101
+          },
+          "1.1\u20131.3": {
+            "cells": 30318,
+            "cell_pct": 0.06019,
+            "worlds": 2758,
+            "world_pct": 0.84866,
+            "families": 2528,
+            "family_pct": 3.15247,
+            "multi_world_families": 200,
+            "three_world_families": 25,
+            "five_world_families": 0,
+            "all_worlds_families": 30,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              9.0,
+              21.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 61.40906,
+            "contiguous_windows": 3412
+          },
+          "1.2\u20131.5": {
+            "cells": 9775,
+            "cell_pct": 0.01941,
+            "worlds": 936,
+            "world_pct": 0.28802,
+            "families": 893,
+            "family_pct": 1.11359,
+            "multi_world_families": 39,
+            "three_world_families": 4,
+            "five_world_families": 0,
+            "all_worlds_families": 5,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              8.0,
+              21.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 97.90281,
+            "contiguous_windows": 1053
+          },
+          "1.5\u20131.8": {
+            "cells": 351,
+            "cell_pct": 0.0007,
+            "worlds": 36,
+            "world_pct": 0.01108,
+            "families": 36,
+            "family_pct": 0.04489,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.5,
+              8.0,
+              19.5
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 38
+          },
+          "1.8\u20132": {
+            "cells": 13,
+            "cell_pct": 3e-05,
+            "worlds": 2,
+            "world_pct": 0.00062,
+            "families": 2,
+            "family_pct": 0.00249,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.7,
+              6.5,
+              9.3
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 2
+          },
+          "2\u2013inf": {
+            "cells": 0,
+            "cell_pct": 0.0,
+            "worlds": 0,
+            "world_pct": 0.0,
+            "families": 0,
+            "family_pct": 0.0,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [],
+            "worlds_per_eligible_family_p10_p50_p90": [],
+            "cells_in_top_1pct_of_all_families_pct": null,
+            "contiguous_windows": 0
+          },
+          "max_per_world_p50_p90_p95_p99_p999_max": [
+            0.513612,
+            0.804854,
+            0.8986,
+            1.082867,
+            1.29294,
+            1.905605
+          ],
+          "grid_convergence": {
+            "64": {
+              "1\u20132": 5872,
+              "1\u20131.2": 5868,
+              "1.1\u20131.3": 2435,
+              "1.2\u20131.5": 855,
+              "1.5\u20131.8": 34,
+              "1.8\u20132": 1,
+              "2\u2013inf": 0
+            },
+            "128": {
+              "1\u20132": 5991,
+              "1\u20131.2": 5991,
+              "1.1\u20131.3": 2500,
+              "1.2\u20131.5": 886,
+              "1.5\u20131.8": 35,
+              "1.8\u20132": 2,
+              "2\u2013inf": 0
+            },
+            "256": {
+              "1\u20132": 6025,
+              "1\u20131.2": 6025,
+              "1.1\u20131.3": 2528,
+              "1.2\u20131.5": 893,
+              "1.5\u20131.8": 36,
+              "1.8\u20132": 2,
+              "2\u2013inf": 0
+            }
+          }
+        },
+        "ball": {
+          "sampled_phases": 155,
+          "phase_lo": 0.25,
+          "phase_hi": 0.85,
+          "n_cells": 50372210,
+          "mean": 0.3326794211297058,
+          "1\u20132": {
+            "cells": 182340,
+            "cell_pct": 0.36199,
+            "worlds": 10910,
+            "world_pct": 3.35711,
+            "families": 8972,
+            "family_pct": 11.18829,
+            "multi_world_families": 1492,
+            "three_world_families": 368,
+            "five_world_families": 7,
+            "all_worlds_families": 231,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              11.0,
+              37.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 38.53515,
+            "contiguous_windows": 13266
+          },
+          "1\u20131.2": {
+            "cells": 158571,
+            "cell_pct": 0.3148,
+            "worlds": 10910,
+            "world_pct": 3.35711,
+            "families": 8972,
+            "family_pct": 11.18829,
+            "multi_world_families": 1492,
+            "three_world_families": 368,
+            "five_world_families": 7,
+            "all_worlds_families": 231,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              30.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 37.68154,
+            "contiguous_windows": 15250
+          },
+          "1.1\u20131.3": {
+            "cells": 60649,
+            "cell_pct": 0.1204,
+            "worlds": 4841,
+            "world_pct": 1.48962,
+            "families": 4267,
+            "family_pct": 5.32105,
+            "multi_world_families": 468,
+            "three_world_families": 89,
+            "five_world_families": 0,
+            "all_worlds_families": 65,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              9.0,
+              25.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 50.23661,
+            "contiguous_windows": 6406
+          },
+          "1.2\u20131.5": {
+            "cells": 22792,
+            "cell_pct": 0.04525,
+            "worlds": 1980,
+            "world_pct": 0.60926,
+            "families": 1823,
+            "family_pct": 2.27332,
+            "multi_world_families": 135,
+            "three_world_families": 18,
+            "five_world_families": 0,
+            "all_worlds_families": 23,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              9.0,
+              23.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 73.63549,
+            "contiguous_windows": 2322
+          },
+          "1.5\u20131.8": {
+            "cells": 898,
+            "cell_pct": 0.00178,
+            "worlds": 97,
+            "world_pct": 0.02985,
+            "families": 96,
+            "family_pct": 0.11971,
+            "multi_world_families": 1,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.6,
+              8.0,
+              16.4
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 108
+          },
+          "1.8\u20132": {
+            "cells": 79,
+            "cell_pct": 0.00016,
+            "worlds": 9,
+            "world_pct": 0.00277,
+            "families": 9,
+            "family_pct": 0.01122,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.8,
+              9.0,
+              13.2
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 9
+          },
+          "2\u2013inf": {
+            "cells": 0,
+            "cell_pct": 0.0,
+            "worlds": 0,
+            "world_pct": 0.0,
+            "families": 0,
+            "family_pct": 0.0,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [],
+            "worlds_per_eligible_family_p10_p50_p90": [],
+            "cells_in_top_1pct_of_all_families_pct": null,
+            "contiguous_windows": 0
+          },
+          "max_per_world_p50_p90_p95_p99_p999_max": [
+            0.534728,
+            0.844221,
+            0.946198,
+            1.146914,
+            1.376661,
+            1.984962
+          ],
+          "grid_convergence": {
+            "64": {
+              "1\u20132": 8741,
+              "1\u20131.2": 8728,
+              "1.1\u20131.3": 4133,
+              "1.2\u20131.5": 1752,
+              "1.5\u20131.8": 91,
+              "1.8\u20132": 9,
+              "2\u2013inf": 0
+            },
+            "128": {
+              "1\u20132": 8912,
+              "1\u20131.2": 8912,
+              "1.1\u20131.3": 4238,
+              "1.2\u20131.5": 1811,
+              "1.5\u20131.8": 96,
+              "1.8\u20132": 9,
+              "2\u2013inf": 0
+            },
+            "256": {
+              "1\u20132": 8972,
+              "1\u20131.2": 8972,
+              "1.1\u20131.3": 4267,
+              "1.2\u20131.5": 1823,
+              "1.5\u20131.8": 96,
+              "1.8\u20132": 9,
+              "2\u2013inf": 0
+            }
+          }
+        }
+      }
+    },
+    "validation": {
+      "trajectories": 39362,
+      "families": 9741,
+      "worlds_per_family_p10_p50_p90": [
+        3.0,
+        4.0,
+        6.0
+      ],
+      "interior": {
+        "hand": {
+          "sampled_phases": 256,
+          "phase_lo": 0.00390625,
+          "phase_hi": 0.99609375,
+          "n_cells": 10076672,
+          "mean": 0.32295790876203595,
+          "1\u20132": {
+            "cells": 60318,
+            "cell_pct": 0.59859,
+            "worlds": 5958,
+            "world_pct": 15.13643,
+            "families": 3832,
+            "family_pct": 39.33888,
+            "multi_world_families": 1425,
+            "three_world_families": 510,
+            "five_world_families": 35,
+            "all_worlds_families": 196,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              8.0,
+              18.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 16.46606,
+            "contiguous_windows": 7173
+          },
+          "1\u20131.2": {
+            "cells": 46270,
+            "cell_pct": 0.45918,
+            "worlds": 5958,
+            "world_pct": 15.13643,
+            "families": 3832,
+            "family_pct": 39.33888,
+            "multi_world_families": 1425,
+            "three_world_families": 510,
+            "five_world_families": 35,
+            "all_worlds_families": 196,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              13.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 16.15518,
+            "contiguous_windows": 9347
+          },
+          "1.1\u20131.3": {
+            "cells": 23209,
+            "cell_pct": 0.23032,
+            "worlds": 3561,
+            "world_pct": 9.0468,
+            "families": 2487,
+            "family_pct": 25.53126,
+            "multi_world_families": 761,
+            "three_world_families": 236,
+            "five_world_families": 8,
+            "all_worlds_families": 99,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              5.0,
+              11.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 19.04864,
+            "contiguous_windows": 5110
+          },
+          "1.2\u20131.5": {
+            "cells": 12719,
+            "cell_pct": 0.12622,
+            "worlds": 2014,
+            "world_pct": 5.11661,
+            "families": 1503,
+            "family_pct": 15.42963,
+            "multi_world_families": 376,
+            "three_world_families": 104,
+            "five_world_families": 3,
+            "all_worlds_families": 45,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              6.0,
+              9.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 22.67474,
+            "contiguous_windows": 2447
+          },
+          "1.5\u20131.8": {
+            "cells": 1256,
+            "cell_pct": 0.01246,
+            "worlds": 269,
+            "world_pct": 0.6834,
+            "families": 240,
+            "family_pct": 2.46381,
+            "multi_world_families": 24,
+            "three_world_families": 4,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              5.0,
+              7.2
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.1
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 61.06688,
+            "contiguous_windows": 287
+          },
+          "1.8\u20132": {
+            "cells": 73,
+            "cell_pct": 0.00072,
+            "worlds": 17,
+            "world_pct": 0.04319,
+            "families": 17,
+            "family_pct": 0.17452,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              4.0,
+              6.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 20
+          },
+          "2\u2013inf": {
+            "cells": 10,
+            "cell_pct": 0.0001,
+            "worlds": 3,
+            "world_pct": 0.00762,
+            "families": 3,
+            "family_pct": 0.0308,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.2,
+              3.0,
+              4.6
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 3
+          }
+        },
+        "ball": {
+          "sampled_phases": 256,
+          "phase_lo": 0.00390625,
+          "phase_hi": 0.99609375,
+          "n_cells": 10076672,
+          "mean": 0.3364794590437201,
+          "1\u20132": {
+            "cells": 85396,
+            "cell_pct": 0.84746,
+            "worlds": 7420,
+            "world_pct": 18.85067,
+            "families": 4537,
+            "family_pct": 46.57633,
+            "multi_world_families": 1905,
+            "three_world_families": 718,
+            "five_world_families": 47,
+            "all_worlds_families": 266,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              8.0,
+              21.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 16.56167,
+            "contiguous_windows": 9318
+          },
+          "1\u20131.2": {
+            "cells": 63413,
+            "cell_pct": 0.6293,
+            "worlds": 7420,
+            "world_pct": 18.85067,
+            "families": 4537,
+            "family_pct": 46.57633,
+            "multi_world_families": 1905,
+            "three_world_families": 718,
+            "five_world_families": 47,
+            "all_worlds_families": 266,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              15.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 16.58493,
+            "contiguous_windows": 12402
+          },
+          "1.1\u20131.3": {
+            "cells": 32785,
+            "cell_pct": 0.32536,
+            "worlds": 4575,
+            "world_pct": 11.62289,
+            "families": 3090,
+            "family_pct": 31.72159,
+            "multi_world_families": 1040,
+            "three_world_families": 329,
+            "five_world_families": 14,
+            "all_worlds_families": 139,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              5.0,
+              12.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 19.24356,
+            "contiguous_windows": 7060
+          },
+          "1.2\u20131.5": {
+            "cells": 19542,
+            "cell_pct": 0.19393,
+            "worlds": 2771,
+            "world_pct": 7.03978,
+            "families": 1989,
+            "family_pct": 20.41885,
+            "multi_world_families": 558,
+            "three_world_families": 168,
+            "five_world_families": 5,
+            "all_worlds_families": 69,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              11.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 21.36936,
+            "contiguous_windows": 3550
+          },
+          "1.5\u20131.8": {
+            "cells": 2284,
+            "cell_pct": 0.02267,
+            "worlds": 446,
+            "world_pct": 1.13307,
+            "families": 387,
+            "family_pct": 3.9729,
+            "multi_world_families": 47,
+            "three_world_families": 9,
+            "five_world_families": 0,
+            "all_worlds_families": 4,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              5.0,
+              8.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 45.00876,
+            "contiguous_windows": 498
+          },
+          "1.8\u20132": {
+            "cells": 157,
+            "cell_pct": 0.00156,
+            "worlds": 44,
+            "world_pct": 0.11178,
+            "families": 43,
+            "family_pct": 0.44143,
+            "multi_world_families": 1,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              1.0,
+              4.0,
+              5.7
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 53
+          },
+          "2\u2013inf": {
+            "cells": 40,
+            "cell_pct": 0.0004,
+            "worlds": 9,
+            "world_pct": 0.02286,
+            "families": 9,
+            "family_pct": 0.09239,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              1.8,
+              4.0,
+              8.4
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 9
+          }
+        }
+      },
+      "release": {
+        "hand": {
+          "sampled_phases": 155,
+          "phase_lo": 0.25,
+          "phase_hi": 0.85,
+          "n_cells": 6101110,
+          "mean": 0.31995360096921616,
+          "1\u20132": {
+            "cells": 13552,
+            "cell_pct": 0.22212,
+            "worlds": 849,
+            "world_pct": 2.1569,
+            "families": 723,
+            "family_pct": 7.42224,
+            "multi_world_families": 102,
+            "three_world_families": 19,
+            "five_world_families": 1,
+            "all_worlds_families": 13,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              35.2
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 48.69392,
+            "contiguous_windows": 1021
+          },
+          "1\u20131.2": {
+            "cells": 11987,
+            "cell_pct": 0.19647,
+            "worlds": 849,
+            "world_pct": 2.1569,
+            "families": 723,
+            "family_pct": 7.42224,
+            "multi_world_families": 102,
+            "three_world_families": 19,
+            "five_world_families": 1,
+            "all_worlds_families": 13,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              29.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 47.11771,
+            "contiguous_windows": 1160
+          },
+          "1.1\u20131.3": {
+            "cells": 4534,
+            "cell_pct": 0.07431,
+            "worlds": 356,
+            "world_pct": 0.90443,
+            "families": 312,
+            "family_pct": 3.20296,
+            "multi_world_families": 33,
+            "three_world_families": 8,
+            "five_world_families": 1,
+            "all_worlds_families": 8,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              9.0,
+              25.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 65.57124,
+            "contiguous_windows": 457
+          },
+          "1.2\u20131.5": {
+            "cells": 1516,
+            "cell_pct": 0.02485,
+            "worlds": 133,
+            "world_pct": 0.33789,
+            "families": 120,
+            "family_pct": 1.23191,
+            "multi_world_families": 11,
+            "three_world_families": 2,
+            "five_world_families": 0,
+            "all_worlds_families": 3,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              9.0,
+              20.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 94.85488,
+            "contiguous_windows": 159
+          },
+          "1.5\u20131.8": {
+            "cells": 38,
+            "cell_pct": 0.00062,
+            "worlds": 5,
+            "world_pct": 0.0127,
+            "families": 5,
+            "family_pct": 0.05133,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.4,
+              10.0,
+              11.6
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 6
+          },
+          "1.8\u20132": {
+            "cells": 11,
+            "cell_pct": 0.00018,
+            "worlds": 1,
+            "world_pct": 0.00254,
+            "families": 1,
+            "family_pct": 0.01027,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              11.0,
+              11.0,
+              11.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 2
+          },
+          "2\u2013inf": {
+            "cells": 3,
+            "cell_pct": 5e-05,
+            "worlds": 1,
+            "world_pct": 0.00254,
+            "families": 1,
+            "family_pct": 0.01027,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              3.0,
+              3.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 1
+          },
+          "max_per_world_p50_p90_p95_p99_p999_max": [
+            0.51372,
+            0.802584,
+            0.897793,
+            1.08742,
+            1.303393,
+            2.00937
+          ],
+          "grid_convergence": {
+            "64": {
+              "1\u20132": 701,
+              "1\u20131.2": 701,
+              "1.1\u20131.3": 305,
+              "1.2\u20131.5": 115,
+              "1.5\u20131.8": 4,
+              "1.8\u20132": 1,
+              "2\u2013inf": 1
+            },
+            "128": {
+              "1\u20132": 718,
+              "1\u20131.2": 718,
+              "1.1\u20131.3": 311,
+              "1.2\u20131.5": 119,
+              "1.5\u20131.8": 5,
+              "1.8\u20132": 1,
+              "2\u2013inf": 1
+            },
+            "256": {
+              "1\u20132": 723,
+              "1\u20131.2": 723,
+              "1.1\u20131.3": 312,
+              "1.2\u20131.5": 120,
+              "1.5\u20131.8": 5,
+              "1.8\u20132": 1,
+              "2\u2013inf": 1
+            }
+          }
+        },
+        "ball": {
+          "sampled_phases": 155,
+          "phase_lo": 0.25,
+          "phase_hi": 0.85,
+          "n_cells": 6101110,
+          "mean": 0.3334911845247781,
+          "1\u20132": {
+            "cells": 23710,
+            "cell_pct": 0.38862,
+            "worlds": 1305,
+            "world_pct": 3.31538,
+            "families": 1063,
+            "family_pct": 10.91264,
+            "multi_world_families": 181,
+            "three_world_families": 51,
+            "five_world_families": 2,
+            "all_worlds_families": 26,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              11.0,
+              41.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 41.83045,
+            "contiguous_windows": 1622
+          },
+          "1\u20131.2": {
+            "cells": 20259,
+            "cell_pct": 0.33205,
+            "worlds": 1305,
+            "world_pct": 3.31538,
+            "families": 1063,
+            "family_pct": 10.91264,
+            "multi_world_families": 181,
+            "three_world_families": 51,
+            "five_world_families": 2,
+            "all_worlds_families": 26,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              33.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 40.3475,
+            "contiguous_windows": 1877
+          },
+          "1.1\u20131.3": {
+            "cells": 8407,
+            "cell_pct": 0.13779,
+            "worlds": 585,
+            "world_pct": 1.4862,
+            "families": 502,
+            "family_pct": 5.15348,
+            "multi_world_families": 66,
+            "three_world_families": 13,
+            "five_world_families": 1,
+            "all_worlds_families": 12,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              32.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 56.97633,
+            "contiguous_windows": 810
+          },
+          "1.2\u20131.5": {
+            "cells": 3330,
+            "cell_pct": 0.05458,
+            "worlds": 247,
+            "world_pct": 0.62751,
+            "families": 218,
+            "family_pct": 2.23796,
+            "multi_world_families": 23,
+            "three_world_families": 5,
+            "five_world_families": 0,
+            "all_worlds_families": 7,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              27.4
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 77.08709,
+            "contiguous_windows": 308
+          },
+          "1.5\u20131.8": {
+            "cells": 113,
+            "cell_pct": 0.00185,
+            "worlds": 12,
+            "world_pct": 0.03049,
+            "families": 12,
+            "family_pct": 0.12319,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.3,
+              7.0,
+              16.8
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 14
+          },
+          "1.8\u20132": {
+            "cells": 8,
+            "cell_pct": 0.00013,
+            "worlds": 1,
+            "world_pct": 0.00254,
+            "families": 1,
+            "family_pct": 0.01027,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              8.0,
+              8.0,
+              8.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 2
+          },
+          "2\u2013inf": {
+            "cells": 10,
+            "cell_pct": 0.00016,
+            "worlds": 1,
+            "world_pct": 0.00254,
+            "families": 1,
+            "family_pct": 0.01027,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              10.0,
+              10.0,
+              10.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 1
+          },
+          "max_per_world_p50_p90_p95_p99_p999_max": [
+            0.53514,
+            0.841964,
+            0.944395,
+            1.148161,
+            1.381682,
+            2.112878
+          ],
+          "grid_convergence": {
+            "64": {
+              "1\u20132": 1045,
+              "1\u20131.2": 1044,
+              "1.1\u20131.3": 491,
+              "1.2\u20131.5": 213,
+              "1.5\u20131.8": 11,
+              "1.8\u20132": 1,
+              "2\u2013inf": 1
+            },
+            "128": {
+              "1\u20132": 1058,
+              "1\u20131.2": 1058,
+              "1.1\u20131.3": 501,
+              "1.2\u20131.5": 218,
+              "1.5\u20131.8": 11,
+              "1.8\u20132": 1,
+              "2\u2013inf": 1
+            },
+            "256": {
+              "1\u20132": 1063,
+              "1\u20131.2": 1063,
+              "1.1\u20131.3": 502,
+              "1.2\u20131.5": 218,
+              "1.5\u20131.8": 12,
+              "1.8\u20132": 1,
+              "2\u2013inf": 1
+            }
+          }
+        }
+      }
+    },
+    "test": {
+      "trajectories": 40715,
+      "families": 10025,
+      "worlds_per_family_p10_p50_p90": [
+        3.0,
+        4.0,
+        6.0
+      ],
+      "interior": {
+        "hand": {
+          "sampled_phases": 256,
+          "phase_lo": 0.00390625,
+          "phase_hi": 0.99609375,
+          "n_cells": 10423040,
+          "mean": 0.322638198138847,
+          "1\u20132": {
+            "cells": 60716,
+            "cell_pct": 0.58252,
+            "worlds": 6253,
+            "world_pct": 15.35798,
+            "families": 3976,
+            "family_pct": 39.66085,
+            "multi_world_families": 1556,
+            "three_world_families": 547,
+            "five_world_families": 22,
+            "all_worlds_families": 176,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              8.0,
+              18.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 14.90546,
+            "contiguous_windows": 7453
+          },
+          "1\u20131.2": {
+            "cells": 46477,
+            "cell_pct": 0.44591,
+            "worlds": 6253,
+            "world_pct": 15.35798,
+            "families": 3976,
+            "family_pct": 39.66085,
+            "multi_world_families": 1556,
+            "three_world_families": 547,
+            "five_world_families": 22,
+            "all_worlds_families": 176,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              13.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 14.08223,
+            "contiguous_windows": 9623
+          },
+          "1.1\u20131.3": {
+            "cells": 22913,
+            "cell_pct": 0.21983,
+            "worlds": 3703,
+            "world_pct": 9.09493,
+            "families": 2613,
+            "family_pct": 26.06484,
+            "multi_world_families": 790,
+            "three_world_families": 238,
+            "five_world_families": 7,
+            "all_worlds_families": 87,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              5.0,
+              10.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 16.67176,
+            "contiguous_windows": 5280
+          },
+          "1.2\u20131.5": {
+            "cells": 12958,
+            "cell_pct": 0.12432,
+            "worlds": 2028,
+            "world_pct": 4.98097,
+            "families": 1549,
+            "family_pct": 15.45137,
+            "multi_world_families": 359,
+            "three_world_families": 96,
+            "five_world_families": 3,
+            "all_worlds_families": 42,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              6.0,
+              9.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 22.54978,
+            "contiguous_windows": 2432
+          },
+          "1.5\u20131.8": {
+            "cells": 1233,
+            "cell_pct": 0.01183,
+            "worlds": 261,
+            "world_pct": 0.64104,
+            "families": 230,
+            "family_pct": 2.29426,
+            "multi_world_families": 27,
+            "three_world_families": 3,
+            "five_world_families": 0,
+            "all_worlds_families": 3,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              5.0,
+              7.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 62.44931,
+            "contiguous_windows": 274
+          },
+          "1.8\u20132": {
+            "cells": 48,
+            "cell_pct": 0.00046,
+            "worlds": 12,
+            "world_pct": 0.02947,
+            "families": 11,
+            "family_pct": 0.10973,
+            "multi_world_families": 1,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              4.0,
+              5.9
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 12
+          },
+          "2\u2013inf": {
+            "cells": 0,
+            "cell_pct": 0.0,
+            "worlds": 0,
+            "world_pct": 0.0,
+            "families": 0,
+            "family_pct": 0.0,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [],
+            "worlds_per_eligible_family_p10_p50_p90": [],
+            "cells_in_top_1pct_of_all_families_pct": null,
+            "contiguous_windows": 0
+          }
+        },
+        "ball": {
+          "sampled_phases": 256,
+          "phase_lo": 0.00390625,
+          "phase_hi": 0.99609375,
+          "n_cells": 10423040,
+          "mean": 0.3362976166109473,
+          "1\u20132": {
+            "cells": 86133,
+            "cell_pct": 0.82637,
+            "worlds": 7751,
+            "world_pct": 19.03721,
+            "families": 4676,
+            "family_pct": 46.64339,
+            "multi_world_families": 2023,
+            "three_world_families": 785,
+            "five_world_families": 36,
+            "all_worlds_families": 241,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              8.0,
+              21.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 15.10803,
+            "contiguous_windows": 9635
+          },
+          "1\u20131.2": {
+            "cells": 63956,
+            "cell_pct": 0.6136,
+            "worlds": 7751,
+            "world_pct": 19.03721,
+            "families": 4676,
+            "family_pct": 46.64339,
+            "multi_world_families": 2023,
+            "three_world_families": 785,
+            "five_world_families": 36,
+            "all_worlds_families": 241,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              15.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 14.43961,
+            "contiguous_windows": 12806
+          },
+          "1.1\u20131.3": {
+            "cells": 32795,
+            "cell_pct": 0.31464,
+            "worlds": 4813,
+            "world_pct": 11.8212,
+            "families": 3220,
+            "family_pct": 32.1197,
+            "multi_world_families": 1122,
+            "three_world_families": 364,
+            "five_world_families": 13,
+            "all_worlds_families": 131,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              5.0,
+              12.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              3.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 16.63973,
+            "contiguous_windows": 7333
+          },
+          "1.2\u20131.5": {
+            "cells": 19619,
+            "cell_pct": 0.18823,
+            "worlds": 2871,
+            "world_pct": 7.05146,
+            "families": 2101,
+            "family_pct": 20.95761,
+            "multi_world_families": 563,
+            "three_world_families": 166,
+            "five_world_families": 6,
+            "all_worlds_families": 66,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              6.0,
+              10.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 20.06218,
+            "contiguous_windows": 3660
+          },
+          "1.5\u20131.8": {
+            "cells": 2407,
+            "cell_pct": 0.02309,
+            "worlds": 461,
+            "world_pct": 1.13226,
+            "families": 391,
+            "family_pct": 3.90025,
+            "multi_world_families": 53,
+            "three_world_families": 14,
+            "five_world_families": 0,
+            "all_worlds_families": 6,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.0,
+              5.0,
+              8.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 46.86332,
+            "contiguous_windows": 516
+          },
+          "1.8\u20132": {
+            "cells": 151,
+            "cell_pct": 0.00145,
+            "worlds": 40,
+            "world_pct": 0.09824,
+            "families": 39,
+            "family_pct": 0.38903,
+            "multi_world_families": 1,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              1.0,
+              4.0,
+              6.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 45
+          },
+          "2\u2013inf": {
+            "cells": 20,
+            "cell_pct": 0.00019,
+            "worlds": 5,
+            "world_pct": 0.01228,
+            "families": 5,
+            "family_pct": 0.04988,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              2.4,
+              4.0,
+              5.6
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 5
+          }
+        }
+      },
+      "release": {
+        "hand": {
+          "sampled_phases": 155,
+          "phase_lo": 0.25,
+          "phase_hi": 0.85,
+          "n_cells": 6310825,
+          "mean": 0.319337625685335,
+          "1\u20132": {
+            "cells": 12465,
+            "cell_pct": 0.19752,
+            "worlds": 906,
+            "world_pct": 2.22522,
+            "families": 780,
+            "family_pct": 7.78055,
+            "multi_world_families": 108,
+            "three_world_families": 15,
+            "five_world_families": 0,
+            "all_worlds_families": 15,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              27.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 42.43883,
+            "contiguous_windows": 1054
+          },
+          "1\u20131.2": {
+            "cells": 11122,
+            "cell_pct": 0.17624,
+            "worlds": 906,
+            "world_pct": 2.22522,
+            "families": 780,
+            "family_pct": 7.78055,
+            "multi_world_families": 108,
+            "three_world_families": 15,
+            "five_world_families": 0,
+            "all_worlds_families": 15,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              9.5,
+              23.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 40.52329,
+            "contiguous_windows": 1159
+          },
+          "1.1\u20131.3": {
+            "cells": 3579,
+            "cell_pct": 0.05671,
+            "worlds": 341,
+            "world_pct": 0.83753,
+            "families": 310,
+            "family_pct": 3.09227,
+            "multi_world_families": 27,
+            "three_world_families": 3,
+            "five_world_families": 0,
+            "all_worlds_families": 5,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              8.0,
+              20.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 62.47555,
+            "contiguous_windows": 414
+          },
+          "1.2\u20131.5": {
+            "cells": 1317,
+            "cell_pct": 0.02087,
+            "worlds": 108,
+            "world_pct": 0.26526,
+            "families": 106,
+            "family_pct": 1.05736,
+            "multi_world_families": 2,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              8.0,
+              25.9
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 99.01291,
+            "contiguous_windows": 120
+          },
+          "1.5\u20131.8": {
+            "cells": 26,
+            "cell_pct": 0.00041,
+            "worlds": 4,
+            "world_pct": 0.00982,
+            "families": 4,
+            "family_pct": 0.0399,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.2,
+              7.0,
+              8.4
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 4
+          },
+          "1.8\u20132": {
+            "cells": 0,
+            "cell_pct": 0.0,
+            "worlds": 0,
+            "world_pct": 0.0,
+            "families": 0,
+            "family_pct": 0.0,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [],
+            "worlds_per_eligible_family_p10_p50_p90": [],
+            "cells_in_top_1pct_of_all_families_pct": null,
+            "contiguous_windows": 0
+          },
+          "2\u2013inf": {
+            "cells": 0,
+            "cell_pct": 0.0,
+            "worlds": 0,
+            "world_pct": 0.0,
+            "families": 0,
+            "family_pct": 0.0,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [],
+            "worlds_per_eligible_family_p10_p50_p90": [],
+            "cells_in_top_1pct_of_all_families_pct": null,
+            "contiguous_windows": 0
+          },
+          "max_per_world_p50_p90_p95_p99_p999_max": [
+            0.514334,
+            0.804087,
+            0.900245,
+            1.08357,
+            1.29193,
+            1.576527
+          ],
+          "grid_convergence": {
+            "64": {
+              "1\u20132": 756,
+              "1\u20131.2": 755,
+              "1.1\u20131.3": 295,
+              "1.2\u20131.5": 102,
+              "1.5\u20131.8": 4,
+              "1.8\u20132": 0,
+              "2\u2013inf": 0
+            },
+            "128": {
+              "1\u20132": 776,
+              "1\u20131.2": 776,
+              "1.1\u20131.3": 309,
+              "1.2\u20131.5": 105,
+              "1.5\u20131.8": 4,
+              "1.8\u20132": 0,
+              "2\u2013inf": 0
+            },
+            "256": {
+              "1\u20132": 780,
+              "1\u20131.2": 780,
+              "1.1\u20131.3": 310,
+              "1.2\u20131.5": 106,
+              "1.5\u20131.8": 4,
+              "1.8\u20132": 0,
+              "2\u2013inf": 0
+            }
+          }
+        },
+        "ball": {
+          "sampled_phases": 155,
+          "phase_lo": 0.25,
+          "phase_hi": 0.85,
+          "n_cells": 6310825,
+          "mean": 0.3330374761594416,
+          "1\u20132": {
+            "cells": 22184,
+            "cell_pct": 0.35152,
+            "worlds": 1353,
+            "world_pct": 3.3231,
+            "families": 1104,
+            "family_pct": 11.01247,
+            "multi_world_families": 204,
+            "three_world_families": 41,
+            "five_world_families": 0,
+            "all_worlds_families": 23,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              11.0,
+              35.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 37.31067,
+            "contiguous_windows": 1671
+          },
+          "1\u20131.2": {
+            "cells": 19162,
+            "cell_pct": 0.30364,
+            "worlds": 1353,
+            "world_pct": 3.3231,
+            "families": 1104,
+            "family_pct": 11.01247,
+            "multi_world_families": 204,
+            "three_world_families": 41,
+            "five_world_families": 0,
+            "all_worlds_families": 23,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              10.0,
+              30.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 35.83133,
+            "contiguous_windows": 1911
+          },
+          "1.1\u20131.3": {
+            "cells": 7307,
+            "cell_pct": 0.11579,
+            "worlds": 613,
+            "world_pct": 1.50559,
+            "families": 538,
+            "family_pct": 5.36658,
+            "multi_world_families": 62,
+            "three_world_families": 10,
+            "five_world_families": 0,
+            "all_worlds_families": 13,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.0,
+              9.0,
+              23.0
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              2.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 50.26687,
+            "contiguous_windows": 787
+          },
+          "1.2\u20131.5": {
+            "cells": 2893,
+            "cell_pct": 0.04584,
+            "worlds": 250,
+            "world_pct": 0.61402,
+            "families": 229,
+            "family_pct": 2.28429,
+            "multi_world_families": 19,
+            "three_world_families": 2,
+            "five_world_families": 0,
+            "all_worlds_families": 2,
+            "cells_per_eligible_world_p10_p50_p90": [
+              3.0,
+              8.0,
+              20.1
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 74.38645,
+            "contiguous_windows": 291
+          },
+          "1.5\u20131.8": {
+            "cells": 129,
+            "cell_pct": 0.00204,
+            "worlds": 12,
+            "world_pct": 0.02947,
+            "families": 11,
+            "family_pct": 0.10973,
+            "multi_world_families": 1,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [
+              4.3,
+              10.0,
+              16.5
+            ],
+            "worlds_per_eligible_family_p10_p50_p90": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "cells_in_top_1pct_of_all_families_pct": 100.0,
+            "contiguous_windows": 15
+          },
+          "1.8\u20132": {
+            "cells": 0,
+            "cell_pct": 0.0,
+            "worlds": 0,
+            "world_pct": 0.0,
+            "families": 0,
+            "family_pct": 0.0,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [],
+            "worlds_per_eligible_family_p10_p50_p90": [],
+            "cells_in_top_1pct_of_all_families_pct": null,
+            "contiguous_windows": 0
+          },
+          "2\u2013inf": {
+            "cells": 0,
+            "cell_pct": 0.0,
+            "worlds": 0,
+            "world_pct": 0.0,
+            "families": 0,
+            "family_pct": 0.0,
+            "multi_world_families": 0,
+            "three_world_families": 0,
+            "five_world_families": 0,
+            "all_worlds_families": 0,
+            "cells_per_eligible_world_p10_p50_p90": [],
+            "worlds_per_eligible_family_p10_p50_p90": [],
+            "cells_in_top_1pct_of_all_families_pct": null,
+            "contiguous_windows": 0
+          },
+          "max_per_world_p50_p90_p95_p99_p999_max": [
+            0.535279,
+            0.844539,
+            0.948463,
+            1.147993,
+            1.366623,
+            1.715419
+          ],
+          "grid_convergence": {
+            "64": {
+              "1\u20132": 1080,
+              "1\u20131.2": 1077,
+              "1.1\u20131.3": 524,
+              "1.2\u20131.5": 213,
+              "1.5\u20131.8": 11,
+              "1.8\u20132": 0,
+              "2\u2013inf": 0
+            },
+            "128": {
+              "1\u20132": 1102,
+              "1\u20131.2": 1102,
+              "1.1\u20131.3": 535,
+              "1.2\u20131.5": 227,
+              "1.5\u20131.8": 11,
+              "1.8\u20132": 0,
+              "2\u2013inf": 0
+            },
+            "256": {
+              "1\u20132": 1104,
+              "1\u20131.2": 1104,
+              "1.1\u20131.3": 538,
+              "1.2\u20131.5": 229,
+              "1.5\u20131.8": 11,
+              "1.8\u20132": 0,
+              "2\u2013inf": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "random_baseline": {
+    "hand": {
+      "all": {
+        "n": 240573,
+        "mean": 0.22344589539713156,
+        "quantile_p50_p90_p95_p99_p999": [
+          0.193223,
+          0.519473,
+          0.626002,
+          0.854154,
+          1.17376
+        ],
+        "bands": {
+          "1\u20132": {
+            "n": 835,
+            "pct": 0.34709
+          },
+          "1\u20131.2": {
+            "n": 635,
+            "pct": 0.26395
+          },
+          "1.1\u20131.3": {
+            "n": 314,
+            "pct": 0.13052
+          },
+          "1.2\u20131.5": {
+            "n": 182,
+            "pct": 0.07565
+          },
+          "1.5\u20131.8": {
+            "n": 16,
+            "pct": 0.00665
+          },
+          "1.8\u20132": {
+            "n": 2,
+            "pct": 0.00083
+          },
+          "2\u2013inf": {
+            "n": 0,
+            "pct": 0.0
+          }
+        }
+      },
+      "interior": {
+        "n": 168078,
+        "mean": 0.3198220432976007,
+        "quantile_p50_p90_p95_p99_p999": [
+          0.286939,
+          0.575172,
+          0.678192,
+          0.9045,
+          1.225016
+        ],
+        "bands": {
+          "1\u20132": {
+            "n": 835,
+            "pct": 0.49679
+          },
+          "1\u20131.2": {
+            "n": 635,
+            "pct": 0.3778
+          },
+          "1.1\u20131.3": {
+            "n": 314,
+            "pct": 0.18682
+          },
+          "1.2\u20131.5": {
+            "n": 182,
+            "pct": 0.10828
+          },
+          "1.5\u20131.8": {
+            "n": 16,
+            "pct": 0.00952
+          },
+          "1.8\u20132": {
+            "n": 2,
+            "pct": 0.00119
+          },
+          "2\u2013inf": {
+            "n": 0,
+            "pct": 0.0
+          }
+        }
+      },
+      "release": {
+        "n": 120046,
+        "mean": 0.31880962246840355,
+        "quantile_p50_p90_p95_p99_p999": [
+          0.289016,
+          0.558405,
+          0.651672,
+          0.841514,
+          1.067665
+        ],
+        "bands": {
+          "1\u20132": {
+            "n": 232,
+            "pct": 0.19326
+          },
+          "1\u20131.2": {
+            "n": 200,
+            "pct": 0.1666
+          },
+          "1.1\u20131.3": {
+            "n": 85,
+            "pct": 0.07081
+          },
+          "1.2\u20131.5": {
+            "n": 31,
+            "pct": 0.02582
+          },
+          "1.5\u20131.8": {
+            "n": 1,
+            "pct": 0.00083
+          },
+          "1.8\u20132": {
+            "n": 0,
+            "pct": 0.0
+          },
+          "2\u2013inf": {
+            "n": 0,
+            "pct": 0.0
+          }
+        }
+      }
+    },
+    "ball": {
+      "all": {
+        "n": 240573,
+        "mean": 0.23307017972787006,
+        "quantile_p50_p90_p95_p99_p999": [
+          0.20057,
+          0.543034,
+          0.656485,
+          0.901182,
+          1.237423
+        ],
+        "bands": {
+          "1\u20132": {
+            "n": 1230,
+            "pct": 0.51128
+          },
+          "1\u20131.2": {
+            "n": 909,
+            "pct": 0.37785
+          },
+          "1.1\u20131.3": {
+            "n": 479,
+            "pct": 0.19911
+          },
+          "1.2\u20131.5": {
+            "n": 285,
+            "pct": 0.11847
+          },
+          "1.5\u20131.8": {
+            "n": 33,
+            "pct": 0.01372
+          },
+          "1.8\u20132": {
+            "n": 3,
+            "pct": 0.00125
+          },
+          "2\u2013inf": {
+            "n": 0,
+            "pct": 0.0
+          }
+        }
+      },
+      "interior": {
+        "n": 168078,
+        "mean": 0.3335974508720527,
+        "quantile_p50_p90_p95_p99_p999": [
+          0.297759,
+          0.602589,
+          0.710838,
+          0.954645,
+          1.283243
+        ],
+        "bands": {
+          "1\u20132": {
+            "n": 1230,
+            "pct": 0.7318
+          },
+          "1\u20131.2": {
+            "n": 909,
+            "pct": 0.54082
+          },
+          "1.1\u20131.3": {
+            "n": 479,
+            "pct": 0.28499
+          },
+          "1.2\u20131.5": {
+            "n": 285,
+            "pct": 0.16956
+          },
+          "1.5\u20131.8": {
+            "n": 33,
+            "pct": 0.01963
+          },
+          "1.8\u20132": {
+            "n": 3,
+            "pct": 0.00178
+          },
+          "2\u2013inf": {
+            "n": 0,
+            "pct": 0.0
+          }
+        }
+      },
+      "release": {
+        "n": 120046,
+        "mean": 0.3327052411228861,
+        "quantile_p50_p90_p95_p99_p999": [
+          0.299673,
+          0.585813,
+          0.684598,
+          0.890593,
+          1.137166
+        ],
+        "bands": {
+          "1\u20132": {
+            "n": 445,
+            "pct": 0.37069
+          },
+          "1\u20131.2": {
+            "n": 375,
+            "pct": 0.31238
+          },
+          "1.1\u20131.3": {
+            "n": 149,
+            "pct": 0.12412
+          },
+          "1.2\u20131.5": {
+            "n": 68,
+            "pct": 0.05664
+          },
+          "1.5\u20131.8": {
+            "n": 2,
+            "pct": 0.00167
+          },
+          "1.8\u20132": {
+            "n": 0,
+            "pct": 0.0
+          },
+          "2\u2013inf": {
+            "n": 0,
+            "pct": 0.0
+          }
+        }
+      }
+    }
+  },
+  "parity_validation_cache_max_abs": 1.1920928955078125e-07,
+  "train_release_refinement": {
+    "grid_step": 0.0009765625,
+    "phases": 616,
+    "phase_lo": 0.25,
+    "phase_hi": 0.85,
+    "hand": {
+      "max_speed": 1.9058818817138672,
+      "bands": {
+        "1\u20132": {
+          "points": 400923,
+          "worlds": 6972,
+          "families": 6036,
+          "multi_world_families": 762,
+          "family_pct": 7.52702921774264
+        },
+        "1\u20131.2": {
+          "points": 360480,
+          "worlds": 6972,
+          "families": 6036,
+          "multi_world_families": 762,
+          "family_pct": 7.52702921774264
+        },
+        "1.1\u20131.3": {
+          "points": 120321,
+          "worlds": 2764,
+          "families": 2534,
+          "multi_world_families": 200,
+          "family_pct": 3.159955605990697
+        },
+        "1.2\u20131.5": {
+          "points": 38990,
+          "worlds": 937,
+          "families": 894,
+          "multi_world_families": 39,
+          "family_pct": 1.1148383235026376
+        },
+        "1.5\u20131.8": {
+          "points": 1403,
+          "worlds": 36,
+          "families": 36,
+          "multi_world_families": 0,
+          "family_pct": 0.044892818396079365
+        },
+        "1.8\u20132": {
+          "points": 50,
+          "worlds": 2,
+          "families": 2,
+          "multi_world_families": 0,
+          "family_pct": 0.0024940454664488534
+        },
+        "1.9\u20132.1": {
+          "points": 9,
+          "worlds": 1,
+          "families": 1,
+          "multi_world_families": 0,
+          "family_pct": 0.0012470227332244267
+        },
+        "2\u2013inf": {
+          "points": 0,
+          "worlds": 0,
+          "families": 0,
+          "multi_world_families": 0,
+          "family_pct": 0.0
+        }
+      }
+    },
+    "ball": {
+      "max_speed": 1.9851696491241455,
+      "bands": {
+        "1\u20132": {
+          "points": 724579,
+          "worlds": 10936,
+          "families": 8993,
+          "multi_world_families": 1496,
+          "family_pct": 11.21447543988727
+        },
+        "1\u20131.2": {
+          "points": 629995,
+          "worlds": 10936,
+          "families": 8993,
+          "multi_world_families": 1496,
+          "family_pct": 11.21447543988727
+        },
+        "1.1\u20131.3": {
+          "points": 241066,
+          "worlds": 4852,
+          "families": 4275,
+          "multi_world_families": 471,
+          "family_pct": 5.331022184534424
+        },
+        "1.2\u20131.5": {
+          "points": 90708,
+          "worlds": 1985,
+          "families": 1827,
+          "multi_world_families": 136,
+          "family_pct": 2.2783105336010276
+        },
+        "1.5\u20131.8": {
+          "points": 3568,
+          "worlds": 97,
+          "families": 96,
+          "multi_world_families": 1,
+          "family_pct": 0.11971418238954495
+        },
+        "1.8\u20132": {
+          "points": 308,
+          "worlds": 9,
+          "families": 9,
+          "multi_world_families": 0,
+          "family_pct": 0.011223204599019841
+        },
+        "1.9\u20132.1": {
+          "points": 87,
+          "worlds": 4,
+          "families": 4,
+          "multi_world_families": 0,
+          "family_pct": 0.004988090932897707
+        },
+        "2\u2013inf": {
+          "points": 0,
+          "worlds": 0,
+          "families": 0,
+          "multi_world_families": 0,
+          "family_pct": 0.0
+        }
+      }
+    }
+  },
+  "method": {
+    "dataset": "logs/warehouse-event-data/v2",
+    "source": "multiworld",
+    "base_grid_step": 0.00390625,
+    "base_grid_rule": "phases 1/256 through 255/256 plus 0.85",
+    "release_range": [
+      0.25,
+      0.85
+    ],
+    "all_speed_bins": "lower inclusive, upper exclusive, metres per second",
+    "hand_point": "Panda hand origin",
+    "ball_offset_ee_m": [
+      0,
+      0,
+      0.06
+    ],
+    "random_epochs": [
+      0,
+      1,
+      2
+    ],
+    "random_seed": 1726484688,
+    "family_grouping": "full source_namespace:family_id snapshot key",
+    "duration_source": "original tau_r timing codec at canonical resolution",
+    "scope": "kinematics only"
+  }
+}

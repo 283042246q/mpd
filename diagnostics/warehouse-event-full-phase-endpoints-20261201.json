@@ -1,0 +1,2531 @@
+{
+  "method": {
+    "dataset": "logs/warehouse-event-data/v2",
+    "split": "train",
+    "snapshot_identity": "350f2086175591e319d93987bde6fd31057d5079f9fbc514abdc8386c9052f34",
+    "speed_band_m_s": "[1, 2)",
+    "speed_point": "ball center, hand local offset [0,0,0.06] m",
+    "phase_grid": "2049 uniformly spaced phases from 0 through 1 inclusive, with step 1/2048",
+    "histogram_bins": "left inclusive, right exclusive; last bin includes 1",
+    "qualification": "at least one qualifying grid phase; obstacle and endpoint counts use one row per trajectory",
+    "endpoint_pose": "Panda hand origin and rotation in base frame, from FK at the original spline start and end",
+    "direction_note": "Forward and reverse refer to the original paired row order; one direction is assigned per family."
+  },
+  "totals": {
+    "train": 324982,
+    "passing": 61812,
+    "pass_pct": 19.020130345680684,
+    "families": 80191,
+    "qualifying_families": 37767,
+    "all_qualifying_phase_points": 5506249,
+    "coarser_1024_passing": 61804,
+    "number_of_families_with_2_or_more_qualifying_trajectories": 15828,
+    "qualified_trajectory_count_early_middle_late": [
+      34193,
+      10935,
+      26619
+    ],
+    "endpoint_speed_zero_confirmed": true
+  },
+  "phase_histogram": [
+    {
+      "lo": 0.0,
+      "hi": 0.005,
+      "grid_points": 11,
+      "qualified_points": 0,
+      "share_of_qualified_points_pct": 0.0,
+      "qualifying_trajectory_phase_cells_pct": 0.0,
+      "qualified_points_by_obstacle": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "lo": 0.005,
+      "hi": 0.01,
+      "grid_points": 10,
+      "qualified_points": 0,
+      "share_of_qualified_points_pct": 0.0,
+      "qualifying_trajectory_phase_cells_pct": 0.0,
+      "qualified_points_by_obstacle": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "lo": 0.01,
+      "hi": 0.02,
+      "grid_points": 20,
+      "qualified_points": 0,
+      "share_of_qualified_points_pct": 0.0,
+      "qualifying_trajectory_phase_cells_pct": 0.0,
+      "qualified_points_by_obstacle": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "lo": 0.02,
+      "hi": 0.03,
+      "grid_points": 21,
+      "qualified_points": 16843,
+      "share_of_qualified_points_pct": 0.3058888183226004,
+      "qualifying_trajectory_phase_cells_pct": 0.24679755157135444,
+      "qualified_points_by_obstacle": [
+        5404,
+        4819,
+        3786,
+        1404,
+        916,
+        514
+      ]
+    },
+    {
+      "lo": 0.03,
+      "hi": 0.04,
+      "grid_points": 20,
+      "qualified_points": 220285,
+      "share_of_qualified_points_pct": 4.000636367879476,
+      "qualifying_trajectory_phase_cells_pct": 3.389187708857721,
+      "qualified_points_by_obstacle": [
+        71972,
+        60263,
+        44912,
+        20909,
+        13638,
+        8591
+      ]
+    },
+    {
+      "lo": 0.04,
+      "hi": 0.05,
+      "grid_points": 21,
+      "qualified_points": 543551,
+      "share_of_qualified_points_pct": 9.871529602093911,
+      "qualifying_trajectory_phase_cells_pct": 7.964558330117038,
+      "qualified_points_by_obstacle": [
+        178698,
+        141051,
+        109348,
+        54290,
+        36146,
+        24018
+      ]
+    },
+    {
+      "lo": 0.05,
+      "hi": 0.075,
+      "grid_points": 51,
+      "qualified_points": 1041522,
+      "share_of_qualified_points_pct": 18.91527244772258,
+      "qualifying_trajectory_phase_cells_pct": 6.284040346849979,
+      "qualified_points_by_obstacle": [
+        342243,
+        274404,
+        210504,
+        102944,
+        67497,
+        43930
+      ]
+    },
+    {
+      "lo": 0.075,
+      "hi": 0.1,
+      "grid_points": 51,
+      "qualified_points": 95456,
+      "share_of_qualified_points_pct": 1.7335939584279607,
+      "qualifying_trajectory_phase_cells_pct": 0.5759353670387295,
+      "qualified_points_by_obstacle": [
+        28759,
+        27709,
+        20852,
+        8562,
+        6081,
+        3493
+      ]
+    },
+    {
+      "lo": 0.1,
+      "hi": 0.125,
+      "grid_points": 51,
+      "qualified_points": 17570,
+      "share_of_qualified_points_pct": 0.31909199892703727,
+      "qualifying_trajectory_phase_cells_pct": 0.10600888785273296,
+      "qualified_points_by_obstacle": [
+        3040,
+        6075,
+        4728,
+        1645,
+        1378,
+        704
+      ]
+    },
+    {
+      "lo": 0.125,
+      "hi": 0.15,
+      "grid_points": 52,
+      "qualified_points": 51901,
+      "share_of_qualified_points_pct": 0.9425835991071235,
+      "qualifying_trajectory_phase_cells_pct": 0.3071235187937036,
+      "qualified_points_by_obstacle": [
+        12245,
+        15737,
+        12418,
+        4976,
+        3948,
+        2577
+      ]
+    },
+    {
+      "lo": 0.15,
+      "hi": 0.175,
+      "grid_points": 51,
+      "qualified_points": 191308,
+      "share_of_qualified_points_pct": 3.4743797456308276,
+      "qualifying_trajectory_phase_cells_pct": 1.1542600066778963,
+      "qualified_points_by_obstacle": [
+        47228,
+        54150,
+        42977,
+        22329,
+        14920,
+        9704
+      ]
+    },
+    {
+      "lo": 0.175,
+      "hi": 0.2,
+      "grid_points": 51,
+      "qualified_points": 155130,
+      "share_of_qualified_points_pct": 2.8173444390182865,
+      "qualifying_trajectory_phase_cells_pct": 0.9359794406712842,
+      "qualified_points_by_obstacle": [
+        38334,
+        43427,
+        34488,
+        19110,
+        12042,
+        7729
+      ]
+    },
+    {
+      "lo": 0.2,
+      "hi": 0.225,
+      "grid_points": 51,
+      "qualified_points": 80172,
+      "share_of_qualified_points_pct": 1.4560184256106108,
+      "qualifying_trajectory_phase_cells_pct": 0.4837190982885206,
+      "qualified_points_by_obstacle": [
+        14797,
+        22291,
+        19670,
+        11670,
+        7040,
+        4704
+      ]
+    },
+    {
+      "lo": 0.225,
+      "hi": 0.25,
+      "grid_points": 51,
+      "qualified_points": 52925,
+      "share_of_qualified_points_pct": 0.9611806512927403,
+      "qualifying_trajectory_phase_cells_pct": 0.3193238696417696,
+      "qualified_points_by_obstacle": [
+        9558,
+        15220,
+        12794,
+        7341,
+        4685,
+        3327
+      ]
+    },
+    {
+      "lo": 0.25,
+      "hi": 0.3,
+      "grid_points": 103,
+      "qualified_points": 187275,
+      "share_of_qualified_points_pct": 3.401135691466187,
+      "qualifying_trajectory_phase_cells_pct": 0.5594783352601516,
+      "qualified_points_by_obstacle": [
+        45426,
+        54159,
+        46767,
+        19737,
+        13002,
+        8184
+      ]
+    },
+    {
+      "lo": 0.3,
+      "hi": 0.35,
+      "grid_points": 102,
+      "qualified_points": 131936,
+      "share_of_qualified_points_pct": 2.3961139425405573,
+      "qualifying_trajectory_phase_cells_pct": 0.39801902753950413,
+      "qualified_points_by_obstacle": [
+        33979,
+        41756,
+        30115,
+        11913,
+        8899,
+        5274
+      ]
+    },
+    {
+      "lo": 0.35,
+      "hi": 0.4,
+      "grid_points": 103,
+      "qualified_points": 100824,
+      "share_of_qualified_points_pct": 1.8310831929322484,
+      "qualifying_trajectory_phase_cells_pct": 0.301208616602694,
+      "qualified_points_by_obstacle": [
+        22864,
+        30805,
+        21630,
+        11347,
+        7565,
+        6613
+      ]
+    },
+    {
+      "lo": 0.4,
+      "hi": 0.45,
+      "grid_points": 102,
+      "qualified_points": 124886,
+      "share_of_qualified_points_pct": 2.268077596926692,
+      "qualifying_trajectory_phase_cells_pct": 0.37675088128561207,
+      "qualified_points_by_obstacle": [
+        30231,
+        34841,
+        25935,
+        14622,
+        10554,
+        8703
+      ]
+    },
+    {
+      "lo": 0.45,
+      "hi": 0.5,
+      "grid_points": 102,
+      "qualified_points": 88394,
+      "share_of_qualified_points_pct": 1.6053396786087952,
+      "qualifying_trajectory_phase_cells_pct": 0.26666333616546606,
+      "qualified_points_by_obstacle": [
+        21767,
+        26521,
+        17599,
+        9951,
+        7432,
+        5124
+      ]
+    },
+    {
+      "lo": 0.5,
+      "hi": 0.55,
+      "grid_points": 103,
+      "qualified_points": 78919,
+      "share_of_qualified_points_pct": 1.4332624623405152,
+      "qualifying_trajectory_phase_cells_pct": 0.23576809900091256,
+      "qualified_points_by_obstacle": [
+        18085,
+        22817,
+        16717,
+        9218,
+        6564,
+        5518
+      ]
+    },
+    {
+      "lo": 0.55,
+      "hi": 0.6,
+      "grid_points": 102,
+      "qualified_points": 116137,
+      "share_of_qualified_points_pct": 2.109185400079074,
+      "qualifying_trajectory_phase_cells_pct": 0.3503572626224487,
+      "qualified_points_by_obstacle": [
+        25158,
+        27818,
+        25016,
+        16932,
+        11075,
+        10138
+      ]
+    },
+    {
+      "lo": 0.6,
+      "hi": 0.65,
+      "grid_points": 103,
+      "qualified_points": 89063,
+      "share_of_qualified_points_pct": 1.6174895105542813,
+      "qualifying_trajectory_phase_cells_pct": 0.26607298877733215,
+      "qualified_points_by_obstacle": [
+        15794,
+        21639,
+        19792,
+        13268,
+        9775,
+        8795
+      ]
+    },
+    {
+      "lo": 0.65,
+      "hi": 0.7,
+      "grid_points": 102,
+      "qualified_points": 101599,
+      "share_of_qualified_points_pct": 1.845158110357886,
+      "qualifying_trajectory_phase_cells_pct": 0.30649962996442276,
+      "qualified_points_by_obstacle": [
+        24127,
+        26433,
+        21495,
+        13562,
+        9080,
+        6902
+      ]
+    },
+    {
+      "lo": 0.7,
+      "hi": 0.75,
+      "grid_points": 102,
+      "qualified_points": 120172,
+      "share_of_qualified_points_pct": 2.1824657766112647,
+      "qualifying_trajectory_phase_cells_pct": 0.3625298824996763,
+      "qualified_points_by_obstacle": [
+        31464,
+        31904,
+        23334,
+        17215,
+        9090,
+        7165
+      ]
+    },
+    {
+      "lo": 0.75,
+      "hi": 0.775,
+      "grid_points": 52,
+      "qualified_points": 27598,
+      "share_of_qualified_points_pct": 0.5012123498229012,
+      "qualifying_trajectory_phase_cells_pct": 0.16331082005488587,
+      "qualified_points_by_obstacle": [
+        3954,
+        6547,
+        6279,
+        4806,
+        3364,
+        2648
+      ]
+    },
+    {
+      "lo": 0.775,
+      "hi": 0.8,
+      "grid_points": 51,
+      "qualified_points": 42965,
+      "share_of_qualified_points_pct": 0.7802952608935775,
+      "qualifying_trajectory_phase_cells_pct": 0.25923004363077246,
+      "qualified_points_by_obstacle": [
+        7927,
+        8758,
+        9087,
+        6850,
+        5947,
+        4396
+      ]
+    },
+    {
+      "lo": 0.8,
+      "hi": 0.825,
+      "grid_points": 51,
+      "qualified_points": 108959,
+      "share_of_qualified_points_pct": 1.9788244229420064,
+      "qualifying_trajectory_phase_cells_pct": 0.6574059426036386,
+      "qualified_points_by_obstacle": [
+        30015,
+        24928,
+        20439,
+        14264,
+        10801,
+        8512
+      ]
+    },
+    {
+      "lo": 0.825,
+      "hi": 0.85,
+      "grid_points": 51,
+      "qualified_points": 126402,
+      "share_of_qualified_points_pct": 2.2956099515296167,
+      "qualifying_trajectory_phase_cells_pct": 0.7626485738395646,
+      "qualified_points_by_obstacle": [
+        37788,
+        29146,
+        23136,
+        15844,
+        11506,
+        8982
+      ]
+    },
+    {
+      "lo": 0.85,
+      "hi": 0.875,
+      "grid_points": 51,
+      "qualified_points": 26393,
+      "share_of_qualified_points_pct": 0.47932812337400654,
+      "qualifying_trajectory_phase_cells_pct": 0.15924260541247473,
+      "qualified_points_by_obstacle": [
+        6758,
+        6008,
+        5002,
+        3873,
+        2595,
+        2157
+      ]
+    },
+    {
+      "lo": 0.875,
+      "hi": 0.9,
+      "grid_points": 52,
+      "qualified_points": 7439,
+      "share_of_qualified_points_pct": 0.13510104610234663,
+      "qualifying_trajectory_phase_cells_pct": 0.0440201895205557,
+      "qualified_points_by_obstacle": [
+        473,
+        937,
+        2178,
+        1545,
+        1351,
+        955
+      ]
+    },
+    {
+      "lo": 0.9,
+      "hi": 0.925,
+      "grid_points": 51,
+      "qualified_points": 59460,
+      "share_of_qualified_points_pct": 1.0798639872624722,
+      "qualifying_trajectory_phase_cells_pct": 0.3587529010656518,
+      "qualified_points_by_obstacle": [
+        19922,
+        13929,
+        10464,
+        6638,
+        5122,
+        3385
+      ]
+    },
+    {
+      "lo": 0.925,
+      "hi": 0.95,
+      "grid_points": 51,
+      "qualified_points": 863770,
+      "share_of_qualified_points_pct": 15.687085709345872,
+      "qualifying_trajectory_phase_cells_pct": 5.211570692120384,
+      "qualified_points_by_obstacle": [
+        276757,
+        191947,
+        144227,
+        106888,
+        81526,
+        62425
+      ]
+    },
+    {
+      "lo": 0.95,
+      "hi": 0.96,
+      "grid_points": 21,
+      "qualified_points": 453461,
+      "share_of_qualified_points_pct": 8.23538855580269,
+      "qualifying_trajectory_phase_cells_pct": 6.644485218375465,
+      "qualified_points_by_obstacle": [
+        132146,
+        97229,
+        76347,
+        61672,
+        48170,
+        37897
+      ]
+    },
+    {
+      "lo": 0.96,
+      "hi": 0.97,
+      "grid_points": 20,
+      "qualified_points": 172627,
+      "share_of_qualified_points_pct": 3.1351106715297474,
+      "qualifying_trajectory_phase_cells_pct": 2.6559470986085385,
+      "qualified_points_by_obstacle": [
+        47234,
+        37147,
+        29755,
+        24307,
+        19010,
+        15174
+      ]
+    },
+    {
+      "lo": 0.97,
+      "hi": 0.98,
+      "grid_points": 21,
+      "qualified_points": 11307,
+      "share_of_qualified_points_pct": 0.20534850494410986,
+      "qualifying_trajectory_phase_cells_pct": 0.16567950576603363,
+      "qualified_points_by_obstacle": [
+        2520,
+        2188,
+        2200,
+        1847,
+        1453,
+        1099
+      ]
+    },
+    {
+      "lo": 0.98,
+      "hi": 0.99,
+      "grid_points": 20,
+      "qualified_points": 0,
+      "share_of_qualified_points_pct": 0.0,
+      "qualifying_trajectory_phase_cells_pct": 0.0,
+      "qualified_points_by_obstacle": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "lo": 0.99,
+      "hi": 0.995,
+      "grid_points": 10,
+      "qualified_points": 0,
+      "share_of_qualified_points_pct": 0.0,
+      "qualifying_trajectory_phase_cells_pct": 0.0,
+      "qualified_points_by_obstacle": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "lo": 0.995,
+      "hi": 1.0,
+      "grid_points": 11,
+      "qualified_points": 0,
+      "share_of_qualified_points_pct": 0.0,
+      "qualifying_trajectory_phase_cells_pct": 0.0,
+      "qualified_points_by_obstacle": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "phase_early_middle_late": [
+    {
+      "points": 2466663,
+      "points_pct": 44.79752005403316
+    },
+    {
+      "points": 1445129,
+      "points_pct": 26.2452533476056
+    },
+    {
+      "points": 1594457,
+      "points_pct": 28.957226598361245
+    }
+  ],
+  "phase_of_all_qualifying_points_p01_p10_p50_p90_p99": [
+    0.033203125,
+    0.04638671875,
+    0.3349609375,
+    0.95166015625,
+    0.9658203125
+  ],
+  "first_last_qualified_phase": [
+    0.021484375,
+    0.978515625
+  ],
+  "obstacles": [
+    {
+      "obstacles": 0,
+      "train": 79388,
+      "passing": 17169,
+      "pass_pct": 21.626694210711946,
+      "train_share_pct": 24.428429882270404,
+      "share_of_passing_pct": 27.77615996893807,
+      "pass_phase_early_middle_late": [
+        10596,
+        2093,
+        7778
+      ],
+      "max_speed_p10_p50_p90": [
+        0.42349680364131925,
+        0.7557406425476074,
+        1.1681265115737915
+      ]
+    },
+    {
+      "obstacles": 1,
+      "train": 65039,
+      "passing": 14611,
+      "pass_pct": 22.46498254893218,
+      "train_share_pct": 20.0131084183124,
+      "share_of_passing_pct": 23.637804956966285,
+      "pass_phase_early_middle_late": [
+        8814,
+        2880,
+        5645
+      ],
+      "max_speed_p10_p50_p90": [
+        0.4433882117271423,
+        0.7723654508590698,
+        1.1782062053680424
+      ]
+    },
+    {
+      "obstacles": 2,
+      "train": 57250,
+      "passing": 12142,
+      "pass_pct": 21.208733624454148,
+      "train_share_pct": 17.616360290723794,
+      "share_of_passing_pct": 19.643434931728468,
+      "pass_phase_early_middle_late": [
+        7050,
+        2513,
+        4522
+      ],
+      "max_speed_p10_p50_p90": [
+        0.4718209862709045,
+        0.7694846391677856,
+        1.154033124446869
+      ]
+    },
+    {
+      "obstacles": 3,
+      "train": 48904,
+      "passing": 7821,
+      "pass_pct": 15.992556846065762,
+      "train_share_pct": 15.048218055153823,
+      "share_of_passing_pct": 12.652882935352359,
+      "pass_phase_early_middle_late": [
+        3667,
+        1516,
+        3604
+      ],
+      "max_speed_p10_p50_p90": [
+        0.4683516025543213,
+        0.7280756235122681,
+        1.090028238296509
+      ]
+    },
+    {
+      "obstacles": 4,
+      "train": 40811,
+      "passing": 5770,
+      "pass_pct": 14.138345054029552,
+      "train_share_pct": 12.5579262851481,
+      "share_of_passing_pct": 9.334757005112277,
+      "pass_phase_early_middle_late": [
+        2447,
+        1100,
+        2827
+      ],
+      "max_speed_p10_p50_p90": [
+        0.4710366129875183,
+        0.7157394886016846,
+        1.0648361444473267
+      ]
+    },
+    {
+      "obstacles": 5,
+      "train": 33590,
+      "passing": 4299,
+      "pass_pct": 12.79845192021435,
+      "train_share_pct": 10.33595706839148,
+      "share_of_passing_pct": 6.954960201902543,
+      "pass_phase_early_middle_late": [
+        1619,
+        833,
+        2243
+      ],
+      "max_speed_p10_p50_p90": [
+        0.4729904145002365,
+        0.7015038132667542,
+        1.0457358598709106
+      ]
+    }
+  ],
+  "matched_obstacle_pairs": [
+    {
+      "a": 0,
+      "b": 1,
+      "families_with_both": 64423,
+      "pass_rate_a_pct": 21.99214566226348,
+      "pass_rate_b_pct": 22.34139981062664,
+      "only_a": 7332,
+      "only_b": 7557,
+      "both": 6836,
+      "neither": 42698
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "families_with_both": 56714,
+      "pass_rate_a_pct": 22.42303487675001,
+      "pass_rate_b_pct": 21.160560002821175,
+      "only_a": 7717,
+      "only_b": 7001,
+      "both": 5000,
+      "neither": 36996
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "families_with_both": 48476,
+      "pass_rate_a_pct": 22.13672745276013,
+      "pass_rate_b_pct": 15.983166927964353,
+      "only_a": 7823,
+      "only_b": 4840,
+      "both": 2908,
+      "neither": 32905
+    },
+    {
+      "a": 0,
+      "b": 4,
+      "families_with_both": 40465,
+      "pass_rate_a_pct": 22.125293463486965,
+      "pass_rate_b_pct": 14.13073026071914,
+      "only_a": 6831,
+      "only_b": 3596,
+      "both": 2122,
+      "neither": 27916
+    },
+    {
+      "a": 0,
+      "b": 5,
+      "families_with_both": 33334,
+      "pass_rate_a_pct": 22.073558528829423,
+      "pass_rate_b_pct": 12.752744945101098,
+      "only_a": 5819,
+      "only_b": 2712,
+      "both": 1539,
+      "neither": 23264
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "families_with_both": 47131,
+      "pass_rate_a_pct": 23.03367210540833,
+      "pass_rate_b_pct": 21.30869279242961,
+      "only_a": 6769,
+      "only_b": 5956,
+      "both": 4087,
+      "neither": 30319
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "families_with_both": 40340,
+      "pass_rate_a_pct": 22.82350024789291,
+      "pass_rate_b_pct": 16.02875557759048,
+      "only_a": 6737,
+      "only_b": 3996,
+      "both": 2470,
+      "neither": 27137
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "families_with_both": 33719,
+      "pass_rate_a_pct": 22.681574186660338,
+      "pass_rate_b_pct": 14.075150508615321,
+      "only_a": 5899,
+      "only_b": 2997,
+      "both": 1749,
+      "neither": 23074
+    },
+    {
+      "a": 1,
+      "b": 5,
+      "families_with_both": 27801,
+      "pass_rate_a_pct": 22.589115499442467,
+      "pass_rate_b_pct": 13.010323369662961,
+      "only_a": 4996,
+      "only_b": 2333,
+      "both": 1284,
+      "neither": 19188
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "families_with_both": 35909,
+      "pass_rate_a_pct": 21.80511849397087,
+      "pass_rate_b_pct": 16.33295274165251,
+      "only_a": 5811,
+      "only_b": 3846,
+      "both": 2019,
+      "neither": 24233
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "families_with_both": 30135,
+      "pass_rate_a_pct": 22.050771528123445,
+      "pass_rate_b_pct": 14.318898291023727,
+      "only_a": 5156,
+      "only_b": 2826,
+      "both": 1489,
+      "neither": 20664
+    },
+    {
+      "a": 2,
+      "b": 5,
+      "families_with_both": 24986,
+      "pass_rate_a_pct": 21.96029776674938,
+      "pass_rate_b_pct": 12.84319218762507,
+      "only_a": 4428,
+      "only_b": 2150,
+      "both": 1059,
+      "neither": 17349
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "families_with_both": 26457,
+      "pass_rate_a_pct": 16.487130060097517,
+      "pass_rate_b_pct": 14.661526250141739,
+      "only_a": 3320,
+      "only_b": 2837,
+      "both": 1042,
+      "neither": 19258
+    },
+    {
+      "a": 3,
+      "b": 5,
+      "families_with_both": 21912,
+      "pass_rate_a_pct": 16.461299744432274,
+      "pass_rate_b_pct": 13.08415480102227,
+      "only_a": 2862,
+      "only_b": 2122,
+      "both": 745,
+      "neither": 16183
+    },
+    {
+      "a": 4,
+      "b": 5,
+      "families_with_both": 19080,
+      "pass_rate_a_pct": 14.90041928721174,
+      "pass_rate_b_pct": 13.01362683438155,
+      "only_a": 2241,
+      "only_b": 1881,
+      "both": 602,
+      "neither": 14356
+    }
+  ],
+  "endpoints": {
+    "hand_distance_m": {
+      "p10_p50_p90_all": [
+        0.4459456907637577,
+        0.7789176765783737,
+        1.1886524991913712
+      ],
+      "p10_p50_p90_passing": [
+        0.47001436812202,
+        0.8510714385410121,
+        1.2770537434350615
+      ],
+      "p10_p50_p90_nonpassing": [
+        0.4407216040514105,
+        0.7656898139512662,
+        1.1625751133239657
+      ]
+    },
+    "ball_distance_m": {
+      "p10_p50_p90_all": [
+        0.47510847411506163,
+        0.8076241539047517,
+        1.2449988328057415
+      ],
+      "p10_p50_p90_passing": [
+        0.49945065323634524,
+        0.881930629398276,
+        1.3354362535833995
+      ],
+      "p10_p50_p90_nonpassing": [
+        0.4703950044725194,
+        0.7940685415093605,
+        1.218286645317024
+      ]
+    },
+    "horizontal_distance_m": {
+      "p10_p50_p90_all": [
+        0.31659017328340966,
+        0.6612316492736559,
+        1.0928885621783462
+      ],
+      "p10_p50_p90_passing": [
+        0.36253734352427314,
+        0.7432053939716727,
+        1.2002818819946888
+      ],
+      "p10_p50_p90_nonpassing": [
+        0.3081894258899908,
+        0.6440550035498862,
+        1.0580837809553083
+      ]
+    },
+    "joint_distance_rad": {
+      "p10_p50_p90_all": [
+        3.065915765088339,
+        4.847836879192314,
+        6.601724092840339
+      ],
+      "p10_p50_p90_passing": [
+        3.317892371299037,
+        5.044593809415112,
+        6.825771197296381
+      ],
+      "p10_p50_p90_nonpassing": [
+        3.018530853458204,
+        4.799717896486346,
+        6.539635599081647
+      ]
+    },
+    "signed_vertical_m": {
+      "p10_p50_p90_all": [
+        -0.5862813463948742,
+        -0.01092981965943135,
+        0.5709813134986799
+      ],
+      "p10_p50_p90_passing": [
+        -0.5402881966598577,
+        -0.0331026508165565,
+        0.5438749858258948
+      ],
+      "p10_p50_p90_nonpassing": [
+        -0.5980176280392857,
+        -0.004534479724054685,
+        0.5778328639977408
+      ]
+    },
+    "signed_radial_m": {
+      "p10_p50_p90_all": [
+        -0.3197821957638428,
+        -0.0006523384622910688,
+        0.31952521754925073
+      ],
+      "p10_p50_p90_passing": [
+        -0.30977009812402123,
+        -0.014288135924819478,
+        0.2855500968520586
+      ],
+      "p10_p50_p90_nonpassing": [
+        -0.3219117946554821,
+        0.003188042703848759,
+        0.3270257142778844
+      ]
+    },
+    "orientation_change_deg": {
+      "p10_p50_p90_all": [
+        78.59718204005428,
+        112.9352402916291,
+        166.17349801241988
+      ],
+      "p10_p50_p90_passing": [
+        79.00860270685098,
+        113.7060253090167,
+        166.38797388025176
+      ],
+      "p10_p50_p90_nonpassing": [
+        78.51761786091191,
+        112.78259004009423,
+        166.11338690227655
+      ]
+    },
+    "duration_s": {
+      "p10_p50_p90_all": [
+        3.7055420532952317,
+        5.653380086144175,
+        9.442387593381664
+      ],
+      "p10_p50_p90_passing": [
+        3.8116365666359275,
+        5.31981645560338,
+        8.421946731388328
+      ],
+      "p10_p50_p90_nonpassing": [
+        3.6793621891968376,
+        5.775580219517885,
+        9.868431304520241
+      ]
+    },
+    "hand_distance_bins": [
+      {
+        "lo": 0.0,
+        "hi": 0.15,
+        "train": 860,
+        "passing": 96,
+        "pass_pct": 11.162790697674419,
+        "families": 231,
+        "passing_families": 63,
+        "family_pass_pct": 27.272727272727273,
+        "by_obstacle": [
+          {
+            "train": 231,
+            "passing": 20,
+            "pass_pct": 8.658008658008658
+          },
+          {
+            "train": 177,
+            "passing": 23,
+            "pass_pct": 12.994350282485875
+          },
+          {
+            "train": 159,
+            "passing": 26,
+            "pass_pct": 16.352201257861637
+          },
+          {
+            "train": 120,
+            "passing": 14,
+            "pass_pct": 11.666666666666666
+          },
+          {
+            "train": 107,
+            "passing": 9,
+            "pass_pct": 8.411214953271028
+          },
+          {
+            "train": 66,
+            "passing": 4,
+            "pass_pct": 6.0606060606060606
+          }
+        ]
+      },
+      {
+        "lo": 0.15,
+        "hi": 0.3,
+        "train": 6223,
+        "passing": 992,
+        "pass_pct": 15.940864534790293,
+        "families": 1600,
+        "passing_families": 618,
+        "family_pass_pct": 38.625,
+        "by_obstacle": [
+          {
+            "train": 1592,
+            "passing": 204,
+            "pass_pct": 12.814070351758794
+          },
+          {
+            "train": 1254,
+            "passing": 256,
+            "pass_pct": 20.414673046251995
+          },
+          {
+            "train": 1096,
+            "passing": 229,
+            "pass_pct": 20.894160583941606
+          },
+          {
+            "train": 890,
+            "passing": 124,
+            "pass_pct": 13.932584269662922
+          },
+          {
+            "train": 748,
+            "passing": 101,
+            "pass_pct": 13.502673796791443
+          },
+          {
+            "train": 643,
+            "passing": 78,
+            "pass_pct": 12.130637636080872
+          }
+        ]
+      },
+      {
+        "lo": 0.3,
+        "hi": 0.45,
+        "train": 26661,
+        "passing": 4235,
+        "pass_pct": 15.88462548291512,
+        "families": 6828,
+        "passing_families": 2766,
+        "family_pass_pct": 40.50966608084359,
+        "by_obstacle": [
+          {
+            "train": 6757,
+            "passing": 909,
+            "pass_pct": 13.45271570223472
+          },
+          {
+            "train": 5343,
+            "passing": 1120,
+            "pass_pct": 20.962006363466216
+          },
+          {
+            "train": 4710,
+            "passing": 892,
+            "pass_pct": 18.93842887473461
+          },
+          {
+            "train": 3952,
+            "passing": 585,
+            "pass_pct": 14.802631578947368
+          },
+          {
+            "train": 3239,
+            "passing": 418,
+            "pass_pct": 12.905217659771534
+          },
+          {
+            "train": 2660,
+            "passing": 311,
+            "pass_pct": 11.691729323308271
+          }
+        ]
+      },
+      {
+        "lo": 0.45,
+        "hi": 0.6,
+        "train": 51362,
+        "passing": 8226,
+        "pass_pct": 16.01573147463105,
+        "families": 12963,
+        "passing_families": 5456,
+        "family_pass_pct": 42.08902260279256,
+        "by_obstacle": [
+          {
+            "train": 12852,
+            "passing": 1910,
+            "pass_pct": 14.861500155617803
+          },
+          {
+            "train": 10334,
+            "passing": 2037,
+            "pass_pct": 19.711631507644668
+          },
+          {
+            "train": 8968,
+            "passing": 1754,
+            "pass_pct": 19.55842997323818
+          },
+          {
+            "train": 7690,
+            "passing": 1106,
+            "pass_pct": 14.382314694408322
+          },
+          {
+            "train": 6295,
+            "passing": 817,
+            "pass_pct": 12.978554408260525
+          },
+          {
+            "train": 5223,
+            "passing": 602,
+            "pass_pct": 11.525942944667815
+          }
+        ]
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.75,
+        "train": 64957,
+        "passing": 10792,
+        "pass_pct": 16.614067767908,
+        "families": 16218,
+        "passing_families": 6959,
+        "family_pass_pct": 42.90911333086694,
+        "by_obstacle": [
+          {
+            "train": 16065,
+            "passing": 2656,
+            "pass_pct": 16.532835356364767
+          },
+          {
+            "train": 12974,
+            "passing": 2599,
+            "pass_pct": 20.032372437182058
+          },
+          {
+            "train": 11402,
+            "passing": 2268,
+            "pass_pct": 19.891247149622874
+          },
+          {
+            "train": 9768,
+            "passing": 1432,
+            "pass_pct": 14.66011466011466
+          },
+          {
+            "train": 8038,
+            "passing": 1092,
+            "pass_pct": 13.585469022144812
+          },
+          {
+            "train": 6710,
+            "passing": 745,
+            "pass_pct": 11.102831594634873
+          }
+        ]
+      },
+      {
+        "lo": 0.75,
+        "hi": 0.9,
+        "train": 56821,
+        "passing": 9400,
+        "pass_pct": 16.54317945829887,
+        "families": 13855,
+        "passing_families": 5949,
+        "family_pass_pct": 42.937567665102854,
+        "by_obstacle": [
+          {
+            "train": 13741,
+            "passing": 2449,
+            "pass_pct": 17.82257477621716
+          },
+          {
+            "train": 11367,
+            "passing": 2276,
+            "pass_pct": 20.022873229524063
+          },
+          {
+            "train": 9977,
+            "passing": 1883,
+            "pass_pct": 18.873408840332765
+          },
+          {
+            "train": 8574,
+            "passing": 1251,
+            "pass_pct": 14.590622813156052
+          },
+          {
+            "train": 7221,
+            "passing": 881,
+            "pass_pct": 12.200526242902646
+          },
+          {
+            "train": 5941,
+            "passing": 660,
+            "pass_pct": 11.109240868540649
+          }
+        ]
+      },
+      {
+        "lo": 0.9,
+        "hi": null,
+        "train": 118098,
+        "passing": 28071,
+        "pass_pct": 23.769242493522327,
+        "families": 28496,
+        "passing_families": 15956,
+        "family_pass_pct": 55.99382369455362,
+        "by_obstacle": [
+          {
+            "train": 28150,
+            "passing": 9021,
+            "pass_pct": 32.0461811722913
+          },
+          {
+            "train": 23590,
+            "passing": 6300,
+            "pass_pct": 26.706231454005934
+          },
+          {
+            "train": 20938,
+            "passing": 5090,
+            "pass_pct": 24.309867227051296
+          },
+          {
+            "train": 17910,
+            "passing": 3309,
+            "pass_pct": 18.47571189279732
+          },
+          {
+            "train": 15163,
+            "passing": 2452,
+            "pass_pct": 16.170942425641364
+          },
+          {
+            "train": 12347,
+            "passing": 1899,
+            "pass_pct": 15.380254312788532
+          }
+        ]
+      }
+    ],
+    "vertical_delta_bins": [
+      {
+        "lo": null,
+        "hi": -0.2,
+        "train": 91029,
+        "passing": 17451,
+        "pass_pct": 19.170813696734008,
+        "families": 21746,
+        "passing_families": 10574,
+        "family_pass_pct": 48.625034489101445,
+        "by_obstacle": [
+          {
+            "train": 21586,
+            "passing": 5111,
+            "pass_pct": 23.67738348929862
+          },
+          {
+            "train": 17944,
+            "passing": 3927,
+            "pass_pct": 21.884752563530984
+          },
+          {
+            "train": 16006,
+            "passing": 3372,
+            "pass_pct": 21.067099837560914
+          },
+          {
+            "train": 13757,
+            "passing": 2186,
+            "pass_pct": 15.890092316638802
+          },
+          {
+            "train": 11819,
+            "passing": 1612,
+            "pass_pct": 13.639055757678314
+          },
+          {
+            "train": 9917,
+            "passing": 1243,
+            "pass_pct": 12.534032469496823
+          }
+        ]
+      },
+      {
+        "lo": -0.2,
+        "hi": -0.1,
+        "train": 53384,
+        "passing": 10805,
+        "pass_pct": 20.240146860482543,
+        "families": 13168,
+        "passing_families": 6846,
+        "family_pass_pct": 51.98967193195626,
+        "by_obstacle": [
+          {
+            "train": 13054,
+            "passing": 2715,
+            "pass_pct": 20.798222766967978
+          },
+          {
+            "train": 10649,
+            "passing": 2720,
+            "pass_pct": 25.542304441731616
+          },
+          {
+            "train": 9361,
+            "passing": 2282,
+            "pass_pct": 24.37773742121568
+          },
+          {
+            "train": 8064,
+            "passing": 1393,
+            "pass_pct": 17.274305555555557
+          },
+          {
+            "train": 6668,
+            "passing": 987,
+            "pass_pct": 14.802039592081584
+          },
+          {
+            "train": 5588,
+            "passing": 708,
+            "pass_pct": 12.670007158196135
+          }
+        ]
+      },
+      {
+        "lo": -0.1,
+        "hi": 0.1,
+        "train": 40683,
+        "passing": 8332,
+        "pass_pct": 20.480298896344912,
+        "families": 10606,
+        "passing_families": 5079,
+        "family_pass_pct": 47.88798793135961,
+        "by_obstacle": [
+          {
+            "train": 10448,
+            "passing": 2420,
+            "pass_pct": 23.162327718223583
+          },
+          {
+            "train": 8342,
+            "passing": 2016,
+            "pass_pct": 24.16686645888276
+          },
+          {
+            "train": 7215,
+            "passing": 1608,
+            "pass_pct": 22.286902286902286
+          },
+          {
+            "train": 6017,
+            "passing": 991,
+            "pass_pct": 16.470001661957788
+          },
+          {
+            "train": 4843,
+            "passing": 752,
+            "pass_pct": 15.527565558538097
+          },
+          {
+            "train": 3818,
+            "passing": 545,
+            "pass_pct": 14.2744892613934
+          }
+        ]
+      },
+      {
+        "lo": 0.1,
+        "hi": 0.2,
+        "train": 51997,
+        "passing": 8677,
+        "pass_pct": 16.687501201992422,
+        "families": 13020,
+        "passing_families": 5449,
+        "family_pass_pct": 41.85099846390169,
+        "by_obstacle": [
+          {
+            "train": 12897,
+            "passing": 2079,
+            "pass_pct": 16.12002791346825
+          },
+          {
+            "train": 10536,
+            "passing": 2078,
+            "pass_pct": 19.72285497342445
+          },
+          {
+            "train": 9143,
+            "passing": 1768,
+            "pass_pct": 19.337197856283495
+          },
+          {
+            "train": 7786,
+            "passing": 1185,
+            "pass_pct": 15.219624967891086
+          },
+          {
+            "train": 6359,
+            "passing": 867,
+            "pass_pct": 13.634219216857996
+          },
+          {
+            "train": 5276,
+            "passing": 700,
+            "pass_pct": 13.267626990144048
+          }
+        ]
+      },
+      {
+        "lo": 0.2,
+        "hi": null,
+        "train": 87889,
+        "passing": 16547,
+        "pass_pct": 18.827156982102423,
+        "families": 21651,
+        "passing_families": 9819,
+        "family_pass_pct": 45.35125398364971,
+        "by_obstacle": [
+          {
+            "train": 21403,
+            "passing": 4844,
+            "pass_pct": 22.632341260570946
+          },
+          {
+            "train": 17568,
+            "passing": 3870,
+            "pass_pct": 22.028688524590162
+          },
+          {
+            "train": 15525,
+            "passing": 3112,
+            "pass_pct": 20.045088566827697
+          },
+          {
+            "train": 13280,
+            "passing": 2066,
+            "pass_pct": 15.55722891566265
+          },
+          {
+            "train": 11122,
+            "passing": 1552,
+            "pass_pct": 13.954324761733501
+          },
+          {
+            "train": 8991,
+            "passing": 1103,
+            "pass_pct": 12.26782337893449
+          }
+        ]
+      }
+    ],
+    "radial_delta_bins": [
+      {
+        "lo": null,
+        "hi": -0.2,
+        "train": 67954,
+        "passing": 12616,
+        "pass_pct": 18.565500191305883,
+        "families": 16710,
+        "passing_families": 8151,
+        "family_pass_pct": 48.77917414721723,
+        "by_obstacle": [
+          {
+            "train": 16535,
+            "passing": 3512,
+            "pass_pct": 21.23979437556698
+          },
+          {
+            "train": 13585,
+            "passing": 3156,
+            "pass_pct": 23.231505336768496
+          },
+          {
+            "train": 11975,
+            "passing": 2605,
+            "pass_pct": 21.75365344467641
+          },
+          {
+            "train": 10196,
+            "passing": 1522,
+            "pass_pct": 14.927422518634758
+          },
+          {
+            "train": 8599,
+            "passing": 1063,
+            "pass_pct": 12.361902546807768
+          },
+          {
+            "train": 7064,
+            "passing": 758,
+            "pass_pct": 10.730464326160815
+          }
+        ]
+      },
+      {
+        "lo": -0.2,
+        "hi": -0.1,
+        "train": 42855,
+        "passing": 9007,
+        "pass_pct": 21.01738420254346,
+        "families": 10619,
+        "passing_families": 5526,
+        "family_pass_pct": 52.038798380261795,
+        "by_obstacle": [
+          {
+            "train": 10511,
+            "passing": 2511,
+            "pass_pct": 23.889258871658264
+          },
+          {
+            "train": 8555,
+            "passing": 2217,
+            "pass_pct": 25.914669783752192
+          },
+          {
+            "train": 7567,
+            "passing": 1856,
+            "pass_pct": 24.527553852253206
+          },
+          {
+            "train": 6444,
+            "passing": 1062,
+            "pass_pct": 16.480446927374302
+          },
+          {
+            "train": 5418,
+            "passing": 776,
+            "pass_pct": 14.322628276116648
+          },
+          {
+            "train": 4360,
+            "passing": 585,
+            "pass_pct": 13.417431192660551
+          }
+        ]
+      },
+      {
+        "lo": -0.1,
+        "hi": 0.1,
+        "train": 104200,
+        "passing": 21823,
+        "pass_pct": 20.94337811900192,
+        "families": 25666,
+        "passing_families": 12926,
+        "family_pass_pct": 50.36234707394997,
+        "by_obstacle": [
+          {
+            "train": 25401,
+            "passing": 6021,
+            "pass_pct": 23.703791189323255
+          },
+          {
+            "train": 20731,
+            "passing": 5104,
+            "pass_pct": 24.62013409869278
+          },
+          {
+            "train": 18414,
+            "passing": 4259,
+            "pass_pct": 23.129140871076356
+          },
+          {
+            "train": 15644,
+            "passing": 2809,
+            "pass_pct": 17.955765788800818
+          },
+          {
+            "train": 13093,
+            "passing": 2076,
+            "pass_pct": 15.855800809592912
+          },
+          {
+            "train": 10917,
+            "passing": 1554,
+            "pass_pct": 14.2346798571036
+          }
+        ]
+      },
+      {
+        "lo": 0.1,
+        "hi": 0.2,
+        "train": 42326,
+        "passing": 7827,
+        "pass_pct": 18.492179747672825,
+        "families": 10562,
+        "passing_families": 4671,
+        "family_pass_pct": 44.22457867828063,
+        "by_obstacle": [
+          {
+            "train": 10448,
+            "passing": 2170,
+            "pass_pct": 20.769525267993874
+          },
+          {
+            "train": 8518,
+            "passing": 1824,
+            "pass_pct": 21.413477342099085
+          },
+          {
+            "train": 7430,
+            "passing": 1496,
+            "pass_pct": 20.13458950201884
+          },
+          {
+            "train": 6424,
+            "passing": 1022,
+            "pass_pct": 15.909090909090908
+          },
+          {
+            "train": 5190,
+            "passing": 759,
+            "pass_pct": 14.624277456647398
+          },
+          {
+            "train": 4316,
+            "passing": 556,
+            "pass_pct": 12.882298424467098
+          }
+        ]
+      },
+      {
+        "lo": 0.2,
+        "hi": null,
+        "train": 67647,
+        "passing": 10539,
+        "pass_pct": 15.579404851656392,
+        "families": 16634,
+        "passing_families": 6493,
+        "family_pass_pct": 39.034507634964534,
+        "by_obstacle": [
+          {
+            "train": 16493,
+            "passing": 2955,
+            "pass_pct": 17.916691929909657
+          },
+          {
+            "train": 13650,
+            "passing": 2310,
+            "pass_pct": 16.923076923076923
+          },
+          {
+            "train": 11864,
+            "passing": 1926,
+            "pass_pct": 16.233985165205663
+          },
+          {
+            "train": 10196,
+            "passing": 1406,
+            "pass_pct": 13.789721459395842
+          },
+          {
+            "train": 8511,
+            "passing": 1096,
+            "pass_pct": 12.877452708259899
+          },
+          {
+            "train": 6933,
+            "passing": 846,
+            "pass_pct": 12.202509736045002
+          }
+        ]
+      }
+    ],
+    "orientation_bins": [
+      {
+        "lo": 0.0,
+        "hi": 30.0,
+        "train": 1236,
+        "passing": 220,
+        "pass_pct": 17.79935275080906,
+        "families": 301,
+        "passing_families": 120,
+        "family_pass_pct": 39.8671096345515,
+        "by_obstacle": [
+          {
+            "train": 298,
+            "passing": 60,
+            "pass_pct": 20.13422818791946
+          },
+          {
+            "train": 252,
+            "passing": 57,
+            "pass_pct": 22.61904761904762
+          },
+          {
+            "train": 214,
+            "passing": 40,
+            "pass_pct": 18.69158878504673
+          },
+          {
+            "train": 186,
+            "passing": 26,
+            "pass_pct": 13.978494623655914
+          },
+          {
+            "train": 156,
+            "passing": 20,
+            "pass_pct": 12.820512820512821
+          },
+          {
+            "train": 130,
+            "passing": 17,
+            "pass_pct": 13.076923076923077
+          }
+        ]
+      },
+      {
+        "lo": 30.0,
+        "hi": 60.0,
+        "train": 8737,
+        "passing": 1570,
+        "pass_pct": 17.969554767082524,
+        "families": 2156,
+        "passing_families": 939,
+        "family_pass_pct": 43.55287569573284,
+        "by_obstacle": [
+          {
+            "train": 2135,
+            "passing": 392,
+            "pass_pct": 18.360655737704917
+          },
+          {
+            "train": 1698,
+            "passing": 335,
+            "pass_pct": 19.729093050647823
+          },
+          {
+            "train": 1547,
+            "passing": 357,
+            "pass_pct": 23.076923076923077
+          },
+          {
+            "train": 1350,
+            "passing": 204,
+            "pass_pct": 15.11111111111111
+          },
+          {
+            "train": 1109,
+            "passing": 155,
+            "pass_pct": 13.976555455365194
+          },
+          {
+            "train": 898,
+            "passing": 127,
+            "pass_pct": 14.142538975501113
+          }
+        ]
+      },
+      {
+        "lo": 60.0,
+        "hi": 90.0,
+        "train": 57692,
+        "passing": 11003,
+        "pass_pct": 19.07196838383138,
+        "families": 14196,
+        "passing_families": 6853,
+        "family_pass_pct": 48.2741617357002,
+        "by_obstacle": [
+          {
+            "train": 14066,
+            "passing": 2888,
+            "pass_pct": 20.531778757287075
+          },
+          {
+            "train": 11633,
+            "passing": 2633,
+            "pass_pct": 22.633886357775296
+          },
+          {
+            "train": 10109,
+            "passing": 2224,
+            "pass_pct": 22.000197843505788
+          },
+          {
+            "train": 8639,
+            "passing": 1404,
+            "pass_pct": 16.25188100474592
+          },
+          {
+            "train": 7235,
+            "passing": 1088,
+            "pass_pct": 15.038009675190048
+          },
+          {
+            "train": 6010,
+            "passing": 766,
+            "pass_pct": 12.745424292845257
+          }
+        ]
+      },
+      {
+        "lo": 90.0,
+        "hi": 120.0,
+        "train": 117406,
+        "passing": 21820,
+        "pass_pct": 18.585080830621944,
+        "families": 29043,
+        "passing_families": 13707,
+        "family_pass_pct": 47.1955376510691,
+        "by_obstacle": [
+          {
+            "train": 28774,
+            "passing": 5721,
+            "pass_pct": 19.882532842149164
+          },
+          {
+            "train": 23432,
+            "passing": 5202,
+            "pass_pct": 22.200409696142028
+          },
+          {
+            "train": 20685,
+            "passing": 4370,
+            "pass_pct": 21.126420111191685
+          },
+          {
+            "train": 17660,
+            "passing": 2867,
+            "pass_pct": 16.234428086070213
+          },
+          {
+            "train": 14699,
+            "passing": 2098,
+            "pass_pct": 14.27307980134703
+          },
+          {
+            "train": 12156,
+            "passing": 1562,
+            "pass_pct": 12.849621586048043
+          }
+        ]
+      },
+      {
+        "lo": 120.0,
+        "hi": 150.0,
+        "train": 70727,
+        "passing": 13734,
+        "pass_pct": 19.418326805887425,
+        "families": 17456,
+        "passing_families": 8158,
+        "family_pass_pct": 46.7346471127406,
+        "by_obstacle": [
+          {
+            "train": 17276,
+            "passing": 4004,
+            "pass_pct": 23.176661264181522
+          },
+          {
+            "train": 14169,
+            "passing": 3255,
+            "pass_pct": 22.972686851577386
+          },
+          {
+            "train": 12484,
+            "passing": 2638,
+            "pass_pct": 21.13104774110862
+          },
+          {
+            "train": 10632,
+            "passing": 1666,
+            "pass_pct": 15.669676448457487
+          },
+          {
+            "train": 8917,
+            "passing": 1256,
+            "pass_pct": 14.085454749355165
+          },
+          {
+            "train": 7249,
+            "passing": 915,
+            "pass_pct": 12.622430680093807
+          }
+        ]
+      },
+      {
+        "lo": 150.0,
+        "hi": null,
+        "train": 69184,
+        "passing": 13465,
+        "pass_pct": 19.46259250693802,
+        "families": 17039,
+        "passing_families": 7990,
+        "family_pass_pct": 46.892423264276076,
+        "by_obstacle": [
+          {
+            "train": 16839,
+            "passing": 4104,
+            "pass_pct": 24.371993586317476
+          },
+          {
+            "train": 13855,
+            "passing": 3129,
+            "pass_pct": 22.583904727535185
+          },
+          {
+            "train": 12211,
+            "passing": 2513,
+            "pass_pct": 20.579805093767913
+          },
+          {
+            "train": 10437,
+            "passing": 1654,
+            "pass_pct": 15.847465746862126
+          },
+          {
+            "train": 8695,
+            "passing": 1153,
+            "pass_pct": 13.260494537090281
+          },
+          {
+            "train": 7147,
+            "passing": 912,
+            "pass_pct": 12.760598852665455
+          }
+        ]
+      }
+    ],
+    "duration_bins": [
+      {
+        "lo": 0.0,
+        "hi": 3.0,
+        "train": 8131,
+        "passing": 1082,
+        "pass_pct": 13.307096298118312,
+        "families": 449,
+        "passing_families": 101,
+        "family_pass_pct": 22.494432071269486,
+        "by_obstacle": [
+          {
+            "train": 7267,
+            "passing": 946,
+            "pass_pct": 13.017751479289942
+          },
+          {
+            "train": 748,
+            "passing": 120,
+            "pass_pct": 16.0427807486631
+          },
+          {
+            "train": 107,
+            "passing": 14,
+            "pass_pct": 13.08411214953271
+          },
+          {
+            "train": 7,
+            "passing": 2,
+            "pass_pct": 28.571428571428573
+          },
+          {
+            "train": 2,
+            "passing": 0,
+            "pass_pct": 0.0
+          },
+          {
+            "train": 0,
+            "passing": 0,
+            "pass_pct": null
+          }
+        ]
+      },
+      {
+        "lo": 3.0,
+        "hi": 4.0,
+        "train": 41497,
+        "passing": 7447,
+        "pass_pct": 17.945875605465456,
+        "families": 2280,
+        "passing_families": 681,
+        "family_pass_pct": 29.86842105263158,
+        "by_obstacle": [
+          {
+            "train": 28696,
+            "passing": 4874,
+            "pass_pct": 16.98494563702258
+          },
+          {
+            "train": 9046,
+            "passing": 1735,
+            "pass_pct": 19.17974795489719
+          },
+          {
+            "train": 3110,
+            "passing": 667,
+            "pass_pct": 21.44694533762058
+          },
+          {
+            "train": 473,
+            "passing": 126,
+            "pass_pct": 26.6384778012685
+          },
+          {
+            "train": 136,
+            "passing": 37,
+            "pass_pct": 27.205882352941178
+          },
+          {
+            "train": 36,
+            "passing": 8,
+            "pass_pct": 22.22222222222222
+          }
+        ]
+      },
+      {
+        "lo": 4.0,
+        "hi": 5.0,
+        "train": 73474,
+        "passing": 17343,
+        "pass_pct": 23.604268176497808,
+        "families": 5584,
+        "passing_families": 2398,
+        "family_pass_pct": 42.94412607449857,
+        "by_obstacle": [
+          {
+            "train": 31772,
+            "passing": 7627,
+            "pass_pct": 24.00541357169835
+          },
+          {
+            "train": 23071,
+            "passing": 5373,
+            "pass_pct": 23.288977504226086
+          },
+          {
+            "train": 13422,
+            "passing": 3110,
+            "pass_pct": 23.170913425718968
+          },
+          {
+            "train": 3236,
+            "passing": 731,
+            "pass_pct": 22.589616810877626
+          },
+          {
+            "train": 1374,
+            "passing": 325,
+            "pass_pct": 23.653566229985444
+          },
+          {
+            "train": 599,
+            "passing": 177,
+            "pass_pct": 29.54924874791319
+          }
+        ]
+      },
+      {
+        "lo": 5.0,
+        "hi": 6.0,
+        "train": 55284,
+        "passing": 13182,
+        "pass_pct": 23.844150206207946,
+        "families": 7923,
+        "passing_families": 3628,
+        "family_pass_pct": 45.79073583238672,
+        "by_obstacle": [
+          {
+            "train": 9506,
+            "passing": 2870,
+            "pass_pct": 30.191458026509572
+          },
+          {
+            "train": 17883,
+            "passing": 4155,
+            "pass_pct": 23.23435665156853
+          },
+          {
+            "train": 16276,
+            "passing": 3775,
+            "pass_pct": 23.193659375768004
+          },
+          {
+            "train": 6092,
+            "passing": 1288,
+            "pass_pct": 21.142481943532502
+          },
+          {
+            "train": 3540,
+            "passing": 727,
+            "pass_pct": 20.536723163841806
+          },
+          {
+            "train": 1987,
+            "passing": 367,
+            "pass_pct": 18.470055359838952
+          }
+        ]
+      },
+      {
+        "lo": 6.0,
+        "hi": 8.0,
+        "train": 70797,
+        "passing": 14399,
+        "pass_pct": 20.3384324194528,
+        "families": 24455,
+        "passing_families": 11947,
+        "family_pass_pct": 48.85299529748518,
+        "by_obstacle": [
+          {
+            "train": 1942,
+            "passing": 765,
+            "pass_pct": 39.3923789907312
+          },
+          {
+            "train": 10479,
+            "passing": 2483,
+            "pass_pct": 23.695009065750547
+          },
+          {
+            "train": 15092,
+            "passing": 3358,
+            "pass_pct": 22.250198780811026
+          },
+          {
+            "train": 18875,
+            "passing": 3523,
+            "pass_pct": 18.664900662251657
+          },
+          {
+            "train": 14216,
+            "passing": 2518,
+            "pass_pct": 17.712436691052336
+          },
+          {
+            "train": 10193,
+            "passing": 1752,
+            "pass_pct": 17.188266457372706
+          }
+        ]
+      },
+      {
+        "lo": 8.0,
+        "hi": 10.0,
+        "train": 48232,
+        "passing": 6147,
+        "pass_pct": 12.744650854204677,
+        "families": 24095,
+        "passing_families": 11668,
+        "family_pass_pct": 48.42498443660511,
+        "by_obstacle": [
+          {
+            "train": 149,
+            "passing": 72,
+            "pass_pct": 48.32214765100671
+          },
+          {
+            "train": 2602,
+            "passing": 561,
+            "pass_pct": 21.56033820138355
+          },
+          {
+            "train": 5994,
+            "passing": 864,
+            "pass_pct": 14.414414414414415
+          },
+          {
+            "train": 13432,
+            "passing": 1613,
+            "pass_pct": 12.008636092912448
+          },
+          {
+            "train": 13471,
+            "passing": 1590,
+            "pass_pct": 11.80313265533368
+          },
+          {
+            "train": 12584,
+            "passing": 1447,
+            "pass_pct": 11.49872854418309
+          }
+        ]
+      },
+      {
+        "lo": 10.0,
+        "hi": null,
+        "train": 27567,
+        "passing": 2212,
+        "pass_pct": 8.0240867704139,
+        "families": 15405,
+        "passing_families": 7344,
+        "family_pass_pct": 47.672833495618306,
+        "by_obstacle": [
+          {
+            "train": 56,
+            "passing": 15,
+            "pass_pct": 26.785714285714285
+          },
+          {
+            "train": 1210,
+            "passing": 184,
+            "pass_pct": 15.206611570247935
+          },
+          {
+            "train": 3249,
+            "passing": 354,
+            "pass_pct": 10.895660203139428
+          },
+          {
+            "train": 6789,
+            "passing": 538,
+            "pass_pct": 7.9245838856974515
+          },
+          {
+            "train": 8072,
+            "passing": 573,
+            "pass_pct": 7.098612487611496
+          },
+          {
+            "train": 8191,
+            "passing": 548,
+            "pass_pct": 6.690269808326212
+          }
+        ]
+      }
+    ],
+    "direction": [
+      {
+        "direction": "forward",
+        "train": 164837,
+        "passing": 30892,
+        "pass_pct": 18.740938017556736
+      },
+      {
+        "direction": "reverse",
+        "train": 160145,
+        "passing": 30920,
+        "pass_pct": 19.30750257579069
+      }
+    ],
+    "span_distance_cross": [
+      {
+        "lo": 0.0,
+        "hi": 0.25,
+        "by_distance": [
+          {
+            "train": 860,
+            "passing": 96,
+            "pass_pct": 11.162790697674419,
+            "hit_phase": 54,
+            "hit_pct_of_distance": 6.27906976744186
+          },
+          {
+            "train": 6223,
+            "passing": 992,
+            "pass_pct": 15.940864534790293,
+            "hit_phase": 565,
+            "hit_pct_of_distance": 9.079222240077133
+          },
+          {
+            "train": 26661,
+            "passing": 4235,
+            "pass_pct": 15.88462548291512,
+            "hit_phase": 2480,
+            "hit_pct_of_distance": 9.301976670042384
+          },
+          {
+            "train": 51362,
+            "passing": 8226,
+            "pass_pct": 16.01573147463105,
+            "hit_phase": 4891,
+            "hit_pct_of_distance": 9.522604259958724
+          },
+          {
+            "train": 64957,
+            "passing": 10792,
+            "pass_pct": 16.614067767908,
+            "hit_phase": 6374,
+            "hit_pct_of_distance": 9.812645288421571
+          },
+          {
+            "train": 56821,
+            "passing": 9400,
+            "pass_pct": 16.54317945829887,
+            "hit_phase": 5318,
+            "hit_pct_of_distance": 9.359215782897168
+          },
+          {
+            "train": 118098,
+            "passing": 28071,
+            "pass_pct": 23.769242493522327,
+            "hit_phase": 14511,
+            "hit_pct_of_distance": 12.287252959406594
+          }
+        ]
+      },
+      {
+        "lo": 0.25,
+        "hi": 0.85,
+        "by_distance": [
+          {
+            "train": 860,
+            "passing": 96,
+            "pass_pct": 11.162790697674419,
+            "hit_phase": 13,
+            "hit_pct_of_distance": 1.5116279069767442
+          },
+          {
+            "train": 6223,
+            "passing": 992,
+            "pass_pct": 15.940864534790293,
+            "hit_phase": 147,
+            "hit_pct_of_distance": 2.3622047244094486
+          },
+          {
+            "train": 26661,
+            "passing": 4235,
+            "pass_pct": 15.88462548291512,
+            "hit_phase": 563,
+            "hit_pct_of_distance": 2.111698735981396
+          },
+          {
+            "train": 51362,
+            "passing": 8226,
+            "pass_pct": 16.01573147463105,
+            "hit_phase": 1125,
+            "hit_pct_of_distance": 2.190335267318251
+          },
+          {
+            "train": 64957,
+            "passing": 10792,
+            "pass_pct": 16.614067767908,
+            "hit_phase": 1474,
+            "hit_pct_of_distance": 2.2691934664470343
+          },
+          {
+            "train": 56821,
+            "passing": 9400,
+            "pass_pct": 16.54317945829887,
+            "hit_phase": 1526,
+            "hit_pct_of_distance": 2.6856267929110715
+          },
+          {
+            "train": 118098,
+            "passing": 28071,
+            "pass_pct": 23.769242493522327,
+            "hit_phase": 6087,
+            "hit_pct_of_distance": 5.154193974495758
+          }
+        ]
+      },
+      {
+        "lo": 0.85,
+        "hi": 1.0,
+        "by_distance": [
+          {
+            "train": 860,
+            "passing": 96,
+            "pass_pct": 11.162790697674419,
+            "hit_phase": 41,
+            "hit_pct_of_distance": 4.767441860465116
+          },
+          {
+            "train": 6223,
+            "passing": 992,
+            "pass_pct": 15.940864534790293,
+            "hit_phase": 446,
+            "hit_pct_of_distance": 7.166961272698056
+          },
+          {
+            "train": 26661,
+            "passing": 4235,
+            "pass_pct": 15.88462548291512,
+            "hit_phase": 1743,
+            "hit_pct_of_distance": 6.537639248340272
+          },
+          {
+            "train": 51362,
+            "passing": 8226,
+            "pass_pct": 16.01573147463105,
+            "hit_phase": 3257,
+            "hit_pct_of_distance": 6.341263969471594
+          },
+          {
+            "train": 64957,
+            "passing": 10792,
+            "pass_pct": 16.614067767908,
+            "hit_phase": 4311,
+            "hit_pct_of_distance": 6.636698123373924
+          },
+          {
+            "train": 56821,
+            "passing": 9400,
+            "pass_pct": 16.54317945829887,
+            "hit_phase": 3921,
+            "hit_pct_of_distance": 6.900617729360624
+          },
+          {
+            "train": 118098,
+            "passing": 28071,
+            "pass_pct": 23.769242493522327,
+            "hit_phase": 12900,
+            "hit_pct_of_distance": 10.923131636437535
+          }
+        ]
+      }
+    ]
+  }
+}
