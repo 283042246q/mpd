@@ -17,6 +17,8 @@ def event_cache_contract(dataset, phases):
     root = Path(__file__).resolve().parents[1]
     readers = (Path(__file__), root / "datasets/warehouse_event_dataset.py",
                root / "parametric_trajectory/joint_timing_codec.py")
+    if "tcp" in dataset.manifest:
+        readers += (root / "datasets/warehouse_tcp_dataset.py",)
     return dict(version=CACHE_DIR, dataset_identity=identity(dataset.manifest), phases=list(phases),
                 codec=CODEC_CONTRACT, reader_hashes={p.name: sha256_file(p) for p in readers})
 
@@ -25,7 +27,15 @@ class EventCache:
     def __init__(self, path, dataset, phases):
         self.root = path / dataset.split
         manifest = json.loads((path / "manifest.json").read_text())
-        if manifest["contract"] != event_cache_contract(dataset, phases):
+        expected = event_cache_contract(dataset, phases)
+        # The fingerprint changed when virtual TCP support was added. Pre-TCP
+        # caches for the legacy frame remain valid with the same timing codec.
+        legacy = dict(expected, reader_hashes=dict(expected["reader_hashes"]))
+        legacy["reader_hashes"].update({
+            "warehouse_event_dataset.py": "1efa0b88028edae560e3badc9ab5347ec367e06862bb79026401cb2c85ae03a5",
+            "warehouse_event_cache.py": "b1e6674c7003dec516f5672b5b00ce6856c93525ae16b28bf512ad78d6cac086",
+        })
+        if manifest["contract"] != expected and ("tcp" in dataset.manifest or manifest["contract"] != legacy):
             raise ValueError(f"event cache contract mismatch at {path}; use an uncached loader or rebuild")
         self.files = manifest["splits"][dataset.split]
         count = len(dataset) if dataset.split == "train" else len(dataset) * len(phases)

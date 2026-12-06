@@ -20,7 +20,9 @@ from mpd.models.diffusion_models.warehouse_event import (
 from mpd.timing_training.trainer import _atomic_torch_save
 
 
-STATIC_STAGES = ("static", "static_tangent")
+POSITION_STAGES = ("static_position", "static_position_tangent")
+TANGENT_STAGES = ("static_tangent", "static_position_tangent")
+STATIC_STAGES = ("static", "static_tangent", *POSITION_STAGES)
 
 
 def model_version(stage, manifest=None, tangent_prior=False, context="full"):
@@ -35,6 +37,8 @@ def dataset_identity(stage, manifest, event_bank=None):
     # Paths in the provenance manifest can change when the same data is moved.
     contract = {k: manifest[k] for k in ("version", "frame", "reference_link", "robot_hashes",
                                          "layout", "prior_normalization")}
+    if "tcp" in manifest:
+        contract["tcp_offset_m"] = manifest["tcp"]["offset_m"]
     contract["static_namespace"] = manifest["static"]["namespace"]
     contract["static_split_counts"] = manifest["static"]["split_counts"]
     if stage in STATIC_STAGES:
@@ -51,7 +55,10 @@ def dataset_identity(stage, manifest, event_bank=None):
 
 def make_model(stage, manifest, prior_path=None, restoring=False, tangent_prior=False, context="full"):
     if stage in STATIC_STAGES:
-        spatial = build_event_spatial(include_tangent=stage == "static_tangent")
+        if stage in POSITION_STAGES and "tcp" not in manifest:
+            raise ValueError("position-only static training requires the fingertip TCP dataset")
+        spatial = build_event_spatial(include_tangent=stage in TANGENT_STAGES,
+                                      include_rotation=stage not in POSITION_STAGES)
         if prior_path is not None and stage == "static_tangent":
             prior = torch.load(prior_path, map_location="cpu", weights_only=False)
             if prior.get("version") != model_version("static") or prior["dataset_identity"] != dataset_identity("static", manifest):
@@ -62,13 +69,18 @@ def make_model(stage, manifest, prior_path=None, restoring=False, tangent_prior=
             spatial.load_state_dict(state, strict=True)
         return spatial
     prior = None
+    position_only = context == "tcp_linear"
+    if position_only and "tcp" not in manifest:
+        raise ValueError("tcp_linear JD requires the fingertip TCP dataset")
     if not restoring:
         prior = torch.load(prior_path, map_location="cpu", weights_only=False)
-        tangent_prior = prior.get("version") == model_version("static_tangent")
-        if (prior.get("version") not in (model_version("static"), model_version("static_tangent")) or
+        stages = POSITION_STAGES if position_only else ("static", "static_tangent")
+        baseline_version, tangent_version = map(model_version, stages)
+        tangent_prior = prior.get("version") == tangent_version
+        if (prior.get("version") not in (baseline_version, tangent_version) or
                 prior["dataset_identity"] != dataset_identity("static", manifest)):
-            raise ValueError("JD requires a matching event-static or event-static-tangent checkpoint")
-    spatial = build_event_spatial(include_tangent=tangent_prior)
+            raise ValueError(f"JD requires a matching {baseline_version} or {tangent_version} checkpoint")
+    spatial = build_event_spatial(include_tangent=tangent_prior, include_rotation=not position_only)
     if prior is not None:
         spatial.load_state_dict(prior["ema"], strict=True)
     denoiser = EventResidualDenoiser(spatial, manifest["prior_normalization"],
@@ -80,8 +92,11 @@ def batch_loss(stage, model, batch, device, warmup=False, tangent_dropout=0.):
     p = batch["p"].to(device)
     if stage in STATIC_STAGES:
         fields = batch["spatial_condition"]
-        context = {k: fields[k].to(device) for k in ("q_start", "event_rotation", "event_position", "event_phase")}
-        if stage == "static_tangent":
+        keys = ("q_start", "event_position", "event_phase")
+        if stage not in POSITION_STAGES:
+            keys += ("event_rotation",)
+        context = {key: fields[key].to(device) for key in keys}
+        if stage in TANGENT_STAGES:
             direction = fields["event_tangent"].to(device)
             if tangent_dropout:
                 keep = torch.rand_like(context["event_phase"]) >= tangent_dropout
@@ -162,7 +177,7 @@ def train(stage, args):
     args.output.mkdir(parents=True, exist_ok=True)
     options = dict(batch_size=args.batch_size, num_workers=args.num_workers, seed=args.seed,
                    terminal_probability=args.terminal_probability, pin_memory=device.type == "cuda",
-                   include_tangent=stage == "static_tangent", use_event_cache=not getattr(args, "no_event_cache", False))
+                   include_tangent=stage in TANGENT_STAGES, use_event_cache=not getattr(args, "no_event_cache", False))
     if event_bank is not None:
         source_manifest = read_event_manifest(args.dataset)
         loader = make_event_bank_loader(event_bank, source_manifest, batch_size=args.batch_size,
@@ -255,10 +270,11 @@ def train(stage, args):
     return path
 
 
-def main(stage):
+def main(stage, *, fingertip_jd=False):
     static = stage in STATIC_STAGES
+    dataset_name = "v2-fingertip" if stage in POSITION_STAGES or fingertip_jd else ("v1" if static else "v2")
     parser = argparse.ArgumentParser(description=f"Train Warehouse event-conditioned {stage} from scratch")
-    parser.add_argument("--dataset", type=Path, default=Path("logs/warehouse-event-data") / ("v1" if static else "v2"))
+    parser.add_argument("--dataset", type=Path, default=Path("logs/warehouse-event-data") / dataset_name)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--batch-size", type=int, default=512 if static else 64)
@@ -276,17 +292,25 @@ def main(stage):
     parser.add_argument("--archive-checkpoints", action="store_true",
                         help="keep each saved checkpoint as old/<step>step.pt")
     parser.add_argument("--resume", action="store_true", help="continue last.pt in the same output directory")
+    if stage == "static_position":
+        parser.add_argument("--tangent", action="store_true", help="also condition on the unit TCP tangent")
     if stage == "static_tangent":
         parser.add_argument("--spatial-checkpoint", type=Path, help="initialize from baseline static EMA, starting at step zero")
         parser.add_argument("--tangent-dropout", type=float, default=0., help="probability of hiding direction during training")
     if not static:
-        parser.add_argument("--event-bank", type=Path, help="read a frozen offline event bank for training")
-        parser.add_argument("--jd-context", choices=("full", "linear"), default="full",
-                            help="linear drops event time, its mask and angular velocity")
+        bank = Path("logs/warehouse-event-data/v2-fingertip-mixed-v1") if fingertip_jd else None
+        parser.add_argument("--event-bank", type=Path, default=bank, help="read a frozen offline event bank for training")
+        if fingertip_jd:
+            parser.set_defaults(jd_context="tcp_linear")
+        else:
+            parser.add_argument("--jd-context", choices=("full", "linear"), default="full",
+                                help="linear drops event time, its mask and angular velocity")
         parser.add_argument("--no-event-cache", action="store_true", help="compute all event labels online")
         parser.add_argument("--spatial-checkpoint", type=Path, help="trained event-static checkpoint (EMA weights)")
         parser.add_argument("--timing-warmup-steps", type=int, default=1000)
     args = parser.parse_args()
+    if stage == "static_position" and args.tangent:
+        stage = "static_position_tangent"
     if min(args.batch_size, args.accumulate_steps, args.max_steps, args.log_every,
            args.validate_every, args.checkpoint_every) < 1 or args.lr <= 0 or args.num_workers < 0:
         parser.error("step counts, batch size and lr must be positive and num-workers nonnegative")

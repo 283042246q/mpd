@@ -14,6 +14,7 @@ from mpd.datasets.warehouse_event_cache import CACHE_DIR, EventCache
 from mpd.datasets.warehouse_joint_cache import CachedWarehouseJointDataset
 from mpd.datasets.warehouse_joint_dataset import WarehouseJointDataset, collate_joint, identity
 from mpd.parametric_trajectory.joint_timing_codec import JointTimingCodec
+from mpd.datasets.warehouse_tcp_dataset import PortableWarehouseJointDataset, TCP_LINK, tcp_pose
 
 
 VERSION = "warehouse_events_v1"
@@ -33,6 +34,11 @@ def read_event_manifest(root):
     expected = manifest.pop("identity")
     if manifest.get("version") not in (VERSION, TIMED_VERSION) or identity(manifest) != expected:
         raise ValueError("invalid Warehouse event dataset manifest")
+    if "tcp" in manifest:
+        offset = np.asarray(manifest["tcp"]["offset_m"])
+        if (manifest["reference_link"] != TCP_LINK or offset.shape != (3,) or
+                not np.isfinite(offset).all()):
+            raise ValueError("invalid virtual fingertip TCP")
     if manifest["version"] == TIMED_VERSION:
         stats = manifest["event_normalization"]
         if (manifest["time_fraction"] != TIME_FRACTION or not np.isfinite(stats["log_time_mean"])
@@ -73,7 +79,9 @@ class WarehouseEventDataset(Dataset):
         else:
             config = self.manifest["multiworld"]
             options = dict(split=split, representation="tau_r", include_world=include_world)
-            if config["tensor_cache"]:
+            if "tcp" in self.manifest:
+                self._dynamic = PortableWarehouseJointDataset(self.root, split, include_world)
+            elif config["tensor_cache"]:
                 self._dynamic = CachedWarehouseJointDataset(config["snapshot"], config["tensor_cache"], **options)
             else:
                 self._dynamic = WarehouseJointDataset(config["snapshot"], **options)
@@ -196,7 +204,7 @@ def timed_event_features(twist, time_s, has_time, stats):
 
 
 def point_twist(jac, pose, joint_derivative):
-    """TorchKin spatial twist expressed at the hand origin in the base frame."""
+    """TorchKin spatial twist expressed at the supplied pose origin in the base frame."""
     twist = (jac @ joint_derivative.unsqueeze(-1)).squeeze(-1)
     angular = twist[:, 3:]
     linear = twist[:, :3] + torch.linalg.cross(angular, pose[:, :3, 3])
@@ -216,6 +224,7 @@ class WarehouseEventCollator:
         self.prior_normalization = dataset.manifest["prior_normalization"]
         self.dynamic_normalization = None if dataset._dynamic is None else dataset._dynamic.normalization
         self.robot_hashes = dataset.manifest["robot_hashes"]
+        self.tcp_offset = dataset.manifest.get("tcp", {}).get("offset_m")
         self._kinematics = None
         self._codec = None
 
@@ -257,14 +266,14 @@ class WarehouseEventCollator:
             q_event = (basis @ full)[:, 0]
             if self.include_tangent:
                 jac, poses = jacobian(q_event)
-                pose = poses[0]
+                pose = tcp_pose(poses[0], self.tcp_offset)
                 dp_ds, _ = point_twist(jac[0], pose, (derivative @ full)[:, 0])
                 norm = dp_ds.norm(dim=-1, keepdim=True)
                 # Direction is undefined at a stop. Threshold is in metres per unit phase.
                 tangent = torch.where((norm > 1e-6) & ~terminal, dp_ds / norm.clamp_min(1e-6), 0.)
             else:
-                pose = fk(q_event)[0]
-            labels["source_goal_pose"] = fk(p[:, -1])[0].float()
+                pose = tcp_pose(fk(q_event)[0], self.tcp_offset)
+            labels["source_goal_pose"] = tcp_pose(fk(p[:, -1])[0], self.tcp_offset).float()
         else:
             codec = self._codec
             if self.cache_training:
@@ -276,7 +285,7 @@ class WarehouseEventCollator:
             event = codec.evaluate(context, phase)
             q_event = event.q[:, 0]
             jac, poses = jacobian(q_event)
-            pose = poses[0]
+            pose = tcp_pose(poses[0], self.tcp_offset)
             linear_velocity, angular_velocity = point_twist(jac[0], pose, event.dq[:, 0])
             twist = torch.cat((linear_velocity, angular_velocity), dim=-1).float()
             twist = torch.where(terminal, 0.0, twist)
@@ -288,7 +297,8 @@ class WarehouseEventCollator:
                 event_time_s=event.time_from_start.float(),
                 duration_s=event.duration[:, None].float(),
                 time_after_event_s=(event.duration[:, None] - event.time_from_start).float(),
-                source_goal_pose=torch.cat((goal[:, 3:].reshape(-1, 3, 3), goal[:, :3, None]), dim=-1),
+                source_goal_pose=tcp_pose(torch.cat((goal[:, 3:].reshape(-1, 3, 3), goal[:, :3, None]), dim=-1),
+                                          self.tcp_offset),
             )
             p, q_start = codec.q_mean + p * codec.q_std, full[:, 0]
 

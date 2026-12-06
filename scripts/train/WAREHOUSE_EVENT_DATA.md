@@ -84,6 +84,28 @@ The last two JD features are `[mask * (log1p(seconds) - mean) / std, mask]`.
 Time statistics include terminal and interior training events. Physical labels remain available
 under `labels`. The checkpoint embeds the manifest for inference and checks its statistics on resume.
 
+### Export data at the Panda fingertip TCP
+
+```bash
+python -m scripts.train.export_warehouse_fingertip_dataset \
+  --dataset logs/warehouse-event-data/v2 --output logs/warehouse-event-data/v2-fingertip
+```
+
+The export copies every static trajectory, the original splits, and the complete Multiworld
+training tensors and snapshot. The virtual TCP lies on the symmetric hand centerline at the
+distal plane of the finger collision meshes. Use `--offset-xyz X Y Z` to provide a measured
+offset in the hand frame, in metres. The export keeps the hand axes for pose labels and
+stores terminal TCP poses in static row order and Multiworld snapshot order.
+The loader computes interior positions, tangents and linear velocities at the virtual TCP
+for the sampled phases. It uses TCP position and twist scales fitted on the training splits.
+
+To train a static prior on this export without orientation, use
+`python -m scripts.train.train_warehouse_event_static_position --output <run-dir>`.
+Its event branch consumes `[p_TCP, s_v]`. Add `--tangent` for `[p_TCP, s_v, d_TCP]`.
+Use separate output directories for the two variants. The default budget is 3,000,000
+optimizer steps. Pass `--checkpoint-every 50000 --archive-checkpoints` to keep numbered
+checkpoints in `old/`.
+
 ### Cache Multiworld event data
 
 ```bash
