@@ -81,7 +81,8 @@ class JointDualSampler:
         model.eval()
         n = len(task)
         args = dict(device=task.device, dtype=task.dtype, generator=generator)
-        p, z = torch.randn((n, 16, 7), **args), torch.randn((n, 6), **args)
+        p = torch.randn((n, 16, 7), **args)
+        z = torch.randn((n, getattr(model.denoiser, "timing_dim", 6)), **args)
 
         def now():
             if task.is_cuda:

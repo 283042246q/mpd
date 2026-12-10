@@ -71,7 +71,8 @@ class JointDualCostGuide:
             with torch.no_grad():
                 phase = torch.linspace(0, 1, self.cost_points, device=p.device, dtype=p.dtype)
                 phase = phase[None].expand(len(p), -1)
-                basis = (self.codec.basis(phase, 21, 5), self.codec.basis(phase, 8, 3))
+                basis = (self.codec.basis(phase, 21, 5), self.codec.basis(phase, len(self.codec.timing_knots) - 4, 3,
+                                          knots=self.codec.timing_knots))
             self._fixed_grid_cache.clear()
             self._fixed_grid_cache[key] = (phase, basis)
         return self._fixed_grid_cache[key]

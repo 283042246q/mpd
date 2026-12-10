@@ -16,7 +16,8 @@ TIMING_FIELDS = ("p", "coeff", "times", "density_shift", "density_normalizer")
 def event_cache_contract(dataset, phases):
     root = Path(__file__).resolve().parents[1]
     readers = (Path(__file__), root / "datasets/warehouse_event_dataset.py",
-               root / "parametric_trajectory/joint_timing_codec.py")
+               root / "parametric_trajectory/joint_timing_codec.py",
+               root / "parametric_trajectory/tau_r_dimension.py")
     if "tcp" in dataset.manifest:
         readers += (root / "datasets/warehouse_tcp_dataset.py",)
     return dict(version=CACHE_DIR, dataset_identity=identity(dataset.manifest), phases=list(phases),
@@ -28,14 +29,24 @@ class EventCache:
         self.root = path / dataset.split
         manifest = json.loads((path / "manifest.json").read_text())
         expected = event_cache_contract(dataset, phases)
-        # The fingerprint changed when virtual TCP support was added. Pre-TCP
-        # caches for the legacy frame remain valid with the same timing codec.
-        legacy = dict(expected, reader_hashes=dict(expected["reader_hashes"]))
-        legacy["reader_hashes"].update({
+        # Six-dimensional caches built before nested tau_r or virtual TCP
+        # support have the same labels as the current six-dimensional loader.
+        previous_hashes = dict(expected["reader_hashes"])
+        previous_hashes.pop("tau_r_dimension.py")
+        previous_hashes.update({
+            "warehouse_event_cache.py": "1c4d896763b85a472e3d7aecbae764b732bbf9083be3fce9a6927d85a369b896",
+            "warehouse_event_dataset.py": "ba036d488e536e5989107ff85127f4700db487831f93126e45fb0b7610f41dcf",
+            "joint_timing_codec.py": "4ac4d49c90141ce774e94dff94d3c597b29f557258c120acb86f7534765a0917",
+        })
+        previous = dict(expected, reader_hashes=previous_hashes)
+        legacy_hashes = dict(previous_hashes, **{
             "warehouse_event_dataset.py": "1efa0b88028edae560e3badc9ab5347ec367e06862bb79026401cb2c85ae03a5",
             "warehouse_event_cache.py": "b1e6674c7003dec516f5672b5b00ce6856c93525ae16b28bf512ad78d6cac086",
         })
-        if manifest["contract"] != expected and ("tcp" in dataset.manifest or manifest["contract"] != legacy):
+        accepted = [expected, previous]
+        if "tcp" not in dataset.manifest:
+            accepted.append(dict(expected, reader_hashes=legacy_hashes))
+        if manifest["contract"] not in accepted:
             raise ValueError(f"event cache contract mismatch at {path}; use an uncached loader or rebuild")
         self.files = manifest["splits"][dataset.split]
         count = len(dataset) if dataset.split == "train" else len(dataset) * len(phases)

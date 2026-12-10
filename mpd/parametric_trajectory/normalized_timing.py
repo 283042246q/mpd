@@ -2,42 +2,31 @@
 
 The normalized density ``pi(s)`` integrates to one.  A trajectory timing is
 therefore reconstructed as ``dt/ds = T * pi(s)`` where ``T`` is total duration
-and the five-vector ``r`` controls only the relative allocation of time along
+and the shape vector ``r`` controls only the relative allocation of time along
 the path.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 import numpy as np
 from scipy import interpolate
 
 from mpd.datasets.spacetime_legacy import open_uniform_knots
+from mpd.parametric_trajectory.tau_r_dimension import TAU_R_DIMS, tau_r_knots
 
 
 NORMALIZED_TIMING_REPRESENTATION = "duration_normalized_log_density_v1"
 
 
 def decode_shape_latent(latent: np.ndarray) -> np.ndarray:
-    """Expand five gauge-fixed values to eight clamped spline coefficients."""
-
+    """Expand 5, 9 or 15 gauge-fixed values into endpoint-tied coefficients."""
     latent = np.asarray(latent, dtype=np.float64)
-    if latent.shape[-1] != 5:
-        raise ValueError(f"shape latent must end in 5 values, got {latent.shape}")
-    zeros = np.zeros_like(latent[..., 0])
-    return np.stack(
-        (
-            zeros,
-            zeros,
-            latent[..., 0],
-            latent[..., 1],
-            latent[..., 2],
-            latent[..., 3],
-            latent[..., 4],
-            latent[..., 4],
-        ),
-        axis=-1,
-    )
+    if latent.ndim == 0 or latent.shape[-1] + 1 not in TAU_R_DIMS:
+        raise ValueError(f"shape latent must end in 5, 9 or 15 values, got {latent.shape}")
+    zeros = np.zeros_like(latent[..., :1])
+    return np.concatenate((zeros, zeros, latent, latent[..., -1:]), axis=-1)
 
 
 @dataclass(frozen=True)
@@ -68,9 +57,8 @@ class MinimumDuration:
 class NormalizedTimingSplineNumpy:
     """CPU implementation of ``dt/ds = T * pi(s; r)``.
 
-    The underlying cubic spline has the same eight-control-point endpoint
-    contract as the v1 TimingSpline.  Removing its additive log-density gauge
-    leaves five non-redundant shape values.
+    The cubic spline uses tied endpoint coefficients and fixes the log-density
+    gauge. Its 8, 12 or 18 coefficients leave 5, 9 or 15 shape values.
     """
 
     def __init__(
@@ -81,17 +69,18 @@ class NormalizedTimingSplineNumpy:
         num_phase_points: int = 128,
         density_floor: float = 1e-3,
     ) -> None:
-        if num_control_points != 8:
-            raise ValueError("v1 normalized timing codec requires exactly 8 control points")
+        if num_control_points != 8 and (num_control_points - 2 not in TAU_R_DIMS or degree != 3):
+            raise ValueError("expected 8, 12 or 18 timing coefficients; wider splines are cubic")
         if not 0.0 <= density_floor < 1.0:
             raise ValueError("density_floor must be in [0, 1)")
         self.num_control_points = int(num_control_points)
-        self.num_shape_control_points = 5
+        self.num_shape_control_points = num_control_points - 3
         self.degree = int(degree)
         self.num_phase_points = int(num_phase_points)
         self.density_floor = float(density_floor)
         self.phase = np.linspace(0.0, 1.0, self.num_phase_points)
-        knots = open_uniform_knots(self.num_control_points, self.degree)
+        knots = (open_uniform_knots(8, self.degree) if num_control_points == 8
+                 else tau_r_knots(num_control_points - 2))
         basis_spline = interpolate.BSpline(
             knots, np.eye(self.num_control_points), self.degree, axis=0
         )
@@ -132,31 +121,47 @@ class NormalizedTimingSplineNumpy:
             normalized_time=normalized_time,
         )
 
-    def fit_normalized_time(self, normalized_time: np.ndarray) -> NormalizedTimingFit:
-        """Fit a monotone zero-to-one curve using one linear least-squares solve."""
-
+    def _fit_target(self, normalized_time):
         normalized_time = np.asarray(normalized_time, dtype=np.float64)
-        expected = (self.num_phase_points,)
-        if normalized_time.shape != expected:
-            raise ValueError(f"normalized_time must have shape {expected}, got {normalized_time.shape}")
+        if normalized_time.ndim not in (1, 2) or normalized_time.shape[-1] != self.num_phase_points:
+            raise ValueError(f"normalized_time must end in {self.num_phase_points} phase samples")
         if not np.all(np.isfinite(normalized_time)):
             raise ValueError("normalized_time contains NaN or Inf")
-        normalized_time = normalized_time - normalized_time[0]
-        if normalized_time[-1] <= 0.0 or not np.all(np.diff(normalized_time) > 0.0):
+        normalized_time = normalized_time - normalized_time[..., :1]
+        if not np.all(normalized_time[..., -1] > 0.0) or not np.all(np.diff(normalized_time, axis=-1) > 0.0):
             raise ValueError("normalized_time must be strictly increasing")
-        normalized_time = normalized_time / normalized_time[-1]
+        normalized_time = normalized_time / normalized_time[..., -1:]
         edge_order = 2 if self.num_phase_points >= 3 else 1
-        target_density = np.gradient(normalized_time, self.phase, edge_order=edge_order)
+        target_density = np.gradient(normalized_time, self.phase, axis=-1, edge_order=edge_order)
         threshold = self.density_floor + np.finfo(np.float64).eps
         clipped = target_density <= threshold
         unit_density = np.maximum(
             (target_density - self.density_floor) / (1.0 - self.density_floor),
             np.finfo(np.float64).tiny,
         )
-        target_log_density = np.log(unit_density)
+        return normalized_time, np.log(unit_density), clipped
+
+    @cached_property
+    def _fit_design(self):
         # The extra constant absorbs the log-density gauge discarded by r.
-        design = np.column_stack((self._latent_basis, np.ones(self.num_phase_points)))
-        solution, *_ = np.linalg.lstsq(design, target_log_density, rcond=None)
+        return np.column_stack((self._latent_basis, np.ones(self.num_phase_points)))
+
+    @cached_property
+    def _fit_projection(self):
+        return np.linalg.pinv(self._fit_design)[:self.num_shape_control_points].T
+
+    def fit_shape_batch(self, reference_time):
+        """Fit the same shape target for a batch of dense clock curves."""
+        _, target, _ = self._fit_target(reference_time)
+        return target @ self._fit_projection
+
+    def fit_normalized_time(self, normalized_time: np.ndarray) -> NormalizedTimingFit:
+        """Fit a monotone zero-to-one curve using one linear least-squares solve."""
+        normalized_time = np.asarray(normalized_time)
+        if normalized_time.ndim != 1:
+            raise ValueError("fit_normalized_time expects one curve")
+        normalized_time, target_log_density, clipped = self._fit_target(normalized_time)
+        solution, *_ = np.linalg.lstsq(self._fit_design, target_log_density, rcond=None)
         shape = solution[: self.num_shape_control_points]
         evaluation = self.evaluate(shape)
         rmse = float(

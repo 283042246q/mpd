@@ -6,6 +6,7 @@ from mpd.models import TemporalUnet, UNET_DIM_MULTS
 from mpd.models.diffusion_models.diffusion_model_base import GaussianDiffusionModel
 from mpd.models.diffusion_models.jointdual_residual import FrozenResidualDenoiser, FrozenResidualDiffusion
 from mpd.models.layers.layers import MLP
+from mpd.parametric_trajectory.tau_r_dimension import TAU_R_DIMS
 
 
 class SpatialEventContext(nn.Module):
@@ -67,20 +68,25 @@ def joint_event_task(condition, *, timed=True, context="full"):
 
 
 class EventResidualDenoiser(FrozenResidualDenoiser):
-    def __init__(self, prior, normalization, *, timed=True, context="full"):
+    def __init__(self, prior, normalization, *, timed=True, context="full", timing_dim=6):
         nn.Module.__init__(self)
         self.variant = "jd_kin"
         self.timed = timed
         self.event_context = context
         suffix = "v2" if timed else "v1"
         base_version = f"warehouse_event_jd_{'tangent_' if prior.context_model.include_tangent else ''}{suffix}"
+        if timing_dim not in TAU_R_DIMS:
+            raise ValueError("unsupported Warehouse JD timing dimension")
         self.architecture_version = event_context_version(base_version, context)
+        if timing_dim != 6:
+            self.architecture_version += f"_taur{timing_dim}"
         self.prior = prior.eval().requires_grad_(False)
         for name, key in (("q", "control_points"), ("qs", "qs")):
             for field in ("mean", "std"):
                 self.register_buffer(name + "_" + field, torch.tensor(normalization[key][field], dtype=torch.float32))
         task_dim = {"tcp_linear": 14, "linear": 23, "full": 28 if timed else 26}[context]
-        self._init_networks(task_dim, width=128, layers=3, attention_heads=4, world_width=128, timing_output_dropout=0.)
+        self._init_networks(task_dim, width=128, layers=3, attention_heads=4, world_width=128, timing_output_dropout=0.,
+                            timing_dim=timing_dim)
 
     @torch.no_grad()
     def spatial_only(self, p, step, task):
@@ -103,6 +109,6 @@ class EventResidualDenoiser(FrozenResidualDenoiser):
         return self.prior.model(p, step, context)
 
 
-def build_event_jd(prior, normalization, *, timed=True, context="full"):
-    denoiser = EventResidualDenoiser(prior, normalization, timed=timed, context=context)
+def build_event_jd(prior, normalization, *, timed=True, context="full", timing_dim=6):
+    denoiser = EventResidualDenoiser(prior, normalization, timed=timed, context=context, timing_dim=timing_dim)
     return FrozenResidualDiffusion(denoiser, num_diffusion_steps=100)

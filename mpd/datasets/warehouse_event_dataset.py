@@ -281,7 +281,7 @@ class WarehouseEventCollator:
                 full = context["p"]
             else:
                 full = codec.full_path(p, q_start * codec.q_std + codec.q_mean)
-                context = codec.prepare(full, batch["z"])
+                context = codec.prepare(full, batch["z"], minimum_duration=batch.get("timing_minimum_duration"))
             event = codec.evaluate(context, phase)
             q_event = event.q[:, 0]
             jac, poses = jacobian(q_event)

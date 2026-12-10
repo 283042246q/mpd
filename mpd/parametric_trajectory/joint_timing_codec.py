@@ -8,6 +8,7 @@ import torch.nn.functional as F
 
 from mpd.datasets.spacetime_legacy import open_uniform_knots
 from mpd.parametric_trajectory.timing_spline import TimingSplineEvaluation
+from mpd.parametric_trajectory.tau_r_dimension import tau_r_knots
 
 CODEC_CONTRACT = dict(
     version="joint_timing_v1",
@@ -30,6 +31,10 @@ class JointTimingCodec(nn.Module):
         if representation not in ("c", "tau_r"):
             raise ValueError("representation must be c or tau_r")
         self.representation = representation
+        dim = len(normalization[representation]["mean"])
+        if len(normalization[representation]["std"]) != dim or (representation == "c" and dim != 6):
+            raise ValueError("invalid timing normalization dimension")
+        timing_knots = tau_r_knots(dim)
         for name, value in dict(
             q_mean=normalization["q_mean"],
             q_std=normalization["q_std"],
@@ -44,9 +49,10 @@ class JointTimingCodec(nn.Module):
             self.register_buffer(name, value)
         phase = np.linspace(0, 1, 2049)
         self.register_buffer("phase", torch.tensor(phase))
-        self.register_buffer("timing_knots", torch.tensor(open_uniform_knots(8, 3)))
-        for name, count, degree in (("p", 21, 5), ("z", 8, 3)):
-            basis = BSpline(open_uniform_knots(count, degree), np.eye(count), degree)
+        self.register_buffer("timing_knots", torch.tensor(timing_knots))
+        for name, count, degree in (("p", 21, 5), ("z", dim + 2, 3)):
+            knots = timing_knots if name == "z" else open_uniform_knots(count, degree)
+            basis = BSpline(knots, np.eye(count), degree)
             for order in range(3 if name == "p" else 2):
                 self.register_buffer(f"{name}_basis_{order}", torch.tensor(basis.derivative(order)(phase)))
 
@@ -64,10 +70,10 @@ class JointTimingCodec(nn.Module):
         q, qs, qss = [torch.einsum("sh,bhd->bsd", getattr(self, f"p_basis_{i}").to(p), p) for i in range(3)]
         return dict(p=p, q=q, qs=qs, qss=qss)
 
-    def prepare(self, full_path, z, *, spatial=None):
-        # Double precision canonical integration matches the offline fitted labels.
-        spatial = self.prepare_spatial(full_path) if spatial is None else spatial
-        p, q, qs, qss = (spatial[k] for k in ("p", "q", "qs", "qss"))
+    def prepare(self, full_path, z, *, spatial=None, minimum_duration=None):
+        # The fixed-path training cache can supply Tmin without re-evaluating
+        # spatial derivatives on the canonical grid for every event.
+        p = full_path.double()
         raw = self.raw(z.double())
         phase = self.phase.to(p)
         if self.representation == "c":
@@ -87,16 +93,23 @@ class JointTimingCodec(nn.Module):
             unit = expg / normalizer
             density = dict(density_shift=shift, density_normalizer=normalizer)
             rho, rhos = 0.001 + 0.999 * unit, 0.999 * unit * gs
-            vel = qs / rho[..., None]
-            acc = qss / rho[..., None] ** 2 - qs * rhos[..., None] / rho[..., None] ** 3
-            tv = (vel.abs() / self.velocity_limits.to(p)).flatten(1).amax(-1)
-            ta = (acc.abs() / self.acceleration_limits.to(p)).flatten(1).amax(-1).clamp_min(1e-12).sqrt()
-            tmin = torch.maximum(tv, ta).clamp_min(2.0)
+            if minimum_duration is None:
+                spatial = self.prepare_spatial(p) if spatial is None else spatial
+                qs, qss = spatial["qs"], spatial["qss"]
+                vel = qs / rho[..., None]
+                acc = qss / rho[..., None] ** 2 - qs * rhos[..., None] / rho[..., None] ** 3
+                tv = (vel.abs() / self.velocity_limits.to(p)).flatten(1).amax(-1)
+                ta = (acc.abs() / self.acceleration_limits.to(p)).flatten(1).amax(-1).clamp_min(1e-12).sqrt()
+                tmin = torch.maximum(tv, ta).clamp_min(2.0)
+            else:
+                tmin = minimum_duration.to(p)
             duration = tmin + (14.0 - tmin).clamp_min(0) * raw[:, 0].sigmoid()
             u, us = duration[:, None] * rho, duration[:, None] * rhos
         increments = 0.5 * (u[:, :-1] + u[:, 1:]) * torch.diff(phase)
         times = torch.cat((u[:, :1] * 0, increments.cumsum(-1)), -1)
-        return dict(p=p, coeff=coeff, u=u, us=us, times=times, tmin=tmin, q=q, qs=qs, qss=qss,
+        if spatial is None:
+            spatial = self.prepare_spatial(p) if minimum_duration is None else {"p": p}
+        return dict(spatial, coeff=coeff, u=u, us=us, times=times, tmin=tmin,
                     duration=times[:, -1], **density)
 
     @staticmethod
@@ -108,9 +121,10 @@ class JointTimingCodec(nn.Module):
         return torch.gather(values, -1, lower) * (1 - weight) + torch.gather(values, -1, upper) * weight
 
     @staticmethod
-    def basis(s, count, degree):
+    def basis(s, count, degree, *, knots=None):
         """Cox-de Boor and analytic derivatives on arbitrary batched phase grids."""
-        knots = torch.as_tensor(open_uniform_knots(count, degree), dtype=s.dtype, device=s.device)
+        knots = torch.as_tensor(open_uniform_knots(count, degree) if knots is None else knots,
+                                dtype=s.dtype, device=s.device)
         # At s=1 use the left limit, then explicitly set the endpoint basis.
         x = s.clamp(0, 1 - torch.finfo(s.dtype).eps)[..., None]
         levels = [((x >= knots[:-1]) & (x < knots[1:])).to(s.dtype)]
@@ -150,7 +164,7 @@ class JointTimingCodec(nn.Module):
         s = torch.as_tensor(phase, device=p.device, dtype=p.dtype)
         if s.ndim == 1:
             s = s[None].expand(len(p), -1)
-        pb, zb = (self.basis(s, 21, 5), self.basis(s, 8, 3)) if basis is None else basis
+        pb, zb = (self.basis(s, 21, 5), self.basis(s, len(self.timing_knots) - 4, 3, knots=self.timing_knots)) if basis is None else basis
         q, qs, qss = [torch.einsum("bsh,bhd->bsd", b, p) for b in pb] if spatial is None else spatial
         g, gs = [torch.einsum("bsh,bh->bs", b, context["coeff"]) for b in zb]
         if self.representation == "c":

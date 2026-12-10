@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 
 from mpd.datasets.warehouse_event_bank import make_event_bank_loader
+from mpd.datasets.warehouse_event_timing import RefittedTimingCollator, WarehouseTimingData
 from mpd.datasets.warehouse_event_dataset import (
     DEFAULT_TERMINAL_PROBABILITY, TIMED_VERSION, VERSION, make_event_loader, read_event_manifest,
 )
@@ -18,6 +19,7 @@ from mpd.models.diffusion_models.warehouse_event import (
     EventResidualDenoiser, build_event_spatial, event_context_version, joint_event_task, select_event_task,
 )
 from mpd.timing_training.trainer import _atomic_torch_save
+from mpd.parametric_trajectory.tau_r_dimension import TAU_R_DIMS
 
 
 POSITION_STAGES = ("static_position", "static_position_tangent")
@@ -25,11 +27,12 @@ TANGENT_STAGES = ("static_tangent", "static_position_tangent")
 STATIC_STAGES = ("static", "static_tangent", *POSITION_STAGES)
 
 
-def model_version(stage, manifest=None, tangent_prior=False, context="full"):
+def model_version(stage, manifest=None, tangent_prior=False, context="full", timing_dim=6):
     if stage == "jd":
         suffix = "v2" if manifest is None or manifest["version"] == TIMED_VERSION else "v1"
         base = f"warehouse_event_jd_{'tangent_' if tangent_prior else ''}{suffix}"
-        return event_context_version(base, context)
+        version = event_context_version(base, context)
+        return version if timing_dim == 6 else f"{version}_taur{timing_dim}"
     return "warehouse_event_" + stage + "_v1"
 
 
@@ -53,7 +56,7 @@ def dataset_identity(stage, manifest, event_bank=None):
     return identity(contract)
 
 
-def make_model(stage, manifest, prior_path=None, restoring=False, tangent_prior=False, context="full"):
+def make_model(stage, manifest, prior_path=None, restoring=False, tangent_prior=False, context="full", timing_dim=6):
     if stage in STATIC_STAGES:
         if stage in POSITION_STAGES and "tcp" not in manifest:
             raise ValueError("position-only static training requires the fingertip TCP dataset")
@@ -84,7 +87,7 @@ def make_model(stage, manifest, prior_path=None, restoring=False, tangent_prior=
     if prior is not None:
         spatial.load_state_dict(prior["ema"], strict=True)
     denoiser = EventResidualDenoiser(spatial, manifest["prior_normalization"],
-                                     timed=manifest["version"] == TIMED_VERSION, context=context)
+                                     timed=manifest["version"] == TIMED_VERSION, context=context, timing_dim=timing_dim)
     return FrozenResidualDiffusion(denoiser, num_diffusion_steps=100)
 
 
@@ -162,41 +165,55 @@ def train(stage, args):
     config = {key: val for key, val in vars(args).items() if key not in
               ("resume", "max_steps", "output", "device", "dataset", "spatial_checkpoint",
                "num_workers", "validation_batches", "validate_every", "checkpoint_every", "archive_checkpoints",
-               "log_every", "no_event_cache", "event_bank", "jd_context")}
+               "log_every", "no_event_cache", "event_bank", "jd_context", "timing_dim",
+               "timing_data")}
     event_bank = getattr(args, "event_bank", None)
     context = getattr(args, "jd_context", "full")
     if context != "full":
         config["jd_context"] = context
-    previous = None
-    if args.resume:
-        previous = torch.load(path, map_location="cpu", weights_only=False)
-        if previous["config"] != config:
-            raise ValueError("resume stage or training settings differ from checkpoint")
-    elif args.output.exists() and any(args.output.iterdir()):
+    timing_dim = getattr(args, "timing_dim", 6)
+    timing_root = getattr(args, "timing_data", None)
+    if not args.resume and args.output.exists() and any(args.output.iterdir()):
         raise FileExistsError(f"choose an empty output directory or use --resume: {args.output}")
+    previous = torch.load(path, map_location="cpu", weights_only=False) if args.resume else None
+    if previous is not None and previous["config"] != config:
+        raise ValueError("resume stage or training settings differ from checkpoint")
+    timing_data = None
+    if timing_dim != 6:
+        timing_data = WarehouseTimingData(timing_root, read_event_manifest(args.dataset))
+        if timing_data.dim != timing_dim:
+            raise ValueError("timing data dimension differs from --timing-dim")
     args.output.mkdir(parents=True, exist_ok=True)
+    use_cache = not getattr(args, "no_event_cache", False)
     options = dict(batch_size=args.batch_size, num_workers=args.num_workers, seed=args.seed,
                    terminal_probability=args.terminal_probability, pin_memory=device.type == "cuda",
-                   include_tangent=stage in TANGENT_STAGES, use_event_cache=not getattr(args, "no_event_cache", False))
+                   include_tangent=stage in TANGENT_STAGES, use_event_cache=use_cache and timing_data is None)
     if event_bank is not None:
         source_manifest = read_event_manifest(args.dataset)
         loader = make_event_bank_loader(event_bank, source_manifest, batch_size=args.batch_size,
                                         num_workers=args.num_workers, seed=args.seed,
-                                        pin_memory=device.type == "cuda")
+                                        pin_memory=device.type == "cuda", timing_data=timing_data)
     else:
         loader = make_event_loader(args.dataset, source, **options)
     if not len(loader):
         raise ValueError("empty training split")
     manifest = loader.dataset.manifest
     bank_id = loader.dataset.identity if event_bank is not None else None
-    dataset_id = dataset_identity(stage, manifest, bank_id)
+    base_dataset_id = dataset_identity(stage, manifest, bank_id)
+    dataset_id = base_dataset_id
+    if timing_data is not None:
+        dataset_id = identity(dict(dataset=base_dataset_id, timing_data=timing_data.identity))
+        if event_bank is None:
+            loader.collate_fn = RefittedTimingCollator(loader.collate_fn, timing_data, "train", len(loader.dataset),
+                                                       use_minimum=use_cache)
     tangent_prior = (stage == "jd" and previous is not None
-                     and previous["version"] == model_version("jd", manifest, True, context))
-    if previous and (previous["version"] != model_version(stage, manifest, tangent_prior, context)
+                     and previous["version"] == model_version("jd", manifest, True, context, timing_dim))
+    if previous and (previous["version"] != model_version(stage, manifest, tangent_prior, context, timing_dim)
                      or previous["dataset_identity"] != dataset_id):
         raise ValueError("resume dataset differs from checkpoint")
     model = make_model(stage, manifest, getattr(args, "spatial_checkpoint", None),
-                       restoring=previous is not None, tangent_prior=tangent_prior, context=context).to(device)
+                       restoring=previous is not None, tangent_prior=tangent_prior,
+                       context=context, timing_dim=timing_dim).to(device)
     tangent_prior = stage == "jd" and model.denoiser.prior.context_model.include_tangent
     ema = copy.deepcopy(model).eval().requires_grad_(False)
     optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=args.lr,
@@ -210,7 +227,7 @@ def train(stage, args):
         torch.set_rng_state(previous["rng"])
         if device.type == "cuda" and previous["cuda_rng"] is not None:
             torch.cuda.set_rng_state(previous["cuda_rng"], device=device)
-        del previous
+    del previous
     if args.max_steps <= start:
         raise ValueError("max-steps must exceed checkpoint step")
     if args.resume and args.archive_checkpoints:
@@ -220,10 +237,16 @@ def train(stage, args):
             # Recover the archive if the previous run stopped just after saving last.pt.
             os.link(path, archive)
     validation = make_event_loader(args.dataset, source, "validation", **options)
+    if timing_data is not None:
+        validation.collate_fn = RefittedTimingCollator(validation.collate_fn, timing_data, "validation",
+                                                       len(validation.dataset), use_minimum=use_cache)
     if stage == "jd":
-        train_mode = "offline bank" if bank_id is not None else ("cache" if loader.dataset.event_cache else "online")
-        val_mode = "cache" if validation.dataset.event_cache else "online"
-        print(f"Multiworld events: train={train_mode}, validation={val_mode}, context={context}", flush=True)
+        refitted_mode = "online with cached Tmin" if timing_data is not None and use_cache else "online"
+        train_mode = ("offline bank" if bank_id is not None else
+                      "cache" if loader.dataset.event_cache else refitted_mode)
+        val_mode = "cache" if validation.dataset.event_cache else refitted_mode
+        print(f"Multiworld events: train={train_mode}, validation={val_mode}, context={context}, "
+              f"tau_r={timing_dim}, start_step={start}", flush=True)
     batches = epoch_batches(loader, start * args.accumulate_steps)
     for step in range(start + 1, args.max_steps + 1):
         model.train()
@@ -259,7 +282,10 @@ def train(stage, args):
                 archive.parent.mkdir(exist_ok=True)
                 if archive.exists():
                     raise FileExistsError(f"checkpoint archive already exists: {archive}")
-            _atomic_torch_save(dict(version=model_version(stage, manifest, tangent_prior, context), step=step, config=config,
+            _atomic_torch_save(dict(version=model_version(stage, manifest, tangent_prior, context, timing_dim), step=step, config=config,
+                                    **({"timing_data_identity": timing_data.identity,
+                                        "timing": dict(dim=timing_dim, knots=timing_data.manifest["knots"],
+                                                       normalization=timing_data.normalization)} if timing_data else {}),
                                     **({"event_bank_identity": bank_id} if bank_id is not None else {}),
                                     dataset_identity=dataset_id, manifest=manifest, model=model.state_dict(),
                                     ema=ema.state_dict(), optimizer=optimizer.state_dict(), rng=torch.get_rng_state(),
@@ -308,6 +334,8 @@ def main(stage, *, fingertip_jd=False):
         parser.add_argument("--no-event-cache", action="store_true", help="compute all event labels online")
         parser.add_argument("--spatial-checkpoint", type=Path, help="trained event-static checkpoint (EMA weights)")
         parser.add_argument("--timing-warmup-steps", type=int, default=1000)
+        parser.add_argument("--timing-dim", type=int, choices=TAU_R_DIMS, default=6)
+        parser.add_argument("--timing-data", type=Path, help="exported timing targets for dimensions 10 and 16")
     args = parser.parse_args()
     if stage == "static_position" and args.tangent:
         stage = "static_position_tangent"
@@ -318,6 +346,9 @@ def main(stage, *, fingertip_jd=False):
         parser.error("validation-batches must be positive")
     if stage == "static_tangent" and (not 0 <= args.tangent_dropout <= 1 or (args.resume and args.spatial_checkpoint)):
         parser.error("use tangent-dropout in [0, 1] and choose either resume or initialization")
-    if not static and (args.timing_warmup_steps < 0 or bool(args.spatial_checkpoint) == args.resume):
-        parser.error("supply either --spatial-checkpoint or --resume and a nonnegative timing-warmup-steps")
+    if not static:
+        if args.timing_warmup_steps < 0 or bool(args.spatial_checkpoint) == args.resume:
+            parser.error("choose --spatial-checkpoint or --resume and a nonnegative timing-warmup-steps")
+        if (args.timing_dim != 6) != (args.timing_data is not None):
+            parser.error("dimensions 10 and 16 require --timing-data")
     print(train(stage, args), flush=True)

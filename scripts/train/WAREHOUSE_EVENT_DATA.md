@@ -187,16 +187,65 @@ with the same command, replacing `--spatial-checkpoint ...` with `--resume`.
 `--validation-batches 64` limits training-time validation to the deterministic first 64
 batches; remove that option for validation over the complete phase bank.
 
+### Train new linear-tangent JD models with 10-D or 16-D timing
+
+```bash
+python -m scripts.train.export_warehouse_event_taur --timing-dim 10 16
+```
+
+The export publishes `v2-taur10` and `v2-taur16` beside the original v2 dataset.
+Viapoint labels fit the stored dense `timing/reference_phase` and
+`timing/reference_time` curves. The mixed bank keeps its source rows, phases,
+and pool assignments. Mixed rows tied to a dense reference use the new fit and
+recomputed event velocity and time. The original local-retiming augmentation
+stored only its validated six-dimensional clock, so those rows use exact
+knot refinement. The export records any shifts across assigned speed bands,
+duration clipping, and horizon adjustments in the sidecar manifest.
+
+The spline remains cubic with tied endpoints and a fixed log-density gauge.
+The 10-D model splits the two original knot spans on either side, and the
+16-D model trisects all five spans. Each exports its own timing normalization
+from the original training split and a cached per-trajectory duration bound.
+The 6-D training interface continues to use the original labels.
+
+```bash
+(
+  set -e
+  for timing_dim in 10 16; do
+    for data_kind in viapoint mixed; do
+      bank=()
+      if [[ "$data_kind" == mixed ]]; then
+        bank=(--event-bank logs/warehouse-event-data/v2-mixed-v1)
+      fi
+      python -m scripts.train.train_warehouse_event_jd \
+        --dataset logs/warehouse-event-data/v2 "${bank[@]}" \
+        --spatial-checkpoint logs/warehouse-event-static-tangent/old/3000000step.pt \
+        --jd-context linear --timing-dim "$timing_dim" \
+        --timing-data "logs/warehouse-event-data/v2-taur${timing_dim}" \
+        --output "logs/warehouse-event-jd-taur/${data_kind}-linear-tangent-taur${timing_dim}" \
+        --device cuda:0 --max-steps 300000 --validation-batches 64 \
+        --checkpoint-every 5000 --archive-checkpoints
+    done
+  done
+)
+```
+
+Each run initializes a new JD residual model at step zero and freezes the
+static tangent EMA from `--spatial-checkpoint`. Archives go under `old/` in
+each output. To resume an interrupted run, use that run's output and timing
+arguments, replacing `--spatial-checkpoint ...` with `--resume`.
+
 ### Monitor training in TensorBoard
 
 From the repository root in the MPD environment, run the viewer in a separate terminal.
 
 ```bash
-python -m scripts.train.warehouse_event_tensorboard
+python -m scripts.train.warehouse_event_tensorboard --logs-root logs
 ```
 
-Open `http://127.0.0.1:6006`. The viewer reads existing `metrics.jsonl` records and follows new
-records for both stages, including runs started before the viewer. Use `--static-output` and
-`--jd-output` for custom training directories, or `--port` to choose a different local port.
+Open `http://127.0.0.1:6006`. The viewer follows `metrics.jsonl` files discovered under the
+log root and uses their relative directories as run names. To compare specific runs, pass
+`--run <training-output>` once per run. The two-run view remains available with
+`--static-output` and `--jd-output`. Use `--port` to choose a different local port.
 The event files live in the viewer's temporary directory. Restarting the viewer rebuilds the curves
 from the training logs. Ctrl+C stops the viewer independently of training.

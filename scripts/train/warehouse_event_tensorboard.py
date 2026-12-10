@@ -7,6 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from tensorboard.compat.proto.event_pb2 import Event, SessionLog
 from torch.utils.tensorboard import SummaryWriter
 
 
@@ -24,6 +25,12 @@ class MetricTail:
             self.writer.close()
             self.writer = None
 
+    def purge(self, step):
+        # Keep restart markers and replacement metrics in arrival order.
+        writer = self.writer.file_writer
+        writer.add_event(Event(step=step, file_version="brain.Event:2"))
+        writer.add_event(Event(step=step, session_log=SessionLog(status=SessionLog.START)))
+
     def update(self):
         try:
             stream = self.path.open("rb")
@@ -34,8 +41,8 @@ class MetricTail:
             file_id = (stat.st_dev, stat.st_ino)
             reset = self.file_id is not None and (self.file_id != file_id or stat.st_size < self.offset)
             if reset:
-                self.close()
-                self.writer = SummaryWriter(str(self.logdir), purge_step=0)
+                if self.writer is not None:
+                    self.purge(0)
                 self.offset = 0
                 self.last_step = None
             self.file_id = file_id
@@ -46,10 +53,10 @@ class MetricTail:
                     break  # Keep the offset until the trainer finishes this record.
                 record = json.loads(line)
                 step = record.pop("step")
-                purge = self.last_step is not None and step <= self.last_step
-                if purge or self.writer is None:
-                    self.close()
-                    self.writer = SummaryWriter(str(self.logdir), purge_step=step if purge else None)
+                if self.writer is None:
+                    self.writer = SummaryWriter(str(self.logdir))
+                elif self.last_step is not None and step <= self.last_step:
+                    self.purge(step)
                 for name, value in record.items():
                     tag = "validation/" + name[4:] if name.startswith("val_") else "train/" + name
                     self.writer.add_scalar(tag, value, step)
@@ -63,30 +70,46 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--static-output", type=Path, default=Path("logs/warehouse-event-static"))
     parser.add_argument("--jd-output", type=Path, default=Path("logs/warehouse-event-jd"))
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--logs-root", type=Path, help="discover all metrics.jsonl below this directory")
+    selection.add_argument("--run", type=Path, action="append", help="select a training output directory; repeat to compare runs")
     parser.add_argument("--port", type=int, default=6006)
     args = parser.parse_args()
+    if args.logs_root is not None and not args.logs_root.is_dir():
+        parser.error(f"logs root does not exist: {args.logs_root}")
+    selected = (("static", args.static_output), ("jd", args.jd_output))
+    if args.run:
+        paths = list(dict.fromkeys(path.resolve() for path in args.run))
+        common = Path(os.path.commonpath([path.parent for path in paths]))
+        selected = [(str(path.relative_to(common)), path) for path in paths]
     with TemporaryDirectory(prefix="warehouse-event-tensorboard-") as tmp:
-        runs = [MetricTail(output, Path(tmp) / name) for name, output in
-                (("static", args.static_output), ("jd", args.jd_output))]
+        runs = {} if args.logs_root is not None else {
+            name: MetricTail(output, Path(tmp) / name) for name, output in selected
+        }
         server = None
         try:
-            for run in runs:
-                run.update()
             server = subprocess.Popen([sys.executable, "-m", "tensorboard.main", "--logdir", tmp,
                                        "--host", "127.0.0.1", "--port", str(args.port)])
             while True:
+                if args.logs_root is not None:
+                    for metrics in sorted(args.logs_root.rglob("metrics.jsonl")):
+                        output = metrics.parent
+                        name = str(output.relative_to(args.logs_root))
+                        if name not in runs:
+                            runs[name] = MetricTail(output, Path(tmp) / name)
+                for run in runs.values():
+                    run.update()
                 try:
                     return server.wait(timeout=3)
                 except subprocess.TimeoutExpired:
-                    for run in runs:
-                        run.update()
+                    continue
         except KeyboardInterrupt:
             return 0
         finally:
             if server is not None and server.poll() is None:
                 server.terminate()
                 server.wait()
-            for run in runs:
+            for run in runs.values():
                 run.close()
 
 
